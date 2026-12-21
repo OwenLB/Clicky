@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Clicky · maquettes des écrans (800×480)</title>
+<!--
+  Référence visuelle validée pour l'interface du CrowPanel (800×480).
+  Chaque écran est dessiné à l'échelle 1:1 : 1 px CSS = 1 px de l'écran.
+  Les données sont fictives. Clicky est rendu ici en JS ; dans le firmware on
+  utilise les sprites générés par tools/sprites/generate.py.
+-->
+<style>
+body{background:#1a1a1a;color:#ddd;font-family:system-ui,sans-serif;margin:24px}
+h1{font-size:20px;margin:0 0 4px}
+.intro{color:#999;font-size:13px;margin:0 0 18px}
+.list{display:flex;flex-direction:column;gap:22px}
+.ttl{font-size:13px;font-weight:600;color:#999;margin:0 0 6px}
+.pal{display:grid;grid-template-columns:repeat(7,110px);gap:6px;margin-bottom:22px}
+.pal div{height:52px;display:flex;align-items:flex-end;padding:5px 6px;font:500 11px ui-monospace,Menlo,monospace;box-sizing:border-box}
+.wrap{position:relative;width:800px;max-width:100%;overflow:hidden;background:#000}
+.scr{position:absolute;left:0;top:0;width:800px;height:480px;background:#000;color:#F0E8D8;overflow:hidden;transform-origin:0 0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --mu:#A0A0A0;--dm:#484848;--or:#FF7A2F;
+ --px:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.num,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.mu{color:var(--mu)}.dm{color:var(--dm)}.or{color:var(--or)}
+.hd{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.mode{font-size:19px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.mode::before{content:"";width:10px;height:10px;background:var(--or);box-shadow:0 0 12px rgba(255,122,47,.7)}
+.dots{position:absolute;left:50%;top:0;height:50px;transform:translateX(-50%);display:flex;align-items:center;gap:5px}
+.dots b{width:6px;height:6px;background:var(--dm)}.dots b.on{width:18px;background:var(--or);box-shadow:0 0 8px rgba(255,122,47,.55)}
+.dots span{font-size:12px;color:var(--mu);margin-left:9px;font-weight:500}
+.hr{display:flex;gap:8px;align-items:center}
+.pc{clip-path:var(--px);background:#282828;box-sizing:border-box}
+.pc::before{content:"";position:absolute;inset:2px;clip-path:var(--px);background:#101010;z-index:0}
+.pc>*{position:relative;z-index:1}
+.pc.o{background:var(--or)}.pc.o::before{background:#181008}
+.chip{position:relative;font-size:12px;color:var(--mu);padding:6px 12px;display:flex;align-items:center;gap:7px;font-weight:500}
+.chip .pulse{width:7px;height:7px;background:#F0E8D8}.chip.o{color:var(--or)}.chip.o .pulse{background:var(--or);box-shadow:0 0 6px var(--or)}
+.card{position:absolute;padding:12px 15px}
+.lbl{font-size:11.5px;color:var(--mu);display:flex;justify-content:space-between;margin-bottom:7px;font-weight:600;letter-spacing:.3px}
+.big{font-size:22px;font-weight:700;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.sub{font-size:12.5px;color:var(--mu)}
+.pct{font-size:30px;font-weight:700;line-height:1;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}.pct small{font-size:12px;color:var(--mu);font-weight:400;margin-left:6px;font-family:system-ui,sans-serif}
+.li{font-size:13.5px;padding:3px 0;display:flex;justify-content:space-between;align-items:center}
+.li.m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:5px 0}
+.sel{background:#181818;margin:0 -8px;padding:5px 8px;box-shadow:inset 3px 0 0 var(--or)}
+.bx{display:inline-block;width:11px;height:11px;border:2px solid #A0A0A0;margin-right:10px;vertical-align:-2px}.bx.f{background:#A0A0A0}
+.seg{display:flex;gap:2px}.seg div{flex:1;height:10px;background:#202020}
+.seg div.on{background:#FF7A2F;box-shadow:0 0 6px rgba(255,122,47,.4)}
+.seg.g div.on{background:#C0C0C0;box-shadow:none}
+.kb{position:absolute;left:12px;right:12px;bottom:8px;height:62px;display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;gap:7px}
+.k{position:relative;clip-path:var(--px);background:#404040;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-bottom:7px;font-size:13.5px;font-weight:700;letter-spacing:.4px;text-align:center}
+.k::before{content:"";position:absolute;left:2px;right:2px;top:2px;bottom:9px;background:#202020;clip-path:var(--px);z-index:1}
+.k::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:6px;background:#141414;clip-path:polygon(0 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));z-index:1}
+.k>*{position:relative;z-index:2}
+.k i{font-style:normal;font-size:9.5px;color:var(--dm);font-weight:500;font-family:ui-monospace,Menlo,monospace}
+.k.o{background:#FF7A2F;color:#FF7A2F}.k.o::before{background:#281810}.k.o::after{background:#783010}.k.o i{color:#FF7A2F}
+.k.m{color:var(--mu);font-size:12.5px}
+.clk{position:absolute;width:128px;height:128px;image-rendering:pixelated}
+.tile{position:relative;padding:8px 10px;display:flex;align-items:center;gap:12px;height:58px}
+.av{width:34px;height:34px;background:#303030;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;clip-path:var(--px)}
+.tile.o .av{background:var(--or);color:#000}
+.snd{position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 18px}
+.code{background:#000;padding:10px 12px;font-size:13.5px;color:#A0A0A0;clip-path:var(--px)}
+</style>
+</head>
+<body>
+<h1>Clicky · maquettes des écrans</h1>
+<p class="intro">Référence validée · 800×480 à l'échelle 1:1 · données fictives · polices de substitution (cible : Inter + JetBrains Mono)</p>
+<div class="pal">
+<div style="background:#000;color:#A0A0A0;border:1px solid #282828">fond<br>#000000</div>
+<div style="background:#101010;color:#A0A0A0">surface<br>#101010</div>
+<div style="background:#282828;color:#F0E8D8">bord<br>#282828</div>
+<div style="background:#484848;color:#F0E8D8">discret<br>#484848</div>
+<div style="background:#A0A0A0;color:#000">texte 2<br>#A0A0A0</div>
+<div style="background:#F0E8D8;color:#000">crème<br>#F0E8D8</div>
+<div style="background:#FF7A2F;color:#000">orange<br>#F87830</div>
+</div>
+<div class="list" id="list"></div>
+<script>
+const N=128,R2=13;const COL={1:'#000000',2:'#F0E8D8',3:'#FF7A2F',4:'#C0C0C0',5:'#404040'};
+const E=(cx,cy,rx,ry)=>(x,y)=>((x+.5-cx)/rx)**2+((y+.5-cy)/ry)**2<=1;
+const RR=(x0,y0,x1,y1,r)=>(x,y)=>{const px=x+.5,py=y+.5;if(px<x0||px>x1||py<y0||py>y1)return false;const dx=Math.max(x0+r-px,0,px-(x1-r)),dy=Math.max(y0+r-py,0,py-(y1-r));return dx*dx+dy*dy<=r*r;};
+const U=(...fs)=>(x,y)=>fs.some(f=>f(x,y));
+const TRI=(ax,ay,bx,by,cx,cy)=>(x,y)=>{const px=x+.5,py=y+.5;const s=(p1x,p1y,p2x,p2y)=>(px-p2x)*(p1y-p2y)-(p1x-p2x)*(py-p2y);const d1=s(ax,ay,bx,by),d2=s(bx,by,cx,cy),d3=s(cx,cy,ax,ay);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));};
+const LINE=(a,b,t)=>(x,y)=>{const px=x+.5,py=y+.5;const [x0,y0]=a,[x1,y1]=b;const dx=x1-x0,dy=y1-y0;let u=((px-x0)*dx+(py-y0)*dy)/(dx*dx+dy*dy);u=Math.max(0,Math.min(1,u));const qx=x0+u*dx-px,qy=y0+u*dy-py;return qx*qx+qy*qy<=t*t;};
+const PL=(pts,t)=>U(...pts.slice(1).map((p,i)=>LINE(pts[i],p,t)));
+const DIFF=(a,b)=>(x,y)=>a(x,y)&&!b(x,y);
+function render(s){const R=Math.ceil(Math.sqrt(R2));const g=Array.from({length:N},()=>new Array(N).fill(0));for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(s.shadow(x,y)&&(x+y)%2===0)g[y][x]=5;const M=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&s.body(x,y);for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(M(x,y)){g[y][x]=1;continue;}let n=false;for(let dy=-R;dy<=R&&!n;dy++)for(let dx=-R;dx<=R;dx++)if((dx||dy)&&dx*dx+dy*dy<=R2&&M(x+dx,y+dy)){n=true;break;}if(n)g[y][x]=2;}s.paint.forEach(([f,c])=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(f(x,y))g[y][x]=c;});return g;}
+function eyesX(ex=9,ey=11,pdx=2,pdy=2,lx=52,rx=76,ly=48){const P=[[lx+pdx,ly+pdy],[rx+pdx,ly+pdy]];return [[U(E(lx,ly,ex,ey),E(rx,ly,ex,ey)),2],[U(...P.map(([a,b])=>E(a,b,ex*.55,ey*.55))),1],[U(...P.map(([a,b])=>RR(a-ex*.36,b-ey*.42,a-ex*.36+4,b-ey*.42+4,1))),2],[U(...P.map(([a,b])=>E(a+ex*.24,b+ey*.26,1.3,1.3))),2]];}
+const SMILE=[(x,y)=>y>=62&&E(64,62,7,4.2)(x,y)&&!E(64,59,7,4.2)(x,y),2];
+const HAPPY=[(x,y)=>y<=49&&((E(52,49,8,7)(x,y)&&!E(52,52,8,7)(x,y))||(E(76,49,8,7)(x,y)&&!E(76,52,8,7)(x,y))),2];
+const OPEN=[[(x,y)=>y>=61&&E(64,61,7,6)(x,y),2],[(x,y)=>y>=64&&E(64,66.5,3.6,2)(x,y),3]];
+const BLUSH=[U(E(41,61,4,2),E(87,61,4,2)),3];
+const BROWS=[U(LINE([42,35],[60,39],1.3),LINE([68,39],[86,35],1.3)),2];
+const TOP=RR(28,20,100,76,12),HW=y=>36+(y-64)*.3,SIDE=(x,y)=>y>=64&&y<=100&&Math.abs(x+.5-64)<=HW(y);
+const S1=RR(38,108,58,119,4),S2=RR(70,108,90,119,4),ARMR=E(106,80,7,10);
+function clicky(o={}){const armL=o.armL||E(22,80,7,10),armR=o.armR||ARMR;const base=U(TOP,SIDE,armL,armR,RR(44,97,54,110,0),RR(74,97,84,110,0),S1,S2);const wall=DIFF(SIDE,TOP),inner=RR(33,25,95,71,9);const bar=(x,y)=>y>=91&&y<=94&&Math.abs(x+.5-64)<=HW(y)-6;const barP=o.bar?[[bar,o.bar]]:[[bar,1],[(x,y)=>bar(x,y)&&(x+y)%2===0,5]];
+ return {body:U(base,...(o.add||[])),shadow:E(64,124,40,2.6),paint:[[(x,y)=>wall(x,y)&&(Math.floor(x/2)+Math.floor(y/2))%2===0,5],[DIFF(TOP,inner),5],[(x,y)=>inner(x,y)&&!RR(35,27,93,69,8)(x,y)&&(x<48||y<34)&&(x+y)%2===0,5],[U(LINE([36.5,29],[44,29],1.1),LINE([36.5,29],[36.5,36],1.1)),2],...barP,...(o.face||[...eyesX(),SMILE]),[U(S1,S2),4],[(x,y)=>U(S1,S2)(x,y)&&y>=116,5],...(o.extra||[])]};}
+const mug=RR(103,73,116,90,2),mugH=DIFF(E(118,81,4,5),E(118,81,1.8,2.6));
+const band=RR(27,27,101,33,1),tails=U(PL([[100,30],[110,26],[118,30]],2.2),PL([[100,31],[108,36],[115,40]],2.2));
+const hb=(x,y)=>DIFF(E(64,50,45,38),E(64,50,41,34))(x,y)&&y<40;const cupL=RR(17,36,30,63,5),cupR=RR(98,36,111,63,5);
+const boot=(x,y)=>E(64,21,11,6)(x,y)&&y<=21,stick=LINE([64,17],[64,7],1.9),ball=E(64,7,6,6);
+const pad=U(RR(36,69,92,83,6),E(42,83,7.5,6.5),E(86,83,7.5,6.5)),hL=E(36,82,6.5,7),hR=E(92,82,6.5,7);
+const hb2=(x,y)=>DIFF(E(64,52,48,41),E(64,52,44,37))(x,y)&&y<40;const cL=RR(12,33,30,66,7),cR=RR(98,33,116,66,7);
+const note=(x0,y0,s)=>U(E(x0,y0,2.8*s,2.2*s),LINE([x0+2.5*s,y0],[x0+2.5*s,y0-9*s],.9),LINE([x0+2.5*s,y0-9*s],[x0+6*s,y0-7*s],.9));
+const cap=(x,y)=>E(64,24,16,9)(x,y)&&y<=22,stem=LINE([64,16],[64,10],1.3);
+const wH=LINE([102,97],[116,63],1.9),wHead=DIFF(E(118.5,58,6,6),U(E(118.5,58,2.6,2.6),TRI(118.5,58,123,46,128,51)));
+const TERMF=[[PL([[45,40],[56,48],[45,56]],2.2),2],[RR(68,53,86,57.5,1),2],SMILE];
+const discX=[[U(hb,cupL,cupR),4],[U(RR(27,40,30,59,0),RR(98,40,101,59,0)),3],[U(RR(20,42,24,57,1),RR(104,42,108,57,1)),5],[PL([[24,60],[34,68],[48,69]],1.4),4],[E(50,69,3,2.6),3]];
+const SPR={
+ HOME:()=>clicky({add:[mug,mugH],face:[...eyesX(9,11,3,1),SMILE,BLUSH],extra:[[U(mug,mugH),3],[(x,y)=>mug(x,y)&&y<=75,5],[(x,y)=>mug(x,y)&&y>=86&&y<=87,1],[U(PL([[107,70],[105,66],[107,62],[105,58]],.8),PL([[112,70],[110,66],[112,62],[110,58]],.8)),4]]}),
+ DEEP:()=>clicky({add:[tails],face:[...eyesX(9,11,1,3),[(x,y)=>y<=45&&U(E(52,48,9.6,11.6),E(76,48,9.6,11.6))(x,y),1],[U(LINE([42,45.5],[62,45.5],.9),LINE([66,45.5],[86,45.5],.9)),2],[LINE([59,64],[69,64],1.2),2]],extra:[[band,3],[tails,3],[E(101,30.5,3.2,3.2),3],[E(101,30.5,1.3,1.3),1]]}),
+ DEVW:()=>clicky({bar:2,face:TERMF}),DEVA:()=>clicky({bar:3,face:TERMF}),
+ DISC:()=>clicky({add:[hb,cupL,cupR],face:[...eyesX(9,11,2,1),...OPEN],extra:discX}),
+ DISCH:()=>clicky({add:[hb,cupL,cupR],face:[HAPPY,...OPEN],extra:discX}),
+ JEU:()=>clicky({armL:hL,armR:hR,add:[boot,stick,ball,pad],face:[...eyesX(9,11,1,3),BROWS,SMILE],extra:[[boot,5],[(x,y)=>boot(x,y)&&y<=17&&(x+y)%2===0,4],[stick,4],[ball,3],[RR(60.5,3.5,63,6,1),2],[pad,4],[U(RR(45,71,49,80,0),RR(43,73.5,51,77.5,0)),5],[U(E(80,72,2,2),E(85,76,2,2),E(80,80,2,2),E(75,76,2,2)),3],[U(RR(59,74,63,76,1),RR(65,74,69,76,1)),5],[U(hL,hR),1]]}),
+ MUS:()=>clicky({add:[hb2,cL,cR],face:[HAPPY,[(x,y)=>y>=61&&E(64,61,6,5)(x,y),2],BLUSH],extra:[[U(hb2,cL,cR),3],[U(RR(26,38,30,61,0),RR(98,38,102,61,0)),4],[U(E(19,49,3,6),E(109,49,3,6)),1],[U(note(9,22,1),note(118,16,.8),note(5,78,.7)),3]]}),
+ PC:()=>clicky({add:[cap,stem,wH,wHead],face:[...eyesX(9,11,3,0),SMILE],extra:[[cap,3],[(x,y)=>cap(x,y)&&y>=20,5],[stem,4],[U(E(54,9,9,2.4),E(74,9,9,2.4)),4],[E(64,9,2.4,2.4),3],[DIFF(U(wH,wHead),ARMR),4]]})
+};
+function sprite(key,l,t){const g=render(SPR[key]());const cv=document.createElement('canvas');cv.width=N;cv.height=N;cv.className='clk';cv.style.left=l+'px';cv.style.top=t+'px';const c=cv.getContext('2d');for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=g[y][x];if(v){c.fillStyle=COL[v];c.fillRect(x,y,1,1);}}return cv;}
+const seg=(n,on,g)=>`<div class="seg${g?' g':''}">${Array.from({length:n},(_,i)=>`<div class="${i<on?'on':''}"></div>`).join('')}</div>`;
+const chip=(t,o,p)=>`<span class="pc chip${o?' o':''}">${p?'<span class="pulse"></span>':''}<span>${t}</span></span>`;
+const hd=(name,pages,cur,right)=>`<div class="hd"><div class="mode">${name}</div><div class="hr">${right}</div></div><div class="dots">${pages.map((p,i)=>`<b class="${i===cur?'on':''}"></b>`).join('')}<span>${pages[cur]}</span></div>`;
+const kb=(ks,mol)=>`<div class="kb">${ks.map((k,i)=>`<div class="k${k[1]?' o':''}"><i>${i+1}</i><span>${k[0]}</span></div>`).join('')}<div class="k m"><i>MAINTENIR + TOURNER</i><span>${mol}</span></div></div>`;
+const card=(x,y,w,h,inner,o)=>`<div class="pc card${o?' o':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${inner}</div>`;
+const spark=(v,w,h)=>{const st=w/(v.length-1);let d='';v.forEach((a,i)=>{const x=Math.round(i*st),y=Math.round(h-a/100*h);d+=i?` H${x} V${y}`:`M0 ${y}`;});return `<svg width="${w}" height="${h}" shape-rendering="crispEdges" style="display:block;filter:drop-shadow(0 0 4px rgba(255,122,47,.45))"><path d="${d}" fill="none" stroke="#FF7A2F" stroke-width="2"/></svg>`;};
+const fan=(s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 26 26" shape-rendering="crispEdges" style="flex:none"><rect x="1" y="1" width="24" height="24" fill="none" stroke="#484848" stroke-width="2"/>${[0,90,180,270].map(a=>`<path d="M13 13 L13 4 L19 7 Z" fill="#C0C0C0" transform="rotate(${a} 13 13)"/>`).join('')}<rect x="11" y="11" width="4" height="4" fill="#FF7A2F"/></svg>`;
+const P={HOME:['Accueil','Agenda','Tâches'],DEEP:['Minuteur','Bilan'],DEV:['Session','Autorisation','Historique'],DISC:['Vocal','Soundboard'],JEU:['Partie','Fin de partie'],MUS:['Lecture','À suivre'],PC:["Vue d'ensemble",'Refroidissement']};
+const gauge=(l,x,p,unit,sub,n)=>card(x,156,182,100,`<div class="lbl"><span>${l}</span></div><div class="pct">${p}<small>${unit}</small></div><div style="margin:9px 0 7px">${seg(16,Math.round(n*16))}</div><div class="sub">${sub}</div>`);
+const RING_BG=Array.from({length:20},()=>'3.75 1.25').join(' ');
+const RING_ON='3.75 1.25 3.75 1.25 3.75 1.25 3.75 1.25 3.75 76.25';
+const SCREENS=[
+['HOME · Accueil',`${hd('HOME',P.HOME,0,chip('Auto')+chip('6° Nuageux'))}
+<div class="num" style="position:absolute;left:0;width:320px;top:64px;text-align:center;font-size:90px;font-weight:700;line-height:1">14:52</div>
+<div class="mu" style="position:absolute;left:0;width:320px;top:162px;text-align:center;font-size:14px;letter-spacing:2px;font-weight:600">LUNDI 21 DÉCEMBRE</div>
+${card(330,60,446,98,`<div class="lbl"><span>Agenda · aujourd'hui</span></div><div class="row"><span><span class="num or">17:30</span>&nbsp; Sport</span><span class="mu" style="font-size:13px">dans 2 h 38</span></div><div class="row"><span><span class="num mu">20:00</span>&nbsp; Appel famille</span></div>`)}
+${card(330,168,446,160,`<div class="lbl"><span>Tâches · Rappels</span><span class="num">2 restantes</span></div><div class="row sel"><span><span class="bx"></span>Commander les câbles STEMMA QT</span></div><div class="row"><span><span class="bx"></span>Imprimer le boîtier V1</span></div><div class="row mu"><span><span class="bx f"></span><s>Flasher le CrowPanel</s></span></div>`)}
+${card(330,338,446,62,`<div class="lbl" style="margin:0"><span>Météo · Bruz</span><span class="or">pluie vers 18 h</span></div><div class="num" style="font-size:16px;margin-top:4px">6° <span class="mu">↑9° ↓3°</span></div>`)}
+${kb([['✓ FAIT',1],['▼ SUIVANTE'],['► DEEP WORK'],['☾ VEILLE']],'TÂCHE ▲▼')}`,'HOME',[0,320,184]],
+['DEEP WORK · Minuteur',`${hd('DEEP WORK',P.DEEP,0,chip('Auto')+chip('14:52'))}
+<svg style="position:absolute;left:270px;top:96px" width="260" height="260"><circle cx="130" cy="130" r="116" fill="none" stroke="#202020" stroke-width="14" pathLength="100" stroke-dasharray="${RING_BG}" transform="rotate(-90 130 130)"/><circle cx="130" cy="130" r="116" fill="none" stroke="#FF7A2F" stroke-width="14" pathLength="100" stroke-dasharray="${RING_ON}" transform="rotate(-90 130 130)" style="filter:drop-shadow(0 0 5px rgba(255,122,47,.5))"/></svg>
+<div style="position:absolute;left:270px;top:96px;width:260px;height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div class="num" style="font-size:54px;font-weight:700;line-height:1">18:42</div><div class="mu" style="font-size:12px">sur 25:00</div><div style="display:flex;gap:5px">${['on','on','',''].map(c=>`<span style="width:12px;height:12px;background:${c?'#FF7A2F':'#202020'}"></span>`).join('')}</div><div class="mu" style="font-size:11px;font-weight:600">FOCUS 2 / 4</div></div>
+${card(590,60,186,150,`<div class="lbl"><span>Tâche</span></div><div style="font-size:15px;line-height:1.45;font-weight:600">Agent .NET :<br>hooks Claude Code</div><div class="mu" style="font-size:12px;margin-top:10px">pause à <span class="num">15:11</span></div>`)}
+${card(590,220,186,180,`<div class="lbl"><span>Coupé</span></div><div class="li"><span>Discord</span><span class="or">✓</span></div><div class="li"><span>Notifs Windows</span><span class="or">✓</span></div><div class="li"><span>Claude</span><span class="mu">si urgent</span></div>`)}
+${kb([['▌▌ PAUSE',1],['+5 MIN'],['►► PASSER'],['■ STOP']],'DURÉE ± 1 MIN')}`,'DEEP',[0,260,48]],
+['DEV · Session',`${hd('DEV',P.DEV,0,chip('Claude travaille',0,1)+chip('Opus'))}
+${card(210,56,566,90,`<div class="lbl"><span>En ce moment</span><span class="num">12 min · 23 actions</span></div><div class="big">Modifie PermissionHandler.cs<span class="or">▌</span></div><div class="sub" style="margin-top:6px">« Ajoute le hook PermissionRequest à l'agent »</div>`)}
+${gauge('Contexte libre',210,'41','%','118k / 200k utilisés',.41)}${gauge('Session 5 h',402,'38','% restant','reset dans 1 h 48',.38)}${gauge('Semaine',594,'59','% restant','reset jeu. 09:00',.59)}
+${card(210,266,278,134,`<div class="lbl"><span>Plan</span><span class="num">3 / 5</span></div><div class="li mu"><span>✓ Lire le protocole</span></div><div class="li mu"><span>✓ Créer l'endpoint</span></div><div class="li or"><span>► Gérer la réponse</span></div><div class="li"><span>○ Écrire les tests</span></div>`)}
+${card(498,266,278,134,`<div class="lbl"><span>Fichiers modifiés</span><span class="num">+69 −7</span></div><div class="li m"><span>PermissionHandler.cs</span><span><span class="or">+48</span> <span class="mu">−6</span></span></div><div class="li m"><span>Program.cs</span><span><span class="or">+12</span> <span class="mu">−1</span></span></div><div class="li m"><span>protocol.md</span><span><span class="or">+9</span> <span class="mu">−0</span></span></div>`)}
+${kb([['↗ TERMINAL',1],['DIFF VS CODE'],['SILENCE'],['HISTORIQUE']],'FICHIER ▲▼')}`,'DEVW',[0,200,48]],
+['DEV · Autorisation (passe devant tout)',`${hd('DEV',P.DEV,1,chip('Claude attend ton OK',1,1)+chip('Opus'))}
+${card(210,56,566,250,`<div class="lbl"><span class="or">Claude demande</span><span>Risque faible <span class="or">■</span><span class="dm">■■</span></span></div><div class="big" style="font-size:27px;margin:4px 0 14px">Compiler l'agent .NET</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:14px;margin-bottom:14px"><div><span class="or">✓</span> Reste sur ton PC</div><div><span class="or">✓</span> Ne supprime rien</div><div><span class="or">✓</span> Pas d'accès réseau</div><div><span class="mu">●</span> Écrit dans bin/ et obj/</div></div><div class="code mono"><span class="or">$</span> dotnet build agent/BuddyAgent.csproj</div>`,1)}
+${card(210,316,278,84,`<div class="lbl"><span>Déjà accepté</span><span>cette session</span></div><div class="li m"><span>dotnet build</span><span class="mu">×2</span></div><div class="li m"><span>dotnet test</span><span class="mu">×1</span></div>`)}
+${card(498,316,278,84,`<div class="lbl"><span>Quotas restants</span></div><div class="li"><span>Session <b class="num or">38 %</b></span><span>Semaine <b class="num">59 %</b></span></div><div class="li"><span>Contexte <b class="num">41 %</b></span><span class="mu">Opus</span></div>`)}
+${kb([['✓ AUTORISER',1],['✕ REFUSER'],['DÉTAIL'],['↗ TERMINAL']],'COMMANDE ◄ ►')}`,'DEVA',[0,200,48]],
+['DISCORD · Vocal',`${hd('DISCORD',P.DISC,0,chip('#général · 1 h 12'))}
+<div style="position:absolute;left:210px;top:56px;width:566px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+${[['N','Nox','Parle',1],['T','Toi','Micro ouvert'],['K','Kéo','—'],['P','Pixel','Muet'],['M','Mia','Sourdine']].map(([a,n,s,o])=>`<div class="pc tile${o?' o':''}"><div class="av">${a}</div><div><div style="font-size:15px;font-weight:600">${n}</div><div class="${o?'or':'mu'}" style="font-size:11.5px;font-weight:500">${s}</div></div></div>`).join('')}
+<div class="tile" style="justify-content:center"><span class="dm" style="font-size:12px;font-weight:600">5 / 10 dans le salon</span></div></div>
+${card(210,254,566,146,`<div class="lbl"><span>Autres salons vocaux</span></div><div class="row sel"><span>#jeux</span><span class="mu" style="font-size:13px">Lu, Sam, Jo · <span class="num">3</span></span></div><div class="row"><span>#musique</span><span class="mu" style="font-size:13px">Bea · <span class="num">1</span></span></div><div class="row dm"><span>#afk</span><span style="font-size:13px">vide</span></div>`)}
+${kb([['MICRO OUVERT',1],['SOURDINE'],['► REJOINDRE'],['✕ QUITTER']],'SALON ▲▼')}`,'DISC',[0,200,48]],
+['DISCORD · Soundboard',`${hd('DISCORD',P.DISC,1,chip('#général · 5'))}
+<div style="position:absolute;left:210px;top:58px;width:566px;display:flex;gap:7px;align-items:center"><span class="lbl" style="margin:0 6px 0 0">En vocal</span>${['N','T','K','P','M'].map((a,i)=>`<div class="av" style="width:28px;height:28px;font-size:13px;${i===1?'background:#FF7A2F;color:#000':''}">${a}</div>`).join('')}<span class="or" style="font-size:12px;font-weight:600;margin-left:6px">Toi · son en cours</span></div>
+<div style="position:absolute;left:210px;top:100px;width:566px;height:236px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px">
+${[['Applaudir'],['Ba dum tss',1],['Oups'],['Victoire']].map(([n,o],i)=>`<div class="pc snd${o?' o':''}"><div class="${o?'or':'dm'}" style="font-size:11px;font-weight:600">Touche ${i+1}${o?' · en cours':''}</div><div style="font-size:22px;font-weight:700">${n}</div>${o?seg(12,7):''}</div>`).join('')}</div>
+<div class="row" style="position:absolute;left:210px;top:348px;width:566px;font-size:13px"><span class="mu">Sons <span class="num">1–4</span> sur <span class="num">12</span></span><span class="mu">Envoyé dans le vocal</span></div>
+${kb([['APPLAUDIR'],['BA DUM TSS',1],['OUPS'],['VICTOIRE']],'SONS 5–8 ►')}`,'DISCH',[0,200,48]],
+['JEU · Partie de League of Legends',`${hd('JEU',P.JEU,0,chip('En partie 24:13',1,1))}
+${card(210,56,300,150,`<div class="lbl"><span>Ahri · Mid · niv. 14</span></div><div class="num" style="font-size:50px;font-weight:700;line-height:1.1">6<span class="dm">/</span><span class="mu">2</span><span class="dm">/</span>9</div><div class="mu" style="font-size:12.5px;margin-top:6px">KDA <span class="num">7,5</span> · participation <span class="num">83 %</span></div>`)}
+${card(520,56,256,150,`<div class="lbl"><span>Score équipes</span></div><div class="num" style="font-size:50px;font-weight:700;line-height:1.1"><span class="or">18</span> <span class="dm">–</span> 12</div><div class="mu" style="font-size:12.5px;margin-top:6px">Alliés en tête</div>`)}
+<div style="position:absolute;left:210px;top:216px;width:566px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[['Sbires','182','7,5 / min'],['Or','1 240','à dépenser'],['Vision','21','score']].map(([l,v,s])=>`<div class="pc" style="position:relative;padding:12px 15px"><div class="lbl"><span>${l}</span></div><div class="num" style="font-size:24px;font-weight:700">${v}</div><div class="mu" style="font-size:12px">${s}</div></div>`).join('')}</div>
+${card(210,346,566,54,`<div class="li" style="font-size:14px"><span><span class="num or">24:01</span>&nbsp; Tu as éliminé un adversaire</span><span class="dm" style="font-size:11px;font-weight:600">TES DONNÉES</span></div>`)}
+${kb([['MUTE VOCAL',1],['CLIP 30 S'],['►▌▌ MUSIQUE'],['NE PAS DÉRANGER']],'VOLUME JEU')}`,'JEU',[0,200,48]],
+['MUSIQUE · Lecture',`${hd('MUSIQUE',P.MUS,0,chip('Spotify'))}
+<canvas id="cover" width="64" height="64" style="position:absolute;left:220px;top:64px;width:192px;height:192px;image-rendering:pixelated;clip-path:var(--px)"></canvas>
+<div style="position:absolute;left:440px;top:72px;width:336px"><div class="lbl"><span>En lecture</span></div><div style="font-size:30px;font-weight:800;line-height:1.15">Néons de Bruz</div><div class="mu" style="font-size:17px;margin-top:6px;font-weight:500">Les Pixels Lents</div><div class="dm" style="font-size:13px;margin-top:4px">Album · Minuit Passé</div></div>
+<div style="position:absolute;left:440px;top:206px;width:336px">${seg(28,16)}<div class="row num" style="font-size:12.5px"><span class="mu">2:14</span><span class="mu">3:48</span></div></div>
+${card(220,290,556,110,`<div class="lbl"><span>À suivre</span><span>volume <span class="num or">42 %</span></span></div><div class="li"><span>Brume sur la Vilaine</span><span class="mu">Les Pixels Lents</span></div><div class="li"><span>Lampadaires</span><span class="mu">Néo Rade</span></div>`)}
+${kb([['◄◄ PRÉC.'],['►▌▌ PAUSE',1],['►► SUIV.'],['ALÉATOIRE']],'VOLUME 42 %')}`,'MUS',[0,210,48]],
+["PC · Vue d'ensemble",`${hd('PC',P.PC,0,chip('Allumé 3 h 21'))}
+${card(210,56,278,140,`<div class="lbl"><span>CPU · Ryzen 5 7600</span></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="pct" style="font-size:36px">34<small>%</small></span><span class="num" style="font-size:22px">52°</span></div><div style="margin-top:8px">${spark([20,24,30,28,40,36,34,50,42,38,30,34],246,32)}</div>`)}
+${card(498,56,278,140,`<div class="lbl"><span>GPU · RX 7800 XT</span></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="pct" style="font-size:36px">61<small>%</small></span><span class="num" style="font-size:22px">63°</span></div><div style="margin-top:8px">${spark([40,46,55,60,58,64,70,62,58,61,66,61],246,32)}</div>`)}
+${card(210,206,278,72,`<div class="lbl"><span>RAM</span><span class="num">18,4 / 32 Go</span></div>${seg(20,11)}`)}
+${card(498,206,278,72,`<div class="lbl"><span>VRAM</span><span class="num">7,2 / 16 Go</span></div>${seg(20,9)}`)}
+${card(210,288,566,112,`<div class="lbl"><span>Ventilateurs · tr/min</span><span>profil équilibré</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px">${[['Radiateur','1 120'],['Pompe AIO','2 650'],['Boîtier','850'],['GPU','1 340']].map(([n,v])=>`<div style="display:flex;gap:9px;align-items:center">${fan()}<div><div class="mu" style="font-size:11px;font-weight:600">${n}</div><div class="num" style="font-size:17px;font-weight:700">${v}</div></div></div>`).join('')}</div>`)}
+${kb([['1 MIN / 10 MIN',1],['GESTIONNAIRE'],['CAPTURE'],['VERROUILLER']],'COMPOSANT ◄ ►')}`,'PC',[0,200,48]],
+['PC · Refroidissement',`${hd('PC',P.PC,1,chip('Profil équilibré'))}
+${card(210,56,278,344,`<div class="lbl"><span>Températures</span></div>${[['CPU',52,'52°'],['GPU',63,'63°'],['GPU point chaud',78,'78°',1],['SSD',41,'41°'],['Carte mère',38,'38°']].map(([n,p,v,h])=>`<div style="margin:6px 0 12px"><div class="li" style="padding:0 0 5px"><span>${n}</span><span class="num ${h?'or':''}">${v}</span></div>${seg(16,Math.round(p/100*16),!h)}</div>`).join('')}`)}
+${card(498,56,278,344,`<div class="lbl"><span>Ventilateurs</span></div>${[['Radiateur AIO','×3 · 1 120',38],['Pompe AIO','2 650',60],['Boîtier','850',31],['GPU','×3 · 1 340',42]].map(([n,v,p])=>`<div style="display:flex;gap:12px;align-items:center;margin:8px 0 14px">${fan(30)}<div style="flex:1"><div class="li" style="padding:0 0 4px"><span>${n}</span><span class="mu num">${p} %</span></div><div class="num" style="font-size:15px;font-weight:700">${v} <span class="mu" style="font-size:11px;font-weight:400">tr/min</span></div></div></div>`).join('')}`)}
+${kb([['1 MIN / 10 MIN',1],['GESTIONNAIRE'],['CAPTURE'],['VERROUILLER']],'CAPTEUR ▲▼')}`,'PC',[0,200,48]]
+];
+const list=document.getElementById('list'),wraps=[];
+SCREENS.forEach(([title,html,sk,[cx0,cw,ct]])=>{const box=document.createElement('div');const t=document.createElement('div');t.className='ttl';t.textContent=title;const w=document.createElement('div');w.className='wrap';const s=document.createElement('div');s.className='scr';s.innerHTML=html;
+ const top=Math.round(ct+(408-ct-128)/2),left=Math.round(cx0+(cw-128)/2);s.appendChild(sprite(sk,left,top));
+ w.appendChild(s);box.appendChild(t);box.appendChild(w);list.appendChild(box);wraps.push([w,s]);});
+(function(){const cv=document.getElementById('cover');if(!cv)return;const c=cv.getContext('2d');for(let y=0;y<64;y++)for(let x=0;x<64;x++){let col='#000000';const dx=x-32,dy=y-30;if(dx*dx+dy*dy<=196&&y<34)col=(y%4===3&&y>22)?'#000000':'#FF7A2F';if(y>=36){const w=Math.sin(x/5+y)*1.5;col=((y+Math.round(w))%4===0)?'#404040':'#000000';if(y===36)col='#C0C0C0';}if(y<30&&(x*7+y*13)%97===0)col='#F0E8D8';c.fillStyle=col;c.fillRect(x,y,1,1);}})();
+function fit(){wraps.forEach(([w,s])=>{const k=Math.min(1,w.clientWidth/800);s.style.transform=`scale(${k})`;w.style.height=(480*k)+'px';});}
+fit();window.addEventListener('resize',fit);
+</script>
+</body>
+</html>

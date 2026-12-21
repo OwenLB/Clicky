@@ -15,20 +15,21 @@ public sealed class InputRouter(
 
     public event Action<PermAnswer>? PermissionAnswered;
 
+    /// <summary>Un geste de l'utilisateur, hors clic de verrouillage : le mode AUTO attend avant de reprendre la main.</summary>
+    public event Action? Touched;
+
     public event Action<MediaSeek>? MediaSeeked;
     public event Action<MediaPick>? MediaSourcePicked;
 
     public void Handle(Envelope e)
     {
+        if (e.D is Key or Enc or Goto or PermAnswer or MediaSeek or MediaPick) Touched?.Invoke();
         switch (e.D)
         {
             case Key key:
                 KeyPressed?.Invoke(key, navigator.Current.View);
                 break;
             case Enc enc:
-                // Molette verrouillée sur le soundboard : tourner change de page, sans avoir à maintenir.
-                if (navigator.Current.View is { Locked: true, Mode: Mode.Discord, Screen: "sounds" })
-                    enc = enc with { Hold = true };
                 Turned?.Invoke(enc, navigator.Current.View);
                 navigator.Turn(enc.Delta, enc.Hold);
                 break;

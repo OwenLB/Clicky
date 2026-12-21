@@ -59,7 +59,7 @@ Le projet commence par une application web plein écran sur l’iPhone 15 Pro d�
 **Navigation tactile**
 
 - Toucher une keycap de la rangée du bas = appui sur la touche correspondante. Retour visuel : la keycap s’enfonce, et Clicky joue l’animation Appui.
-- Molette virtuelle : glisser vers le haut ou le bas = tourner (un cran tous les 24 points), toucher = clic (verrouiller ou déverrouiller l’AUTO), appui long puis glisser = « maintenir + tourner ».
+- Navigation au doigt (remplace la molette virtuelle) : balayer à gauche ou à droite = écran suivant ou précédent ; balayer vers le haut ou le bas = « maintenir + tourner » ; une barre à droite donne un bouton par module et le verrou de l’AUTO ; les points de l’en-tête sont touchables.
 - Balayer l’écran vers la gauche ou la droite = écran suivant ou précédent, en raccourci.
 - L’écran DEV · Autorisation passe devant comme sur l’objet physique ; « Autoriser » reste un toucher volontaire, jamais automatique.
 

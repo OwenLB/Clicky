@@ -11,7 +11,7 @@ const TITLES: Record<string, string> = {
   'deep/timer': 'Minuteur',
   'dev/session': 'Session', 'dev/perm': 'Autorisation',
   'discord/voice': 'Vocal', 'discord/sounds': 'Soundboard',
-  'game/match': 'Partie', 'game/end': 'Fin de partie',
+  'game/match': 'Partie',
   'music/now': 'Lecture',
   'pc/overview': "Vue d'ensemble", 'pc/cooling': 'Refroidissement',
 }

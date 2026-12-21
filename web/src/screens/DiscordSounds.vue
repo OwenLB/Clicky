@@ -43,7 +43,7 @@ function up(n: number, e: PointerEvent) {
   </div>
 
   <div class="foot">
-    <span class="mu">Page <span class="num">{{ s.page + 1 }}</span> / <span class="num">{{ s.pages }}</span> · {{ model.snapshot!.view.locked ? 'tourne' : 'maintiens et tourne' }}</span>
+    <span class="mu">Page <span class="num">{{ s.page + 1 }}</span> / <span class="num">{{ s.pages }}</span> · glisse ▲▼</span>
     <span :class="s.note ? 'or' : 'mu'">{{ s.note ?? 'Envoyé dans le vocal' }}</span>
   </div>
 </template>

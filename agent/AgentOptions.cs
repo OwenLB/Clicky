@@ -34,6 +34,15 @@ public sealed class AgentOptions
     /// <summary>Sortie audio dont les autres entendent le son : le câble virtuel (voir README).</summary>
     public string SoundDevice { get; set; } = "CABLE Input";
 
+    /// <summary>Raccourci « enregistrer le clip » de ton logiciel de capture (AMD Adrenalin, Game Bar, ShadowPlay).</summary>
+    public string ClipKeys { get; set; } = "Ctrl+Shift+S";
+
+    /// <summary>Partie de League of Legends inventée, pour voir les écrans JEU sans lancer le jeu.</summary>
+    public bool FakeGame { get; set; }
+
+    /// <summary>Dossier de League of Legends, si le client n'est pas trouvé tout seul (champ select).</summary>
+    public string LeagueDir { get; set; } = @"C:\Riot Games\League of Legends";
+
     public bool Demo { get; set; }
 
     /// <summary>Source des capteurs : "auto" (LibreHardwareMonitor sous Windows), "fake" (valeurs simulées).</summary>

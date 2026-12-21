@@ -59,7 +59,7 @@ Copie ce contenu à la racine du dépôt `desktop-buddy/` en respectant ces chem
 2. **Ne modifie jamais `~/.claude/settings.json`** ni aucune config globale d'Owen. Pour les hooks et la barre de statut, fournis le bloc à coller et laisse-le faire.
 3. **Réseau** : les hooks Claude Code restent sur `127.0.0.1:7891` avec l'en-tête `X-Buddy-Token`. Le seul point ouvert au réseau local est le serveur de l'application web et son WebSocket (port 7893) : HTTPS obligatoire (mkcert ou Tailscale), appairage par QR code avec jeton, pare-feu Windows limité au profil « Privé ».
 4. **Secrets** : le mot de passe d'application iCloud et tout jeton vont dans le Gestionnaire d'identification Windows, jamais dans le dépôt ni dans un fichier de config versionné.
-5. **League of Legends** : uniquement l'API Live Client Data officielle (`https://127.0.0.1:2999/liveclientdata/allgamedata`) et seulement les données du joueur et de son équipe. Pas de minuteurs de sorts ou d'ultimes ennemis, pas de conseils en partie, pas de lecture mémoire.
+5. **League of Legends** : uniquement l'API Live Client Data officielle (`https://127.0.0.1:2999/liveclientdata/allgamedata`) et seulement les données du joueur et de son équipe. Pas de minuteurs de sorts ou d'ultimes ennemis, pas de conseils en partie, pas de lecture mémoire. Exception décidée par Owen : la champ select est lue dans l'API locale du client League (LCU), en lecture seule et sans pseudos.
 6. **Discord** : l'API RPC locale demande une approbation de Discord. Prévois le plan B (raccourcis clavier globaux) dès le début.
 7. **Avant chaque jalon**, propose un plan court à Owen et attends son accord. Fais de petits commits lisibles.
 

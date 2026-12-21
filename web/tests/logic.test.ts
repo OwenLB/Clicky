@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { clock, dateLabel, inLabel, mmss, ringDash, tokens, gaugeColor } from '../src/format'
-import { WheelGesture, NOTCH_PX } from '../src/input/wheel'
 import { SwipeGesture } from '../src/input/swipe'
 
 describe('jauges', () => {
@@ -47,57 +46,26 @@ describe('format', () => {
   })
 })
 
-describe('molette virtuelle', () => {
-  it('un cran tous les 24 points, vers le bas = positif', () => {
-    const w = new WheelGesture()
-    w.down(100, 0)
-    expect(w.move(110)).toEqual([])
-    expect(w.move(100 + NOTCH_PX)).toEqual([{ type: 'enc', delta: 1, hold: false }])
-    expect(w.move(100 + NOTCH_PX * 3 + 5)).toEqual([{ type: 'enc', delta: 2, hold: false }])
-    expect(w.move(100 + NOTCH_PX * 2 - 5)).toEqual([{ type: 'enc', delta: -1, hold: false }])
-  })
-
-  it('un toucher bref est un clic, pas un glissement ni un appui long', () => {
-    const w = new WheelGesture()
-    w.down(100, 0)
-    expect(w.up(120)).toEqual([{ type: 'click' }])
-
-    w.down(100, 0)
-    expect(w.up(900)).toEqual([])
-
-    w.down(100, 0)
-    w.move(160)
-    expect(w.up(100)).toEqual([])
-  })
-
-  it('appui long puis glisser = maintenir + tourner, et pas de clic au relâchement', () => {
-    const w = new WheelGesture()
-    w.down(100, 0)
-    expect(w.armHold()).toBe(true)
-    expect(w.move(100 + NOTCH_PX)).toEqual([{ type: 'enc', delta: 1, hold: true }])
-    expect(w.up(2000)).toEqual([])
-  })
-
-  it("l'appui long ne s'arme pas si on a déjà glissé", () => {
-    const w = new WheelGesture()
-    w.down(100, 0)
-    w.move(140)
-    expect(w.armHold()).toBe(false)
-  })
-})
-
 describe('balayage', () => {
-  it('gauche = suivant, droite = précédent, et seulement si c\'est franc et horizontal', () => {
+  const swipe = (x: number, y: number, ms = 200) => {
     const s = new SwipeGesture()
     s.down(300, 200, 0)
-    expect(s.up(200, 210, 200)).toBe(1)
-    s.down(200, 200, 0)
-    expect(s.up(300, 190, 200)).toBe(-1)
-    s.down(200, 200, 0)
-    expect(s.up(230, 200, 200)).toBe(0) // trop court
-    s.down(200, 200, 0)
-    expect(s.up(300, 300, 200)).toBe(0) // diagonal
-    s.down(300, 200, 0)
-    expect(s.up(200, 200, 2000)).toBe(0) // trop lent
+    return s.up(300 + x, 200 + y, ms)
+  }
+
+  it('horizontal = écran suivant ou précédent', () => {
+    expect(swipe(-100, 10)).toEqual({ delta: 1, hold: false })
+    expect(swipe(100, -10)).toEqual({ delta: -1, hold: false })
+  })
+
+  it('vertical = réglage ou défilement, plusieurs crans si le geste est long', () => {
+    expect(swipe(5, -50)).toEqual({ delta: 1, hold: true })
+    expect(swipe(5, 180)).toEqual({ delta: -3, hold: true })
+  })
+
+  it('ni trop court, ni en diagonale, ni trop lent', () => {
+    expect(swipe(30, 0)).toBeNull()
+    expect(swipe(100, 90)).toBeNull()
+    expect(swipe(-100, 0, 2000)).toBeNull()
   })
 })

@@ -36,7 +36,7 @@ function onCancel() {
 </script>
 
 <template>
-  <div class="kb">
+  <div class="kb" @pointerdown.stop @pointerup.stop>
     <div
       v-for="(label, i) in props.keys.labels"
       :key="i"
@@ -49,7 +49,7 @@ function onCancel() {
       <i>{{ i + 1 }}</i><KeyIcon v-if="props.icons?.[i]" :name="props.icons[i]!" /><span style="text-transform: uppercase">{{ label }}</span>
     </div>
     <div class="k m">
-      <i>MAINTENIR + TOURNER</i><span style="text-transform: uppercase">{{ props.keys.hold ?? '' }}</span>
+      <i>GLISSER ▲▼</i><span style="text-transform: uppercase">{{ props.keys.hold ?? '' }}</span>
     </div>
   </div>
 </template>

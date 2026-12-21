@@ -54,7 +54,15 @@ public sealed record GpuHw(
     int? Load = null, int? Temp = null, int? Hot = null,
     int? Vram = null, int? VramMax = null, int? Clk = null);
 public sealed record RamHw(int? Used = null, int? Max = null);
-public sealed record Fan(string Id, string Name, int Rpm);
+public sealed record Fan(string Id, string Name, int Rpm)
+{
+    public int? Pct { get; init; }
+}
+public sealed record Temp(string Name, int? C = null)
+{
+    /// <summary>Température d'alerte, en °C.</summary>
+    public int? Limit { get; init; }
+}
 public sealed record Hw(CpuHw Cpu, GpuHw Gpu, RamHw Ram, IReadOnlyList<Fan>? Fans = null)
 {
     public string? CpuName { get; init; }
@@ -65,6 +73,12 @@ public sealed record Hw(CpuHw Cpu, GpuHw Gpu, RamHw Ram, IReadOnlyList<Fan>? Fan
     public int? Range { get; init; }
     public IReadOnlyList<int>? CpuHist { get; init; }
     public IReadOnlyList<int>? GpuHist { get; init; }
+    public IReadOnlyList<Temp>? Temps { get; init; }
+    /// <summary>Surchauffe en cours, à afficher par-dessus tous les écrans.</summary>
+    public string? Alert { get; init; }
+    /// <summary>Secondes enregistrées, null si on n'enregistre pas.</summary>
+    public int? Rec { get; init; }
+    public string? LastRecord { get; init; }
 }
 
 public sealed record Media(
@@ -81,7 +95,48 @@ public sealed record Media(
 
 public sealed record Cover(string Id, string Data);
 
-public sealed record Game(string Name, long Since);
+public sealed record Game(string Name, long Since)
+{
+    public string? Champion { get; init; }
+    public string? Position { get; init; }
+    public int? Level { get; init; }
+    public int? Kills { get; init; }
+    public int? Deaths { get; init; }
+    public int? Assists { get; init; }
+    public int? Participation { get; init; }
+    public int? TeamKills { get; init; }
+    public int? EnemyKills { get; init; }
+    public int? Cs { get; init; }
+    public int? Gold { get; init; }
+    public int? Vision { get; init; }
+    /// <summary>Temps de jeu, en secondes.</summary>
+    public int? Time { get; init; }
+    public string? Event { get; init; }
+    public int? EventAt { get; init; }
+    /// <summary>« win », « lose » ou null.</summary>
+    public string? Result { get; init; }
+    /// <summary>La partie est finie : ces chiffres sont le bilan.</summary>
+    public bool? Over { get; init; }
+    /// <summary>La champ select (et le chargement qui la suit) ; null une fois en jeu.</summary>
+    public Draft? Draft { get; init; }
+}
+
+public sealed record Champ(int Id, string Name, string? Position = null, bool? Me = null, bool? Locked = null);
+
+/// <summary>Phase : « plan », « ban », « pick », « final » ou « load ». Left en secondes.</summary>
+public sealed record Draft(
+    string Phase, int Left, IReadOnlyList<Champ> Allies, IReadOnlyList<Champ> Enemies,
+    IReadOnlyList<Champ> Bans, IReadOnlyList<Champ> EnemyBans)
+{
+    public string? Position { get; init; }
+    public bool? YourTurn { get; init; }
+    // Ce que ce mode de jeu propose : l'écran ne montre que ça.
+    public int? BanSlots { get; init; }
+    public int? EnemyBanSlots { get; init; }
+    /// <summary>ARAM : les champions du banc (null hors banc).</summary>
+    public IReadOnlyList<Champ>? Bench { get; init; }
+    public int? Rerolls { get; init; }
+}
 
 public sealed record DiscordMember(string Name, bool Speaking, bool Mute, bool Deaf, string? Avatar = null);
 public sealed record Discord(bool Mute, bool Deaf, string? Channel, IReadOnlyList<DiscordMember> Members,

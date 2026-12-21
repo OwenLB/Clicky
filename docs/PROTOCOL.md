@@ -81,7 +81,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 | `deep` | `timer` (Minuteur) |
 | `dev` | `session`, `perm` (Autorisation) |
 | `discord` | `voice` (Vocal), `sounds` (Soundboard) |
-| `game` | `match` (Partie), `end` (Fin de partie) |
+| `game` | `match` (Partie : champ select, jeu et bilan) |
 | `music` | `now` (Lecture) |
 | `pc` | `overview` (Vue d'ensemble), `cooling` (Refroidissement) |
 
@@ -110,7 +110,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `hw`
 
-`cpu { load, temp }`, `gpu { load, temp, hot, vram, vramMax, clk }`, `ram { used, max }`. Charges en %, températures en °C, `vram`/`vramMax`/`ram` en Mo, `clk` en MHz. Entiers ; `null` si la sonde n'existe pas. **(ajout)** `fans[] { id, name, rpm }` (tr/min) ; la liste exacte sera figée après la commande `probes` du jalon 1. **(ajout)** `cpuName?`, `gpuName?`, `up?` (minutes depuis le démarrage), `range?` (1 ou 10 min), `cpuHist[]?`, `gpuHist[]?` (charges en %, 60 points au plus, le plus récent en dernier).
+`cpu { load, temp }`, `gpu { load, temp, hot, vram, vramMax, clk }`, `ram { used, max }`. Charges en %, températures en °C, `vram`/`vramMax`/`ram` en Mo, `clk` en MHz. Entiers ; `null` si la sonde n'existe pas. **(ajout)** `fans[] { id, name, rpm }` (tr/min) ; la liste exacte sera figée après la commande `probes` du jalon 1. **(ajout)** `cpuName?`, `gpuName?`, `up?` (minutes depuis le démarrage), `range?` (1 ou 10 min), `cpuHist[]?`, `gpuHist[]?` (charges en %, 60 points au plus, le plus récent en dernier), `temps[]? { name, c?, limit? }` (°C, seuil d'alerte), `alert?` (surchauffe à afficher sur tous les écrans), `rec?` (secondes enregistrées), `lastRecord?` (résumé du dernier enregistrement), `fans[].pct?` (consigne en %).
 
 ### `media`
 
@@ -122,7 +122,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `game`
 
-`name, since` (secondes depuis 1970), ou `null`. Les statistiques de partie seront ajoutées au jalon 4.
+`name, since` (secondes depuis 1970), ou `null`. League of Legends ajoute : `champion?, position?, level?, kills?, deaths?, assists?, participation?` (%), `teamKills?, enemyKills?, cs?, gold?, vision?, time?` (s), `event?, eventAt?` (s), `result?` (`win`/`lose`), `over?` (bilan de fin de partie), `draft?` (champ select puis chargement : `phase` `plan`/`ban`/`pick`/`final`/`load`, `left` en s, `allies[]`, `enemies[]`, `bans[]`, `enemyBans[]` de `{ id, name, position?, me?, locked? }`, `position?`, `yourTurn?`, et selon le mode `banSlots?`, `enemyBanSlots?`, `bench[]?`, `rerolls?` ; `enemies[]` est vide quand l'équipe adverse est cachée). Icônes : `GET /lol/champion/{id}.png`.
 
 ### `discord`
 

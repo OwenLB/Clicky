@@ -5,7 +5,8 @@ namespace Clicky.Agent.Modules.Hardware;
 
 /// <summary>Lit les capteurs toutes les secondes et publie le message <c>hw</c>.</summary>
 public sealed class HardwareModule(
-    IHardwareSource source, BuddyState state, ILogger<HardwareModule> log, HwHistory? history = null) : BackgroundService
+    IHardwareSource source, BuddyState state, ILogger<HardwareModule> log,
+    HwHistory? history = null, ThermalWatch? watch = null, PerfRecorder? recorder = null) : BackgroundService
 {
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
@@ -20,7 +21,9 @@ public sealed class HardwareModule(
                 try
                 {
                     var hw = source.Read();
-                    state.SetHw(history?.Add(hw) ?? hw);
+                    hw = history?.Add(hw) ?? hw;
+                    hw = watch?.Check(hw) ?? hw;
+                    state.SetHw(recorder?.Add(hw) ?? hw);
                 }
                 catch (Exception ex)
                 {

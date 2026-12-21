@@ -39,17 +39,39 @@ public sealed class LibreHardwareSource : IHardwareSource
 
         var fans = all
             .SelectMany(h => h.Sensors.Where(s => s.SensorType == SensorType.Fan && s.Value is not null).Select(s => (h, s)))
-            .Select(p => new Fan(p.s.Identifier.ToString(), $"{p.h.Name} · {p.s.Name}", (int)Math.Round(p.s.Value!.Value)))
+            .Select(p => new Fan(p.s.Identifier.ToString(), $"{p.h.Name} · {p.s.Name}", (int)Math.Round(p.s.Value!.Value))
+            {
+                // La consigne du ventilateur, quand le même composant l'expose sous le même nom.
+                Pct = Round(Value(p.h, SensorType.Control, p.s.Name)),
+            })
             .ToList();
 
         var ramUsedGb = memory is null ? null : Value(memory, SensorType.Data, "Memory Used");
         var ramFreeGb = memory is null ? null : Value(memory, SensorType.Data, "Memory Available");
 
+        var disk = all.FirstOrDefault(h => h.HardwareType == HardwareType.Storage);
+        var board = all.FirstOrDefault(h => h.HardwareType == HardwareType.SuperIO);
+        var cpuTemp = cpu is null ? null : First(cpu, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package", "Core Max", "Package");
+        // Le processeur et le GPU sont toujours listés ; le reste seulement si une sonde répond.
+        var temps = new List<Temp> { new("CPU", Round(cpuTemp is > 0 ? cpuTemp : null)) };
+        void Probe(string name, float? value)
+        {
+            if (value is > 0) temps.Add(new Temp(name, Round(value)));
+        }
+        if (gpu is not null)
+        {
+            Probe("GPU", Value(gpu, SensorType.Temperature, "GPU Core"));
+            Probe("GPU point chaud", Value(gpu, SensorType.Temperature, "GPU Hot Spot"));
+            Probe("Mémoire GPU", Value(gpu, SensorType.Temperature, "GPU Memory"));
+        }
+        if (disk is not null) Probe("SSD", First(disk, SensorType.Temperature, "Temperature", "Composite Temperature"));
+        if (board is not null) Probe("Carte mère", First(board, SensorType.Temperature, "System", "Motherboard", "Temperature #1"));
+
         return new Hw(
             new CpuHw(
                 Round(cpu is null ? null : Value(cpu, SensorType.Load, "CPU Total")),
                 // Sans droits administrateur la sonde répond 0 : autant dire qu'on ne sait pas.
-                Round(cpu is null ? null : First(cpu, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package", "Core Max", "Package") is > 0 and var t ? t : null)),
+                temps[0].C),
             new GpuHw(
                 Round(gpu is null ? null : Value(gpu, SensorType.Load, "GPU Core")),
                 Round(gpu is null ? null : Value(gpu, SensorType.Temperature, "GPU Core")),
@@ -62,6 +84,7 @@ public sealed class LibreHardwareSource : IHardwareSource
                 Round((ramUsedGb + ramFreeGb) * 1024)),
             fans)
         {
+            Temps = temps,
             CpuName = cpu?.Name,
             GpuName = gpu?.Name,
             Up = (int)(Environment.TickCount64 / 60_000),

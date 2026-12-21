@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Clicky.Agent</RootNamespace>
+    <AssemblyName>Clicky.Agent</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    LibreHardwareMonitorLib ne publie ses références de compilation que pour win-x64.
+    Sous Windows, le module matériel réel est donc activé d'office. Ailleurs (tests sous Linux),
+    il est exclu et une source fictive prend le relais. Pour vérifier la compilation Windows
+    depuis Linux : dotnet build -p:WindowsHardware=true
+  -->
+  <PropertyGroup Condition="'$(WindowsHardware)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">
+    <WindowsHardware>true</WindowsHardware>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(WindowsHardware)' == 'true'">
+    <!-- API multimédia de Windows (titre en cours, pochette). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <DefineConstants>$(DefineConstants);WINDOWS_HW</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(WindowsHardware)' == 'true'">
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.*" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Clicky.Agent.Tests" />
+  </ItemGroup>
+
+</Project>

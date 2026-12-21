@@ -1,0 +1,3 @@
+# Netlify sert la page de présentation, déjà construite dans site/ (démo : npm run demo dans web/).
+[build]
+  publish = "site"

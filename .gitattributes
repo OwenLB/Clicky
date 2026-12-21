@@ -1,0 +1,2 @@
+# Les scripts bash doivent rester en fins de ligne Unix, même sous Windows.
+*.sh text eol=lf

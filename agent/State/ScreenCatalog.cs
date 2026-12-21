@@ -29,9 +29,10 @@ public static class ScreenCatalog
     private static readonly string[] PermKeys = ["✓ Autoriser", "✕ Refuser", "Détail", "↗ Terminal"];
     private static readonly string[] VoiceKeys = ["Micro", "Sourdine", "Rejoindre", "Quitter"];
     private static readonly string[] SoundKeys = ["Son 1", "Son 2", "Son 3", "Son 4"];
-    private static readonly string[] GameKeys = ["Mute vocal", "Clip 30 s", "Musique", "Ne pas déranger"];
+    private static readonly string[] GameKeys = ["Clip", "—", "—", "—"];
     private static readonly string[] MusicKeys = ["Préc.", "Lecture", "Suiv.", "Aléatoire"];
-    private static readonly string[] PcKeys = ["Voir 10 min", "Gestionnaire", "Capture", "Verrouiller"];
+    private static readonly string[] PcKeys = ["Courbes 10 min", "Gestionnaire", "Enregistrer", "—"];
+    private static readonly string[] CoolingKeys = ["—", "Gestionnaire", "Enregistrer", "—"];
 
     public static readonly IReadOnlyList<ScreenDef> All =
     [
@@ -43,11 +44,10 @@ public static class ScreenCatalog
         new(Mode.Dev, "perm", "Autorisation", PermKeys, 1, "Commande ▲▼"),
         new(Mode.Discord, "voice", "Vocal", VoiceKeys, 0, "Défiler ▲▼"),
         new(Mode.Discord, "sounds", "Soundboard", SoundKeys, 0, "Page ▲▼"),
-        new(Mode.Game, "match", "Partie", GameKeys, 0, "Volume du jeu ▲▼"),
-        new(Mode.Game, "end", "Fin de partie", GameKeys, 0, "Défiler ▲▼"),
+        new(Mode.Game, "match", "Partie", GameKeys, 1, "—"),
         new(Mode.Music, "now", "Lecture", MusicKeys, 2, "—"),
         new(Mode.Pc, "overview", "Vue d'ensemble", PcKeys, 0, "—"),
-        new(Mode.Pc, "cooling", "Refroidissement", PcKeys, 0, "Capteur ▲▼"),
+        new(Mode.Pc, "cooling", "Refroidissement", CoolingKeys, 0, "—"),
     ];
 
     public static int CountIn(Mode mode) => All.Count(s => s.Mode == mode);

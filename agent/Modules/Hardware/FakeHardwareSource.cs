@@ -25,6 +25,7 @@ public sealed class FakeHardwareSource(TimeProvider? clock = null) : IHardwareSo
                 new Fan("fan_case", "Boîtier", Wave(33, 500, 1200)),
             ])
         {
+            Temps = [new("CPU", 52), new("GPU", 63), new("GPU point chaud", 78), new("SSD", 41), new("Carte mère", 38)],
             CpuName = "Processeur simulé", GpuName = "Carte simulée", Up = 201,
         };
     }

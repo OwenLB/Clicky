@@ -15,7 +15,7 @@ export const SCREENS: Record<Mode, readonly string[]> = {
   deep: ['timer'],
   dev: ['session', 'perm'],
   discord: ['voice', 'sounds'],
-  game: ['match', 'end'],
+  game: ['match'],
   music: ['now'],
   pc: ['overview', 'cooling'],
 }
@@ -92,7 +92,11 @@ export const Hw = z.strictObject({
     clk: opt(int),
   }),
   ram: z.strictObject({ used: opt(int), max: opt(int) }),
-  fans: opt(z.array(z.strictObject({ id: z.string(), name: z.string(), rpm: int }))),
+  fans: opt(z.array(z.strictObject({ id: z.string(), name: z.string(), rpm: int, pct: opt(int) }))),
+  temps: opt(z.array(z.strictObject({ name: z.string(), c: opt(int), limit: opt(int) }))),
+  alert: opt(z.string()),
+  rec: opt(int),
+  lastRecord: opt(z.string()),
   cpuName: opt(z.string()),
   gpuName: opt(z.string()),
   up: opt(int),
@@ -120,7 +124,45 @@ export const Media = z.strictObject({
 
 export const Cover = z.strictObject({ id: z.string(), data: z.string() })
 
-export const Game = z.strictObject({ name: z.string(), since: int })
+export const Champ = z.strictObject({ id: int, name: z.string(), position: opt(z.string()), me: opt(z.boolean()), locked: opt(z.boolean()) })
+
+export const Draft = z.strictObject({
+  phase: z.enum(['plan', 'ban', 'pick', 'final', 'load']),
+  left: int,
+  allies: z.array(Champ),
+  enemies: z.array(Champ),
+  bans: z.array(Champ),
+  enemyBans: z.array(Champ),
+  position: opt(z.string()),
+  yourTurn: opt(z.boolean()),
+  banSlots: opt(int),
+  enemyBanSlots: opt(int),
+  bench: opt(z.array(Champ)),
+  rerolls: opt(int),
+})
+
+export const Game = z.strictObject({
+  name: z.string(),
+  since: int,
+  champion: opt(z.string()),
+  position: opt(z.string()),
+  level: opt(int),
+  kills: opt(int),
+  deaths: opt(int),
+  assists: opt(int),
+  participation: opt(int),
+  teamKills: opt(int),
+  enemyKills: opt(int),
+  cs: opt(int),
+  gold: opt(int),
+  vision: opt(int),
+  time: opt(int),
+  event: opt(z.string()),
+  eventAt: opt(int),
+  result: opt(z.enum(['win', 'lose'])),
+  over: opt(z.boolean()),
+  draft: opt(Draft),
+})
 
 export const Discord = z.strictObject({
   mute: z.boolean(),

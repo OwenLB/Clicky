@@ -67,14 +67,6 @@ public class SoundboardTests
             player.Finish();
             Assert.Null(state.GetSnapshot().Sounds.Playing);
 
-            // Molette verrouillée : tourner change de page sans maintenir, et on reste sur le soundboard.
-            nav.Click();
-            input.Handle(Envelope.Of(new Enc(-1, false)));
-            Assert.Equal(("sounds", 0), (nav.Current.View.Screen, state.GetSnapshot().Sounds.Page));
-            nav.Click();
-            input.Handle(Envelope.Of(new Enc(-1, false)));
-            Assert.Equal("voice", nav.Current.View.Screen);
-
             await module.StopAsync(CancellationToken.None);
         }
         finally

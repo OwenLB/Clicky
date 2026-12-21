@@ -2,6 +2,8 @@
 import type { View } from '../protocol/messages'
 
 defineProps<{ view: View }>()
+// Les points sont touchables : chacun mène à son écran.
+defineEmits<{ screen: [i: number] }>()
 </script>
 
 <template>
@@ -21,7 +23,9 @@ defineProps<{ view: View }>()
     </div>
   </div>
   <div class="dots">
-    <b v-for="i in view.n" :key="i" :class="{ on: i - 1 === view.i }"></b>
+    <button v-for="i in view.n" :key="i" :aria-label="'Écran ' + i" @pointerdown.stop @click="$emit('screen', i - 1)">
+      <b :class="{ on: i - 1 === view.i }"></b>
+    </button>
     <span>{{ view.title }}</span>
   </div>
 </template>

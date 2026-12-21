@@ -73,7 +73,7 @@ public class NavigatorTests
     public void Chaque_ecran_a_quatre_touches_et_la_liste_est_complete()
     {
         Assert.All(ScreenCatalog.All, s => Assert.Equal(4, s.Keys.Length));
-        Assert.Equal(13, ScreenCatalog.All.Count);
+        Assert.Equal(12, ScreenCatalog.All.Count);
         Assert.Equal(Enum.GetValues<Mode>().Length, ScreenCatalog.All.Select(s => s.Mode).Distinct().Count());
     }
 

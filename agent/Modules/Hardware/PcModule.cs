@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
 using Clicky.Agent.State;
@@ -48,31 +47,17 @@ public sealed class HwHistory
 public interface IPcActions
 {
     void TaskManager();
-    void Capture();
-    void Lock();
 }
 
 public sealed class WindowsPcActions : IPcActions
 {
-    public void TaskManager() => Open("taskmgr.exe");
-
-    public void Capture() => Open("ms-screenclip:");
-
-    public void Lock()
-    {
-        if (OperatingSystem.IsWindows()) LockWorkStation();
-    }
-
-    private static void Open(string target) => Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool LockWorkStation();
+    public void TaskManager() => Process.Start(new ProcessStartInfo("taskmgr.exe") { UseShellExecute = true })?.Dispose();
 }
 
-/// <summary>PC : 1 min / 10 min · Gestionnaire · Capture · Verrouiller.</summary>
+/// <summary>PC : durée des courbes (vue d'ensemble seulement) · Gestionnaire des tâches · Enregistrer.</summary>
 public sealed class PcModule(
-    Navigator navigator, InputRouter input, HwHistory history, IPcActions actions, ILogger<PcModule> log) : IHostedService
+    Navigator navigator, InputRouter input, HwHistory history, IPcActions actions, PerfRecorder recorder,
+    ILogger<PcModule> log) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -94,16 +79,18 @@ public sealed class PcModule(
         {
             switch (key.N)
             {
-                case 1:
+                case 1 when view.Screen == "overview":
                     history.Toggle();
                     Label();
                     break;
                 case 2: actions.TaskManager(); break;
-                case 3: actions.Capture(); break;
-                case 4: actions.Lock(); break;
+                case 3:
+                    recorder.Toggle();
+                    Label();
+                    break;
             }
         }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             log.LogWarning("Touche PC {Key} : {Message}", key.N, ex.Message);
         }
@@ -111,8 +98,8 @@ public sealed class PcModule(
 
     private void Label()
     {
-        var label = history.Minutes == 1 ? "Voir 10 min" : "Voir 1 min";
-        navigator.SetLabel(Mode.Pc, "overview", 0, label);
-        navigator.SetLabel(Mode.Pc, "cooling", 0, label);
+        navigator.SetLabel(Mode.Pc, "overview", 0, history.Minutes == 1 ? "Courbes 10 min" : "Courbes 1 min");
+        foreach (var screen in new[] { "overview", "cooling" })
+            navigator.SetLabel(Mode.Pc, screen, 2, recorder.Recording ? "Arrêter" : "Enregistrer");
     }
 }

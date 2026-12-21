@@ -62,7 +62,7 @@ const up = computed(() => (hw.value.up == null ? '' : `allumé ${Math.floor(hw.v
   </div>
 
   <div class="pc card" style="left:210px;top:296px;width:566px;height:104px">
-    <div class="lbl"><span>Ventilateurs · tr/min</span><span>{{ up }} · courbes {{ hw.range ?? 1 }} min</span></div>
+    <div class="lbl"><span>Ventilateurs · tr/min</span><span><b v-if="hw.rec != null" style="color:#F84848">● REC · </b>{{ up }} · courbes sur {{ hw.range ?? 1 }} min</span></div>
     <div v-if="fans.length" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px">
       <div v-for="f in fans" :key="f.id" style="min-width:0">
         <div class="mu one" style="font-size:11px;font-weight:600">{{ f.short }}</div>

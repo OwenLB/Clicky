@@ -5,6 +5,7 @@ using Clicky.Agent.Link;
 using Clicky.Agent.Modules;
 using Clicky.Agent.Modules.DeepWork;
 using Clicky.Agent.Modules.Dev;
+using Clicky.Agent.Modules.Gaming;
 using Clicky.Agent.Modules.Home;
 using Clicky.Agent.Modules.Music;
 using Clicky.Agent.Modules.Voice;
@@ -59,9 +60,25 @@ builder.Services.AddSingleton<LinkAuth>();
 builder.Services.AddSingleton<IHardwareSource>(sp =>
     HardwareSourceFactory.Create(options, sp.GetRequiredService<ILoggerFactory>().CreateLogger("Clicky.Agent.Hardware")));
 builder.Services.AddSingleton<HwHistory>();
+builder.Services.AddSingleton<ThermalWatch>();
+builder.Services.AddSingleton(sp => new PerfRecorder(Path.Combine(dataDir, "perfs"), log: sp.GetRequiredService<ILogger<PerfRecorder>>()));
 builder.Services.AddSingleton<IPcActions, WindowsPcActions>();
 builder.Services.AddHostedService<HardwareModule>();
 builder.Services.AddHostedService<PcModule>();
+if (options.FakeGame)
+{
+    builder.Services.AddSingleton<FakeLiveClient>(_ => new FakeLiveClient());
+    builder.Services.AddSingleton<ILiveClient>(sp => sp.GetRequiredService<FakeLiveClient>());
+    builder.Services.AddSingleton<ILolClient>(sp => sp.GetRequiredService<FakeLiveClient>());
+}
+else
+{
+    builder.Services.AddSingleton<ILiveClient, RiotLiveClient>();
+    builder.Services.AddSingleton<ILolClient>(_ => new RiotLolClient(options.LeagueDir));
+}
+builder.Services.AddSingleton<IHotkey>(_ => new KeyboardHotkey(options.ClipKeys));
+builder.Services.AddHostedService<GameModule>();
+builder.Services.AddHostedService<AutoModule>();
 builder.Services.AddHostedService<TimeBroadcaster>();
 builder.Services.AddHostedService<FocusModule>();
 builder.Services.AddSingleton<DevModule>();
@@ -122,6 +139,9 @@ app.Use(async (ctx, next) =>
 app.UseWebSockets();
 app.MapHooks();
 if (httpsEnabled) app.MapPhone();
+// Icônes des champions, relayées depuis le client League (images publiques du jeu).
+app.MapGet("/lol/champion/{id:int}.png", async (int id, ILolClient lol, CancellationToken ct) =>
+    await lol.IconAsync(id, ct) is { } png ? Results.Bytes(png, "image/png") : Results.NotFound());
 
 app.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted.Register(() =>
     log.LogInformation("Agent Clicky prêt. Hooks : http://127.0.0.1:{Hooks} · simulateur : tcp 127.0.0.1:{Tcp}{Https}",

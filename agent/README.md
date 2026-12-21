@@ -139,3 +139,24 @@ Pour que les autres les entendent, une seule fois :
    (elle effacerait les sons).
 
 Autre sortie que « CABLE Input » : réglage `Agent:SoundDevice`. Autre dossier : `Agent:SoundsDir`.
+
+## Températures et enregistrement
+
+- Une bannière rouge s'affiche sur tous les écrans quand un composant reste 5 s au-dessus de son seuil
+  (CPU 92 °C, GPU 95 °C, point chaud 105 °C, mémoire GPU 100 °C, SSD 75 °C). Une sonde illisible ne peut pas alerter.
+- PC, touche 3 : enregistrement des performances dans `%LOCALAPPDATA%\Clicky\perfs` (un CSV, une ligne par seconde,
+  puis un résumé .txt à l'arrêt).
+
+## JEU (League of Legends)
+
+Les écrans lisent l'API officielle « Live Client Data » du jeu (`127.0.0.1:2999`), disponible seulement en partie,
+Outil d'entraînement compris. Aucune clé ni compte.
+
+Touche 1 « Clip » : l'agent appuie sur le raccourci d'enregistrement de ton logiciel de capture, `Ctrl+Shift+S`
+par défaut (réglage `Agent:ClipKeys`). Dans AMD Adrenalin, active la relecture instantanée et vérifie le raccourci.
+
+La champ select vient de l'API locale du client League (LCU), lue seulement, sans aucun pseudo. Riot ne la prend pas
+en charge officiellement et demande d'enregistrer les produits qui l'utilisent (developer.riotgames.com).
+Client introuvable : régler `Agent:LeagueDir`.
+
+Sans jouer : `Agent:FakeGame=true` fait défiler champ select, partie et bilan inventés.

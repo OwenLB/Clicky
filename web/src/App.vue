@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { AgentLink } from './link/AgentLink'
 import { redeem, takeOtpFromUrl, tokenStorage } from './link/pairing'
+import { SCREENS, type Mode } from './protocol/messages'
 import { SwipeGesture } from './input/swipe'
 import { mascotPosition, screenFor } from './screens'
-import { MODE_NAMES, neighbour, type Entry } from './screens/catalog'
-import DebugPanel from './ui/DebugPanel.vue'
+import { CAROUSEL } from './screens/catalog'
 import { model, receive } from './store'
 import Clicky from './ui/Clicky.vue'
 import Header from './ui/Header.vue'
 import type { IconName } from './ui/KeyIcon.vue'
 import KeyRow from './ui/KeyRow.vue'
 import Offline from './ui/Offline.vue'
+import NavRail from './ui/NavRail.vue'
 import Pairing from './ui/Pairing.vue'
-import Wheel from './ui/Wheel.vue'
 import { useWakeLock } from './useWakeLock'
 
 const FIRMWARE = 'web-0.1.0'
@@ -108,6 +108,9 @@ const outfit = computed(() => {
 // DISCORD · Vocal : les touches Micro et Sourdine prennent la couleur de leur état.
 const tones = computed(() => {
   const d = model.snapshot?.discord
+  // PC : une touche sans action est grisée.
+  // Pendant un enregistrement, la touche 3 (Arrêter) est rouge.
+  if (view.value?.mode === 'pc' || view.value?.mode === 'game') return model.snapshot?.keys.labels.map((l) => (l === '—' ? ('off' as const) : l === 'Arrêter' ? ('cut' as const) : undefined))
   // MUSIQUE : ce que le lecteur n'accepte pas est grisé ; aléatoire actif, la touche 4 passe au vert.
   if (view.value?.mode === 'music') {
     const m = model.snapshot?.media
@@ -157,12 +160,16 @@ const screenEvents = computed((): Record<string, (n: number) => void> => {
   return {}
 })
 
-const debug = ref(false)
-const near = (d: number) => {
-  if (!view.value) return undefined
-  if (view.value.locked && view.value.screen === 'sounds') return d < 0 ? 'Page préc.' : 'Page suiv.'
-  const e: Entry = neighbour(view.value.mode, view.value.screen, d)
-  return e.mode === view.value.mode ? e.title : MODE_NAMES[e.mode]
+// Le nouvel écran glisse depuis le côté d'où il vient, pour qu'on voie où l'on va.
+const slide = ref('')
+const screenKey = computed(() => (view.value ? `${view.value.mode}/${view.value.screen}` : ''))
+watch(screenKey, (next, previous) => {
+  const at = (key: string) => CAROUSEL.findIndex((e) => `${e.mode}/${e.screen}` === key)
+  slide.value = !previous ? '' : at(next) > at(previous) ? 'from-right' : 'from-left'
+})
+
+function go(mode: Mode, screen: string) {
+  link?.send({ t: 'goto', d: { mode, screen } })
 }
 
 // Sur PC : flèches haut/bas ou gauche/droite pour changer d'écran.
@@ -184,8 +191,8 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 const swipe = new SwipeGesture()
 function swipeDown(e: PointerEvent) { swipe.down(e.clientX, e.clientY, performance.now()) }
 function swipeUp(e: PointerEvent) {
-  const d = swipe.up(e.clientX, e.clientY, performance.now())
-  if (d !== 0) turn(d, false)
+  const s = swipe.up(e.clientX, e.clientY, performance.now())
+  if (s) turn(s.delta, s.hold)
 }
 </script>
 
@@ -201,8 +208,11 @@ function swipeUp(e: PointerEvent) {
       >
         <div class="scr" :style="{ transform: `scale(${scale})` }">
           <template v-if="online && view && screen && model.snapshot">
-            <Header :view="view" />
-            <component :is="screen.component" v-bind="screen.props" v-on="screenEvents" />
+            <Header :view="view" @screen="(i) => go(view!.mode, SCREENS[view!.mode][i]!)" />
+            <div v-if="model.snapshot.hw.alert" class="hot">⚠ {{ model.snapshot.hw.alert }}</div>
+            <div :key="screenKey" class="page" :class="slide">
+              <component :is="screen.component" v-bind="screen.props" v-on="screenEvents" />
+            </div>
             <Clicky
               :anim="model.snapshot.mascot.anim"
               :mode="outfit"
@@ -217,22 +227,7 @@ function swipeUp(e: PointerEvent) {
       </div>
     </div>
 
-    <Wheel
-      :locked="view?.locked ?? false"
-      :auto="view?.auto ?? true"
-      :prev="near(-1)"
-      :next="near(1)"
-      @modes="debug = !debug"
-      @enc="turn"
-      @click="link?.send({ t: 'click', d: {} })"
-    />
-
-    <DebugPanel
-      v-if="debug && view && online"
-      :view="view"
-      @go="(mode, screen) => link?.send({ t: 'goto', d: { mode, screen } })"
-      @close="debug = false"
-    />
+    <NavRail :view="view" :perm="!!model.snapshot?.perm" @go="go" @lock="link?.send({ t: 'click', d: {} })" />
     <Pairing v-if="model.status === 'pairing'" :error="pairingError" :busy="pairingBusy" @submit="(code) => pair({ code })" />
     <div v-if="asleep" class="blackout" @pointerdown.prevent="wake"></div>
   </div>

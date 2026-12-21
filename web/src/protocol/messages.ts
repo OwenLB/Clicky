@@ -248,3 +248,9 @@ export function parseMessage(text: string): ParseResult {
 export function encodeMessage(m: ClientMessage): string {
   return JSON.stringify(m)
 }
+
+export type Anim = z.infer<typeof Anim>
+export type Bar = z.infer<typeof Bar>
+export type Keys = z.infer<typeof Keys>
+export type Home = z.infer<typeof Home>
+export type Focus = z.infer<typeof Focus>

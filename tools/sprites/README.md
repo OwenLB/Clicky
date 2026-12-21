@@ -38,6 +38,8 @@ Format LVGL : palette de 16 couleurs ARGB8888 (ordre B, G, R, A en mémoire) pui
 | `mode_break`, `press_break` | 8 et 7 | 170 ms | oui / non | pause de DEEP WORK : bandeau et tasse |
 | `mode_ready`, `press_ready` | 8 et 7 | 170 ms | oui / non | DEEP WORK à l'arrêt : bandeau, visage détendu |
 | `mode_chill`, `press_chill` | 8 et 7 | 200 ms | oui / non | MUSIQUE sans lecture : casque, visage normal |
+| `mode_mute`, `press_mute` | 8 et 7 | 110 ms | oui / non | DISCORD micro coupé : bouche fermée, les ondes continuent |
+| `mode_deaf`, `press_deaf` | 8 et 7 | 200 ms | oui / non | DISCORD en sourdine ou hors salon : bouche fermée, pas d'ondes |
 | `sleep` | 4 | 480 ms | oui | veille |
 | `mode_home` … `mode_pc` | 6 à 8 | 85 à 220 ms | oui | animation de chaque mode, avec sa tenue |
 | `press_home` … `press_pc` | 7 | 55 ms + 440 ms | non | appui sur une touche, avec la tenue du mode |

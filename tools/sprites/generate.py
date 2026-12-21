@@ -397,11 +397,8 @@ def mode_dev(i):
     return spec, 1 if i % 2 else 0, 0, None
 
 
-def mode_discord(i):
-    mouth = [OPEN, MID, OPEN, MID, SMILE, MID, OPEN, SMILE][i]
-    face = (BLINK if i == 4 else eyes(9, 11, 2, 1)) + mouth
-    spec = clicky(face=face, add=[HB, CUPL, CUPR], extra=DISC_X + [(E(50, 69, 3, 2.6), LGRAY if i % 2 else ORANGE)])
-
+def waves(i):
+    """Les ondes qui sortent du casque : on entend le salon."""
     def ov(o):
         ph = i % 4
         for k in range(3):
@@ -412,7 +409,30 @@ def mode_discord(i):
                 x = 116 + jsround(math.cos(math.radians(a)) * r)
                 y = 50 + jsround(math.sin(math.radians(a)) * r * 1.3)
                 rect(o, x, y, 2, 2, CREAM if k == ph else DGRAY)
-    return spec, [0, 1, 0, 1, 0, 0, 1, 0][i], 0, ov
+    return ov
+
+
+def headset(face, mic):
+    """Clicky avec son casque-micro gris ; mic : couleur du bout du micro."""
+    return clicky(face=face, add=[HB, CUPL, CUPR], extra=DISC_X + [(E(50, 69, 3, 2.6), mic)])
+
+
+def mode_discord(i):
+    mouth = [OPEN, MID, OPEN, MID, SMILE, MID, OPEN, SMILE][i]
+    face = (BLINK if i == 4 else eyes(9, 11, 2, 1)) + mouth
+    return headset(face, LGRAY if i % 2 else ORANGE), [0, 1, 0, 1, 0, 0, 1, 0][i], 0, waves(i)
+
+
+def mode_mute(i):
+    """DISCORD micro coupé : bouche fermée, micro éteint, mais il entend toujours."""
+    face = (BLINK if i == 4 else eyes(9, 11, 2, 1)) + SMILE
+    return headset(face, DGRAY), 0, 0, waves(i)
+
+
+def mode_deaf(i):
+    """DISCORD en sourdine, ou hors salon : ni parole ni ondes."""
+    face = (BLINK if i == 6 else eyes(9, 11, 2, 1)) + SMILE
+    return headset(face, DGRAY), [0, 0, 1, 1, 1, 0, 0, 0][i], 0, None
 
 
 def mode_game(i):
@@ -483,6 +503,8 @@ MODES = {
     'ready': (170, 8, mode_ready),
     'dev': (220, 8, mode_dev),
     'discord': (110, 8, mode_discord),
+    'mute': (110, 8, mode_mute),
+    'deaf': (200, 8, mode_deaf),
     'game': (120, 8, mode_game),
     'music': (170, 8, mode_music),
     'chill': (200, 8, mode_chill),

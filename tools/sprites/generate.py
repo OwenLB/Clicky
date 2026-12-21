@@ -417,7 +417,7 @@ def mode_discord(i):
 
 def mode_game(i):
     a = [0, -1, -1, 0, 1, 1, 0, 0][i]
-    tx, ty = 64 + a * 11, 7 + abs(a) * 2
+    tx, ty = 64 + a * 11, 12 + abs(a)  # la boule et son contour restent dans le cadre
     st = LINE((64, 17), (tx, ty), 1.9)
     bl = E(tx, ty, 6, 6)
     btn = [(80, 72), (85, 76), (80, 80), (75, 76)][i % 4]

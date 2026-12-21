@@ -1,32 +1,18 @@
-"""Le favicon : la tête de Clicky en touche de clavier, dessinée pour 16 x 16 (l'icône de l'écran d'accueil, elle, le montre en entier).
+"""Le favicon : l'icône de l'application (Clicky et sa tasse), recadrée au plus près pour rester lisible dans un onglet.
 
-    python -B tools/sprites/favicon.py      écrit web/public/favicon.png (x4, net à 16, 32 et 64 px)
+    python -B tools/sprites/favicon.py      lit web/public/icon-512.png, écrit web/public/favicon.png
 """
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-COLORS = {".": (0, 0, 0, 0), "K": (0, 0, 0, 255), "C": (0xF0, 0xE8, 0xD8, 255), "O": (0xFF, 0x7A, 0x2F, 255)}
-GRID = """
-..CCCCCCCCCCCC..
-.CKKKKKKKKKKKKC.
-CKKKKKKKKKKKKKKC
-CKKKCCKKKKCCKKKC
-CKKCCKCKKCCKCKKC
-CKKCKKCKKCKKCKKC
-CKKCKKCKKCKKCKKC
-CKKKCCKKKKCCKKKC
-CKKKKKKKKKKKKKKC
-CKOOKKCKKCKKOOKC
-CKKKKKKCCKKKKKKC
-CKKKKKKKKKKKKKKC
-COOOOOOOOOOOOOOC
-COOOOOOOOOOOOOOC
-.COOOOOOOOOOOOC.
-..CCCCCCCCCCCC..
-""".split()
-
-assert len(GRID) == 16 and all(len(row) == 16 for row in GRID)
-image = Image.new("RGBA", (16, 16))
-image.putdata([COLORS[c] for row in GRID for c in row])
-image.resize((64, 64), Image.NEAREST).save(Path(__file__).parents[2] / "web/public/favicon.png", optimize=True)
+public = Path(__file__).parents[2] / "web/public"
+icon = Image.open(public / "icon-512.png").convert("RGB")
+left, top, right, bottom = icon.convert("L").point(lambda v: 255 if v > 24 else 0).getbbox()
+side = round(max(right - left, bottom - top) * 1.06)
+x, y = (left + right - side) // 2, (top + bottom - side) // 2
+tile = icon.crop((x, y, x + side, y + side)).convert("RGBA")
+mask = Image.new("L", tile.size, 0)
+ImageDraw.Draw(mask).rounded_rectangle((0, 0, side - 1, side - 1), side // 7, fill=255)
+tile.putalpha(mask)
+tile.resize((96, 96), Image.LANCZOS).save(public / "favicon.png", optimize=True)

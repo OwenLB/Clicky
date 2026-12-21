@@ -72,6 +72,22 @@ static const lv_image_dsc_t * const press_discord_frames[] = { &clicky_mode_disc
 static const uint16_t press_discord_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
 const clicky_anim_t clicky_anim_press_discord = { press_discord_frames, press_discord_ms, 7, false };
 
+static const lv_image_dsc_t * const mode_mute_frames[] = { &clicky_mode_mute_0, &clicky_mode_mute_1, &clicky_mode_mute_2, &clicky_mode_mute_3, &clicky_mode_mute_4, &clicky_mode_mute_1, &clicky_mode_mute_2, &clicky_mode_mute_3 };
+static const uint16_t mode_mute_ms[] = { 110, 110, 110, 110, 110, 110, 110, 110 };
+const clicky_anim_t clicky_anim_mode_mute = { mode_mute_frames, mode_mute_ms, 8, true };
+
+static const lv_image_dsc_t * const press_mute_frames[] = { &clicky_mode_mute_0, &clicky_press_mute_0, &clicky_press_mute_1, &clicky_press_mute_1, &clicky_press_mute_0, &clicky_press_mute_2, &clicky_mode_mute_0 };
+static const uint16_t press_mute_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
+const clicky_anim_t clicky_anim_press_mute = { press_mute_frames, press_mute_ms, 7, false };
+
+static const lv_image_dsc_t * const mode_deaf_frames[] = { &clicky_mode_deaf_0, &clicky_mode_deaf_0, &clicky_mode_deaf_1, &clicky_mode_deaf_1, &clicky_mode_deaf_1, &clicky_mode_deaf_0, &clicky_mode_deaf_2, &clicky_mode_deaf_0 };
+static const uint16_t mode_deaf_ms[] = { 200, 200, 200, 200, 200, 200, 200, 200 };
+const clicky_anim_t clicky_anim_mode_deaf = { mode_deaf_frames, mode_deaf_ms, 8, true };
+
+static const lv_image_dsc_t * const press_deaf_frames[] = { &clicky_mode_deaf_0, &clicky_press_deaf_0, &clicky_press_deaf_1, &clicky_press_deaf_1, &clicky_press_deaf_0, &clicky_press_deaf_2, &clicky_mode_deaf_0 };
+static const uint16_t press_deaf_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
+const clicky_anim_t clicky_anim_press_deaf = { press_deaf_frames, press_deaf_ms, 7, false };
+
 static const lv_image_dsc_t * const mode_game_frames[] = { &clicky_mode_game_0, &clicky_mode_game_1, &clicky_mode_game_2, &clicky_mode_game_3, &clicky_mode_game_4, &clicky_mode_game_5, &clicky_mode_game_6, &clicky_mode_game_3 };
 static const uint16_t mode_game_ms[] = { 120, 120, 120, 120, 120, 120, 120, 120 };
 const clicky_anim_t clicky_anim_mode_game = { mode_game_frames, mode_game_ms, 8, true };

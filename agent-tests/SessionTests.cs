@@ -23,7 +23,7 @@ public class SessionTests
         public Rig()
         {
             State = new BuddyState(Navigator);
-            Input = new InputRouter(Navigator, State, NullLogger<InputRouter>.Instance);
+            Input = new InputRouter(Navigator, new MascotController(State), NullLogger<InputRouter>.Instance);
             Input.KeyPressed += (k, v) => Keys.Add((k, v));
             Auth = new LinkAuth(new BuddyToken(Secret), Sessions);
         }

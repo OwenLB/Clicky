@@ -202,24 +202,50 @@ public class FocusModuleTests
     }
 
     [Fact]
+    public async Task Au_repos_la_touche_1_propose_de_demarrer()
+    {
+        var (module, _, nav, _, _, _) = Create();
+        nav.Show(Mode.Deep, "timer");
+        await module.StartAsync(CancellationToken.None); // publie l'état initial et les libellés, sur son propre fil
+
+        for (var i = 0; i < 100 && nav.Current.Keys.Labels[0] != "► Démarrer"; i++) await Task.Delay(20);
+        await module.StopAsync(CancellationToken.None);
+
+        Assert.Equal("► Démarrer", nav.Current.Keys.Labels[0]);
+    }
+
+    [Fact]
+    public async Task Deep_work_depuis_HOME_prend_la_tache_selectionnee()
+    {
+        var (_, p, nav, state, _, input) = Create();
+        state.SetHome(new Contracts.Home(null, [], [new TaskItem("a", "Déjà fait", true), new TaskItem("b", "Écrire le module", false)], true));
+        nav.SetSel(1);
+
+        input.Handle(Envelope.Of(new Key(3)));
+
+        Assert.Equal("Écrire le module", p.Snapshot().Task);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
     public void Les_quatre_touches_du_minuteur_pilotent_la_seance()
     {
         var (_, p, nav, _, _, input) = Create();
         nav.Show(Mode.Deep, "timer");
 
-        input.Handle(Envelope.Of(new Key(1)));          // Pause/Reprendre : démarre
+        input.Handle(Envelope.Of(new Key(1)));          // Démarrer
         Assert.Equal(FocusPhase.Work, p.Snapshot().Phase);
 
         input.Handle(Envelope.Of(new Key(1)));          // met en pause
         Assert.True(p.Snapshot().Paused);
-        Assert.Equal("Reprendre", nav.Current.Keys.Labels[0]);
+        Assert.Equal("► Reprendre", nav.Current.Keys.Labels[0]);
 
         input.Handle(Envelope.Of(new Key(2)));          // +5 min
         Assert.Equal(1800, p.Snapshot().Total);
 
         input.Handle(Envelope.Of(new Key(3)));          // Passer
         Assert.Equal(FocusPhase.Break, p.Snapshot().Phase);
-        Assert.Equal("Pause", nav.Current.Keys.Labels[0]);
+        Assert.Equal("▌▌ Pause", nav.Current.Keys.Labels[0]);
 
         input.Handle(Envelope.Of(new Key(4)));          // Stop
         Assert.Equal(FocusPhase.Off, p.Snapshot().Phase);

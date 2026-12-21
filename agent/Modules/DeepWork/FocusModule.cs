@@ -47,8 +47,12 @@ public sealed class FocusModule : BackgroundService
     {
         if (view.Mode == Mode.Home && key.N == 3)
         {
-            // « Deep work » depuis HOME : lance une séance et affiche le minuteur.
-            if (!_pomodoro.IsActive) _pomodoro.Start();
+            // « Deep work » depuis HOME : lance une séance sur la tâche sélectionnée et affiche le minuteur.
+            if (!_pomodoro.IsActive)
+            {
+                _pomodoro.Task = SelectedTask(view.Sel);
+                _pomodoro.Start();
+            }
             _navigator.Show(Mode.Deep, "timer");
         }
         else if (view.Mode == Mode.Deep)
@@ -75,11 +79,20 @@ public sealed class FocusModule : BackgroundService
         Publish();
     }
 
+    /// <summary>La tâche sélectionnée sur HOME si elle reste à faire, sinon la première qui reste à faire.</summary>
+    private string? SelectedTask(int sel)
+    {
+        var tasks = _state.GetSnapshot().Home.Tasks;
+        var chosen = sel >= 0 && sel < tasks.Count && !tasks[sel].Done ? tasks[sel] : tasks.FirstOrDefault(t => !t.Done);
+        return chosen?.Title;
+    }
+
     private void Publish()
     {
         var snapshot = _pomodoro.Snapshot();
-        // La touche 1 dit « Reprendre » quand on est en pause ou qu'une phase attend un appui.
-        _navigator.SetLabel(Mode.Deep, "timer", 0, snapshot.Phase != FocusPhase.Off && snapshot.Paused ? "Reprendre" : null);
+        // La touche 1 propose de démarrer, ou de reprendre quand on est en pause ou qu'une phase attend un appui.
+        var label = snapshot.Phase == FocusPhase.Off ? "► Démarrer" : snapshot.Paused ? "► Reprendre" : null;
+        _navigator.SetLabel(Mode.Deep, "timer", 0, label);
         if (snapshot == _last) return;
         _last = snapshot;
         _state.SetFocus(snapshot);

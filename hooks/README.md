@@ -24,13 +24,14 @@ Ferme puis rouvre les terminaux (et WebStorm) : l'agent et Claude Code doivent v
 ## 2. Les réglages
 
 Fusionne le contenu de [`settings.example.json`](settings.example.json) dans `%USERPROFILE%\.claude\settings.json`
-(garde tes réglages existants). Si tu as déjà une `statusLine`, choisis : la garder (pas de quotas sur Clicky) ou la remplacer.
+(garde tes réglages existants). Si tu as déjà une `statusLine`, `install.ps1` la garde et la fait passer par
+[`statusline-chain.sh`](statusline-chain.sh), qui transmet d'abord les chiffres à Clicky.
 Le chemin du script `statusline.ps1` est à adapter si le dépôt change de place.
 
 ## 3. Ce qui se passe
 
 - Sans écran connecté, ou en mode « Silence », les demandes restent dans le terminal, sans attente.
-- Sinon la carte s'affiche 90 s. Seul « Autoriser » accorde. Sans réponse, la demande revient dans le terminal.
+- Sinon la carte s'affiche 10 min (le hook attend 610 s). Seul « Autoriser » accorde. Sans réponse, la demande revient dans le terminal.
 - Agent éteint : les hooks échouent sans bloquer Claude Code.
 
 Les hooks ne se déclenchent que pour les sessions démarrées après la modification des réglages.

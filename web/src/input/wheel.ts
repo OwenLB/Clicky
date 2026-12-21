@@ -1,10 +1,11 @@
 // Le geste de la molette virtuelle, sans DOM ni horloge : le composant lui passe les positions et l'heure.
 //
-//   glisser vers le haut ou le bas  → tourner, un cran tous les 24 points
+//   glisser vers le haut ou le bas  → tourner, un cran tous les 56 points
 //   toucher                         → clic (verrouiller ou déverrouiller l'AUTO)
 //   appui long, puis glisser        → « maintenir + tourner »
 
-export const NOTCH_PX = 24
+export const NOTCH_PX = 56 // changer d'écran
+export const HOLD_NOTCH_PX = 32 // « maintenir + tourner » : réglage plus fin
 export const LONG_PRESS_MS = 350
 export const TAP_MAX_MS = 400
 export const TAP_MAX_MOVE_PX = 8
@@ -46,9 +47,10 @@ export class WheelGesture {
     if (!this.moved) return []
 
     // vers le bas = positif, comme dans le protocole
-    const notches = Math.trunc(this.carried / NOTCH_PX)
+    const step = this.hold ? HOLD_NOTCH_PX : NOTCH_PX
+    const notches = Math.trunc(this.carried / step)
     if (notches === 0) return []
-    this.carried -= notches * NOTCH_PX
+    this.carried -= notches * step
     return [{ type: 'enc', delta: notches, hold: this.hold }]
   }
 

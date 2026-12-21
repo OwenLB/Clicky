@@ -12,11 +12,11 @@ export type Mode = z.infer<typeof Mode>
 /** Écrans de chaque mode, dans l'ordre du carrousel. */
 export const SCREENS: Record<Mode, readonly string[]> = {
   home: ['main', 'agenda', 'tasks'],
-  deep: ['timer', 'recap'],
-  dev: ['session', 'perm', 'history'],
+  deep: ['timer'],
+  dev: ['session', 'perm'],
   discord: ['voice', 'sounds'],
   game: ['match', 'end'],
-  music: ['now', 'next'],
+  music: ['now'],
   pc: ['overview', 'cooling'],
 }
 
@@ -93,6 +93,12 @@ export const Hw = z.strictObject({
   }),
   ram: z.strictObject({ used: opt(int), max: opt(int) }),
   fans: opt(z.array(z.strictObject({ id: z.string(), name: z.string(), rpm: int }))),
+  cpuName: opt(z.string()),
+  gpuName: opt(z.string()),
+  up: opt(int),
+  range: opt(int),
+  cpuHist: opt(z.array(int)),
+  gpuHist: opt(z.array(int)),
 })
 
 export const Media = z.strictObject({
@@ -103,6 +109,13 @@ export const Media = z.strictObject({
   playing: z.boolean(),
   pos: int,
   dur: int,
+  shuffle: opt(z.boolean()),
+  canPrev: opt(z.boolean()),
+  canNext: opt(z.boolean()),
+  canShuffle: opt(z.boolean()),
+  canSeek: opt(z.boolean()),
+  sources: opt(z.array(z.string())),
+  source: opt(int),
 })
 
 export const Cover = z.strictObject({ id: z.string(), data: z.string() })
@@ -113,8 +126,10 @@ export const Discord = z.strictObject({
   mute: z.boolean(),
   deaf: z.boolean(),
   channel: opt(z.string()),
+  server: opt(z.string()),
+  icon: opt(z.string()),
   members: z.array(
-    z.strictObject({ name: z.string(), speaking: z.boolean(), mute: z.boolean(), deaf: z.boolean() }),
+    z.strictObject({ name: z.string(), speaking: z.boolean(), mute: z.boolean(), deaf: z.boolean(), avatar: opt(z.string()) }),
   ),
 })
 
@@ -125,6 +140,7 @@ export const Sounds = z.strictObject({
   pages: int,
   names: z.array(z.string()).length(4),
   playing: opt(z.string()),
+  note: opt(z.string()),
 })
 
 export const SessionState = z.enum(['idle', 'thinking', 'tool', 'waiting', 'done', 'error'])
@@ -154,6 +170,10 @@ export const Dev = z.strictObject({
     }),
   ),
   silent: opt(z.boolean()),
+  ctxTok: opt(int),
+  ctxMax: opt(int),
+  ctxRead: opt(int),
+  cacheUntil: opt(int),
 })
 
 export const Perm = z.strictObject({
@@ -202,6 +222,8 @@ export const Key = z.strictObject({ n: int.min(1).max(4), long: opt(z.boolean())
 export const Enc = z.strictObject({ delta: int, hold: z.boolean() })
 export const PermAnswer = z.strictObject({ id: z.string(), decision: z.enum(['allow', 'deny']) })
 export const Goto = z.strictObject({ mode: Mode, screen: z.string() })
+export const MediaSeek = z.strictObject({ pos: int.min(0) })
+export const MediaSource = z.strictObject({ i: int.min(0) })
 export const Ping = z.strictObject({ ts: z.number() })
 
 const msg = <T extends string, D extends z.ZodType>(t: T, d: D) => z.strictObject({ t: z.literal(t), d })
@@ -235,6 +257,8 @@ export const Message = z.discriminatedUnion('t', [
   msg('perm.answer', PermAnswer),
   msg('wake', z.strictObject({})),
   msg('goto', Goto),
+  msg('media.seek', MediaSeek),
+  msg('media.source', MediaSource),
   // les deux sens
   msg('ping', Ping),
   msg('pong', Ping),
@@ -247,7 +271,7 @@ export type View = z.infer<typeof View>
 export type Perm = z.infer<typeof Perm>
 
 /** Messages que l'écran peut envoyer. */
-export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'goto' | 'ping' | 'pong' }>
+export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'goto' | 'media.seek' | 'media.source' | 'ping' | 'pong' }>
 
 export type ParseResult = { ok: true; msg: Message } | { ok: false; error: string }
 

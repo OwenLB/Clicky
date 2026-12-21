@@ -55,21 +55,41 @@ public sealed record GpuHw(
     int? Vram = null, int? VramMax = null, int? Clk = null);
 public sealed record RamHw(int? Used = null, int? Max = null);
 public sealed record Fan(string Id, string Name, int Rpm);
-public sealed record Hw(CpuHw Cpu, GpuHw Gpu, RamHw Ram, IReadOnlyList<Fan>? Fans = null);
+public sealed record Hw(CpuHw Cpu, GpuHw Gpu, RamHw Ram, IReadOnlyList<Fan>? Fans = null)
+{
+    public string? CpuName { get; init; }
+    public string? GpuName { get; init; }
+    /// <summary>Minutes depuis le démarrage de Windows.</summary>
+    public int? Up { get; init; }
+    /// <summary>Minutes couvertes par les courbes (1 ou 10), 60 points au plus, le plus récent en dernier.</summary>
+    public int? Range { get; init; }
+    public IReadOnlyList<int>? CpuHist { get; init; }
+    public IReadOnlyList<int>? GpuHist { get; init; }
+}
 
 public sealed record Media(
-    string Src, string Title, string Artist, string? Album, bool Playing, int Pos, int Dur);
+    string Src, string Title, string Artist, string? Album, bool Playing, int Pos, int Dur,
+    bool? Shuffle = null)
+{
+    public bool? CanPrev { get; init; }
+    public bool? CanNext { get; init; }
+    public bool? CanShuffle { get; init; }
+    public bool? CanSeek { get; init; }
+    public IReadOnlyList<string>? Sources { get; init; }
+    public int? Source { get; init; }
+}
 
 public sealed record Cover(string Id, string Data);
 
 public sealed record Game(string Name, long Since);
 
-public sealed record DiscordMember(string Name, bool Speaking, bool Mute, bool Deaf);
-public sealed record Discord(bool Mute, bool Deaf, string? Channel, IReadOnlyList<DiscordMember> Members);
+public sealed record DiscordMember(string Name, bool Speaking, bool Mute, bool Deaf, string? Avatar = null);
+public sealed record Discord(bool Mute, bool Deaf, string? Channel, IReadOnlyList<DiscordMember> Members,
+    string? Server = null, string? Icon = null);
 
 public sealed record Speak(string Name, bool On);
 
-public sealed record Sounds(int Page, int Pages, IReadOnlyList<string> Names, string? Playing = null);
+public sealed record Sounds(int Page, int Pages, IReadOnlyList<string> Names, string? Playing = null, string? Note = null);
 
 public sealed record DevSession(string Id, string Project, SessionState State, string? Tool = null);
 public sealed record Quota(int Left, long Reset);
@@ -82,7 +102,9 @@ public sealed record DevCurrent(
     string? Action = null, string? Prompt = null);
 public sealed record Dev(
     IReadOnlyList<DevSession> Sessions, int? Ctx = null, Quota? R5 = null, Quota? R7 = null,
-    string? Model = null, int? Add = null, int? Del = null, DevCurrent? Current = null, bool? Silent = null);
+    string? Model = null, int? Add = null, int? Del = null, DevCurrent? Current = null, bool? Silent = null,
+    long? CtxTok = null, long? CtxMax = null,
+    long? CtxRead = null, long? CacheUntil = null);
 
 public sealed record Accepted(string Text, int Count);
 
@@ -111,6 +133,8 @@ public sealed record Click();
 public sealed record PermAnswer(string Id, Decision Decision);
 public sealed record Wake();
 public sealed record Goto(Mode Mode, string Screen);
+public sealed record MediaSeek(int Pos);
+public sealed record MediaPick(int I);
 
 // ── Les deux sens ───────────────────────────────────────────────────────────
 

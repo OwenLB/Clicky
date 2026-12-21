@@ -20,6 +20,9 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(WindowsHardware)' == 'true'">
+    <!-- API multimédia de Windows (titre en cours, pochette). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <DefineConstants>$(DefineConstants);WINDOWS_HW</DefineConstants>
@@ -31,6 +34,7 @@
 
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.*" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.*" />
   </ItemGroup>
 
   <ItemGroup>

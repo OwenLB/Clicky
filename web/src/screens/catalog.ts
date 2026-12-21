@@ -8,11 +8,11 @@ export const MODE_NAMES: Record<Mode, string> = {
 
 const TITLES: Record<string, string> = {
   'home/main': 'Accueil', 'home/agenda': 'Agenda', 'home/tasks': 'Tâches',
-  'deep/timer': 'Minuteur', 'deep/recap': 'Bilan',
-  'dev/session': 'Session', 'dev/perm': 'Autorisation', 'dev/history': 'Historique',
+  'deep/timer': 'Minuteur',
+  'dev/session': 'Session', 'dev/perm': 'Autorisation',
   'discord/voice': 'Vocal', 'discord/sounds': 'Soundboard',
   'game/match': 'Partie', 'game/end': 'Fin de partie',
-  'music/now': 'Lecture', 'music/next': 'À suivre',
+  'music/now': 'Lecture',
   'pc/overview': "Vue d'ensemble", 'pc/cooling': 'Refroidissement',
 }
 

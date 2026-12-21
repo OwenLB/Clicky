@@ -35,6 +35,8 @@ export interface Model {
   /** Incrémenté à chaque appui : Clicky joue alors l'animation Appui. */
   pressSeq: number
   pressMode: Mode
+  /** Pochette du morceau en cours (envoyée à part, une fois par morceau). */
+  cover: { id: string; data: string } | null
 }
 
 export const model = reactive<Model>({
@@ -44,6 +46,7 @@ export const model = reactive<Model>({
   tzOff: 0,
   pressSeq: 0,
   pressMode: 'home',
+  cover: null,
 })
 
 export function receive(m: Message): void {
@@ -52,6 +55,7 @@ export function receive(m: Message): void {
     model.skewMs = t.ts * 1000 - Date.now()
     model.tzOff = t.off
   }
+  if (m.t === 'cover') model.cover = m.d
   if (m.t === 'snapshot') {
     model.snapshot = m.d
   } else if (model.snapshot) {

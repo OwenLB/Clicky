@@ -13,6 +13,8 @@
 {"t":"hw","d":{"cpu":{"load":23,"temp":54},"gpu":{"load":61,"temp":67,"hot":82,"vram":6144,"vramMax":16384,"clk":2400},"ram":{"used":14336,"max":32768},"fans":[{"id":"cpu_fan","name":"Ventilateur CPU","rpm":1180},{"id":"pump","name":"Pompe AIO","rpm":2650}]}}
 {"t":"media","d":{"src":"Spotify","title":"Windowlicker","artist":"Aphex Twin","album":"Windowlicker EP","playing":true,"pos":42,"dur":367}}
 {"t":"media","d":null}
+{"t":"media.seek","d":{"pos":90}}
+{"t":"media.source","d":{"i":1}}
 {"t":"cover","d":{"id":"aphex-windowlicker","data":"AAECAw=="}}
 {"t":"game","d":{"name":"League of Legends","since":1766330400}}
 {"t":"game","d":null}

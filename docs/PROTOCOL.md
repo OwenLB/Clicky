@@ -78,11 +78,11 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 | Mode | Écrans (`screen`) |
 | --- | --- |
 | `home` | `main` (Accueil), `agenda`, `tasks` |
-| `deep` | `timer` (Minuteur), `recap` (Bilan) |
-| `dev` | `session`, `perm` (Autorisation), `history` (Historique) |
+| `deep` | `timer` (Minuteur) |
+| `dev` | `session`, `perm` (Autorisation) |
 | `discord` | `voice` (Vocal), `sounds` (Soundboard) |
 | `game` | `match` (Partie), `end` (Fin de partie) |
-| `music` | `now` (Lecture), `next` (À suivre) |
+| `music` | `now` (Lecture) |
 | `pc` | `overview` (Vue d'ensemble), `cooling` (Refroidissement) |
 
 ### `keys` (ajout) : libellés des touches
@@ -110,15 +110,15 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `hw`
 
-`cpu { load, temp }`, `gpu { load, temp, hot, vram, vramMax, clk }`, `ram { used, max }`. Charges en %, températures en °C, `vram`/`vramMax`/`ram` en Mo, `clk` en MHz. Entiers ; `null` si la sonde n'existe pas. **(ajout)** `fans[] { id, name, rpm }` (tr/min) ; la liste exacte sera figée après la commande `probes` du jalon 1.
+`cpu { load, temp }`, `gpu { load, temp, hot, vram, vramMax, clk }`, `ram { used, max }`. Charges en %, températures en °C, `vram`/`vramMax`/`ram` en Mo, `clk` en MHz. Entiers ; `null` si la sonde n'existe pas. **(ajout)** `fans[] { id, name, rpm }` (tr/min) ; la liste exacte sera figée après la commande `probes` du jalon 1. **(ajout)** `cpuName?`, `gpuName?`, `up?` (minutes depuis le démarrage), `range?` (1 ou 10 min), `cpuHist[]?`, `gpuHist[]?` (charges en %, 60 points au plus, le plus récent en dernier).
 
 ### `media`
 
-`src, title, artist, album?, playing, pos, dur` (secondes), ou `null`.
+`src, title, artist, album?, playing, pos, dur` (secondes), `shuffle?`, `canPrev?`, `canNext?`, `canShuffle?`, `canSeek?` (ce que le lecteur accepte), `sources?` (lecteurs ouverts), `source?` (celui affiché), ou `null`.
 
 ### `cover`
 
-`{ id, data }` : pochette 64 × 64 réduite côté agent, une fois par morceau. Le format de `data` est figé au jalon 4.
+`{ id, data }` : pochette réduite côté agent (256 px au plus, proportions gardées), une fois par morceau, et après le `snapshot`. `data` : PNG en base64, vide s'il n'y a pas de pochette.
 
 ### `game`
 
@@ -126,7 +126,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `discord`
 
-`mute, deaf, channel?, members[] { name, speaking, mute, deaf }` (8 au plus), ou `null` si Discord est fermé.
+`mute, deaf, channel?, members[] { name, speaking, mute, deaf, avatar? }, server?, icon?` (ordre fixe : toi, puis par nom ; `server` et `icon` : nom et image du serveur), ou `null` si Discord est fermé.
 
 ### `speak`
 
@@ -134,11 +134,11 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `sounds`
 
-`page, pages, names[4], playing?`.
+`page, pages, names[4], playing?`. `note?` : avertissement à afficher (câble audio absent, fichier illisible).
 
 ### `dev`
 
-`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`. Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action?, prompt? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
+`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`, `ctxTok` et `ctxMax` (tokens utilisés et taille de la fenêtre), `ctxRead` (dont relus du cache), `cacheUntil` (fin du cache, secondes depuis 1970). Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action?, prompt? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
 
 ### `perm`
 
@@ -166,6 +166,14 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 ### `perm.answer`
 
 `{ id, decision }`, `decision` parmi `allow` et `deny`. Seul un appui volontaire sur la touche « Autoriser » produit `allow`.
+
+### `media.seek` (ajout)
+
+`{ pos }` : aller à `pos` secondes dans le morceau.
+
+### `media.source` (ajout)
+
+`{ i }` : suivre le lecteur `sources[i]`.
 
 ### `goto` (ajout, débogage)
 

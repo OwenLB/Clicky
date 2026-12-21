@@ -15,6 +15,9 @@ public sealed class InputRouter(
 
     public event Action<PermAnswer>? PermissionAnswered;
 
+    public event Action<MediaSeek>? MediaSeeked;
+    public event Action<MediaPick>? MediaSourcePicked;
+
     public void Handle(Envelope e)
     {
         switch (e.D)
@@ -23,6 +26,9 @@ public sealed class InputRouter(
                 KeyPressed?.Invoke(key, navigator.Current.View);
                 break;
             case Enc enc:
+                // Molette verrouillée sur le soundboard : tourner change de page, sans avoir à maintenir.
+                if (navigator.Current.View is { Locked: true, Mode: Mode.Discord, Screen: "sounds" })
+                    enc = enc with { Hold = true };
                 Turned?.Invoke(enc, navigator.Current.View);
                 navigator.Turn(enc.Delta, enc.Hold);
                 break;
@@ -31,6 +37,12 @@ public sealed class InputRouter(
                 break;
             case Click:
                 navigator.Click();
+                break;
+            case MediaSeek seek:
+                MediaSeeked?.Invoke(seek);
+                break;
+            case MediaPick pick:
+                MediaSourcePicked?.Invoke(pick);
                 break;
             case Wake:
                 mascot.Wake();

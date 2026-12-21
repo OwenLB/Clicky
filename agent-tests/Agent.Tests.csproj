@@ -9,6 +9,11 @@
     <AssemblyName>Clicky.Agent.Tests</AssemblyName>
   </PropertyGroup>
 
+  <!-- Même cible que l'agent. -->
+  <PropertyGroup Condition="'$(WindowsHardware)' == 'true' Or ('$(WindowsHardware)' == '' And $([MSBuild]::IsOSPlatform('Windows')))">
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.9.*" />

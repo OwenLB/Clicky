@@ -16,7 +16,7 @@ public sealed class DevModule : IHostedService
 {
     /// <summary>Un appui arrivé juste après l'apparition de la carte visait sans doute l'écran précédent.</summary>
     public static readonly TimeSpan ArmDelay = TimeSpan.FromMilliseconds(700);
-    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(90);
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(10);
     private const int FullMax = 2000;
 
     private sealed class Pending
@@ -141,9 +141,7 @@ public sealed class DevModule : IHostedService
                 // Sur la carte, les touches 1 et 2 ne décident rien : seul perm.answer, qui nomme la carte, le fait.
                 case ("perm", 3) when _queue.Count > 0: _queue[0].Open = !_queue[0].Open; break;
                 case ("perm", 4) when _queue.Count > 0: Resolve(_queue[0], null); return;
-                case ("session" or "history", 3): _silent = !_silent; break;
-                case ("session", 4): _navigator.Show(Mode.Dev, "history"); break;
-                case ("history", 4): _navigator.Show(Mode.Dev, "session"); break;
+                case ("session", 3): _silent = !_silent; break;
                 default: return;
             }
             Publish();
@@ -234,8 +232,7 @@ public sealed class DevModule : IHostedService
     {
         _state.SetPerm(Card());
         _state.SetDev(_sessions.Snapshot(_silent));
-        foreach (var screen in new[] { "session", "history" })
-            _navigator.SetLabel(Mode.Dev, screen, 2, _silent ? "Réactiver" : null);
+        _navigator.SetLabel(Mode.Dev, "session", 2, _silent ? "Réactiver" : null);
         UpdateMascot();
     }
 

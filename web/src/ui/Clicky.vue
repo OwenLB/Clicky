@@ -2,10 +2,10 @@
 // Clicky : un SVG animé par animation, joué par un <img> (net à toutes les tailles).
 // L'animation d'appui se joue par-dessus à chaque appui sur une touche, puis on revient à l'animation de l'agent.
 import { computed, ref, watch } from 'vue'
-import type { Anim, Mode } from '../protocol/messages'
-import { durationMs, loops, pressSprite, spriteFor, spriteUrl } from '../sprites'
+import type { Anim } from '../protocol/messages'
+import { durationMs, loops, pressSprite, spriteFor, spriteUrl, type Outfit } from '../sprites'
 
-const props = defineProps<{ anim: Anim; mode: Mode; pressSeq: number; left: number; top: number }>()
+const props = defineProps<{ anim: Anim; mode: Outfit; pressSeq: number; left: number; top: number }>()
 
 const pressing = ref(false)
 const nonce = ref(0)

@@ -43,6 +43,8 @@ public static class Wire
         ["enc"] = typeof(Enc),
         ["click"] = typeof(Click),
         ["perm.answer"] = typeof(PermAnswer),
+        ["media.seek"] = typeof(MediaSeek),
+        ["media.source"] = typeof(MediaPick),
         ["wake"] = typeof(Wake),
         ["goto"] = typeof(Goto),
         ["ping"] = typeof(Ping),

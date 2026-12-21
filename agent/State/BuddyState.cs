@@ -29,11 +29,17 @@ public sealed class BuddyState
     {
         _clock = clock ?? TimeProvider.System;
         (_view, _keys) = navigator.Current;
-        navigator.Changed += (view, keys) =>
+        navigator.Changed += (_, _) =>
         {
-            lock (_gate) (_view, _keys) = (view, keys);
-            Publish(Envelope.Of(view));
-            Publish(Envelope.Of(keys));
+            Envelope view, keys;
+            lock (_gate)
+            {
+                // Relu ici : si deux changements se croisent, le dernier l'emporte toujours.
+                (_view, _keys) = navigator.Current;
+                (view, keys) = (Number(Envelope.Of(_view)), Number(Envelope.Of(_keys)));
+            }
+            Publish(view);
+            Publish(keys);
         };
     }
 
@@ -61,24 +67,39 @@ public sealed class BuddyState
                 _media, _game, _discord, _sounds, _dev, _perm);
     }
 
-    public void PublishTime() => Publish(Envelope.Of(Now()));
+    public void PublishTime() => Set(() => { }, Envelope.Of(Now()));
 
-    public void SetHw(Hw hw) { lock (_gate) _hw = hw; Publish(Envelope.Of(hw)); }
-    public void SetMascot(Mascot m) { lock (_gate) _mascot = m; Publish(Envelope.Of(m)); }
-    public void SetPower(Power p) { lock (_gate) _power = p; Publish(Envelope.Of(p)); }
-    public void SetHome(Home h) { lock (_gate) _home = h; Publish(Envelope.Of(h)); }
-    public void SetFocus(Focus f) { lock (_gate) _focus = f; Publish(Envelope.Of(f)); }
-    public void SetSounds(Sounds s) { lock (_gate) _sounds = s; Publish(Envelope.Of(s)); }
-    public void SetDev(Dev d) { lock (_gate) _dev = d; Publish(Envelope.Of(d)); }
+    // La valeur et son numéro d'ordre vont ensemble : deux fils qui publient en même temps ne peuvent pas laisser
+    // un écran sur l'ancienne valeur (voir ClientSession).
+    private long _seq;
+    private Envelope Number(Envelope e) => e with { Seq = ++_seq };
+
+    private void Set(Action store, Envelope e)
+    {
+        lock (_gate)
+        {
+            store();
+            e = Number(e);
+        }
+        Publish(e);
+    }
+
+    public void SetHw(Hw hw) => Set(() => _hw = hw, Envelope.Of(hw));
+    public void SetMascot(Mascot m) => Set(() => _mascot = m, Envelope.Of(m));
+    public void SetPower(Power p) => Set(() => _power = p, Envelope.Of(p));
+    public void SetHome(Home h) => Set(() => _home = h, Envelope.Of(h));
+    public void SetFocus(Focus f) => Set(() => _focus = f, Envelope.Of(f));
+    public void SetSounds(Sounds s) => Set(() => _sounds = s, Envelope.Of(s));
+    public void SetDev(Dev d) => Set(() => _dev = d, Envelope.Of(d));
 
     /// <summary>La pochette ne fait pas partie du snapshot : chaque nouvel écran la reçoit juste après.</summary>
     public Cover? Cover { get; private set; }
-    public void SetCover(Cover c) { lock (_gate) Cover = c; Publish(Envelope.Of(c)); }
+    public void SetCover(Cover c) => Set(() => Cover = c, Envelope.Of(c));
 
-    public void SetMedia(Media? m) { lock (_gate) _media = m; Publish(m is null ? Envelope.Empty("media") : Envelope.Of(m)); }
-    public void SetGame(Game? g) { lock (_gate) _game = g; Publish(g is null ? Envelope.Empty("game") : Envelope.Of(g)); }
-    public void SetDiscord(Discord? d) { lock (_gate) _discord = d; Publish(d is null ? Envelope.Empty("discord") : Envelope.Of(d)); }
-    public void SetPerm(Perm? p) { lock (_gate) _perm = p; Publish(p is null ? Envelope.Empty("perm") : Envelope.Of(p)); }
+    public void SetMedia(Media? m) => Set(() => _media = m, m is null ? Envelope.Empty("media") : Envelope.Of(m));
+    public void SetGame(Game? g) => Set(() => _game = g, g is null ? Envelope.Empty("game") : Envelope.Of(g));
+    public void SetDiscord(Discord? d) => Set(() => _discord = d, d is null ? Envelope.Empty("discord") : Envelope.Of(d));
+    public void SetPerm(Perm? p) => Set(() => _perm = p, p is null ? Envelope.Empty("perm") : Envelope.Of(p));
 
     // Un abonné peut publier à son tour (ChipsModule à chaque « view ») : ces messages-là partent après celui
     // en cours, sinon les derniers abonnés recevraient l'ancien après le nouveau.

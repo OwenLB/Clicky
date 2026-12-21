@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clock, dateLabel, inLabel, mmss, ringDash, tokens, gaugeColor } from '../src/format'
 import { SwipeGesture } from '../src/input/swipe'
+import { outfitFor, spriteFor, spriteUrl } from '../src/sprites'
 
 describe('jauges', () => {
   it("garde sa couleur, puis passe à l’orange et au rouge", () => {
@@ -67,5 +68,23 @@ describe('balayage', () => {
     expect(swipe(30, 0)).toBeNull()
     expect(swipe(100, 90)).toBeNull()
     expect(swipe(-100, 0, 2000)).toBeNull()
+  })
+})
+
+describe('Clicky sur Discord', () => {
+  const outfit = (discord: { channel?: string; mute: boolean; deaf: boolean } | null) =>
+    outfitFor({ view: { mode: 'discord' }, media: null, focus: {}, discord: discord && { members: [], ...discord } } as unknown as Parameters<typeof outfitFor>[0])
+
+  it('parle, se tait micro coupé, et n’entend plus rien en sourdine ou hors salon', () => {
+    expect(outfit({ channel: 'Général', mute: false, deaf: false })).toBe('discord')
+    expect(outfit({ channel: 'Général', mute: true, deaf: false })).toBe('mute')
+    expect(outfit({ channel: 'Général', mute: true, deaf: true })).toBe('deaf')
+    expect(outfit({ channel: 'Général', mute: false, deaf: true })).toBe('deaf')
+    expect(outfit({ mute: false, deaf: false })).toBe('deaf')
+    expect(outfit(null)).toBe('deaf')
+  })
+
+  it('a un dessin pour chaque tenue', () => {
+    for (const o of ['mute', 'deaf'] as const) expect(spriteUrl(spriteFor('mode', o))).toContain(`mode_${o}`)
   })
 })

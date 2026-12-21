@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Threading.Channels;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
-using Clicky.Agent.Modules.Dev;
 using Clicky.Agent.State;
 
 namespace Clicky.Agent.Modules.Voice;
@@ -170,7 +169,9 @@ public sealed class DiscordModule(
                 secrets.Set(DiscordSecrets.Token, renewed);
                 return await LoginAsync(rpc, renewed.Access, ct);
             }
-            catch (Exception ex) when (ex is HttpRequestException or DiscordRpcException) { }
+            // Jeton vraiment refusé : on redemande l'autorisation. Une panne de réseau, elle, remonte et on réessaiera plus tard.
+            catch (Exception ex) when (ex is DiscordRpcException
+                or HttpRequestException { StatusCode: System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Unauthorized }) { }
         }
 
         log.LogInformation("Discord : accepte la demande d'autorisation dans l'application Discord.");

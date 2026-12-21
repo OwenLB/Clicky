@@ -8,7 +8,7 @@ Un écran compagnon posé à côté du PC fixe Windows d'Owen (Ryzen 5 7600, RX 
 
 **Deux phases, à garder toutes les deux en tête à chaque décision :**
 
-1. **Phase 1, maintenant** : une application web (PWA) plein écran sur l'iPhone 15 Pro d'Owen, en paysage, reliée à l'agent en WebSocket chiffré sur le réseau local. Les touches sont les keycaps touchables de l'écran, la molette est virtuelle (à droite de l'écran).
+1. **Phase 1, maintenant** : une application web (PWA) plein écran sur l'iPhone 15 Pro d'Owen, en paysage, reliée à l'agent en WebSocket chiffré sur le réseau local. Les touches sont les keycaps touchables de l'écran, on change d'écran en balayant ou avec la barre des modules à droite.
 2. **Phase 2, l'objectif final** : l'objet physique sur l'écran CrowPanel 7", avec un firmware LVGL.
 
 Même agent, même protocole, même mise en page logique de 800 × 480, mêmes sprites. Voir la section « Phase 1 : application web sur iPhone » du cahier des charges.
@@ -49,7 +49,7 @@ Copie ce contenu à la racine du dépôt `desktop-buddy/` en respectant ces chem
 
 **Pas encore fait**
 
-- Aucune ligne de code de l'agent, de l'application web ni du firmware.
+- Le firmware. L'agent, l'application web et les sept modules sont faits (jalons 0 à 5) ; League of Legends et le mode AUTO restent à éprouver en conditions réelles.
 - Le matériel n'est pas commandé. Option retenue : la version économique (écran CrowPanel + mini clavier USB « 6 touches + molette » branché sur le PC, voir la section Matériel). Le mini clavier envoie F13 à F24 que l'agent capte : il sert aussi en phase 1.
 - Le schéma « Produit fini » du cahier des charges montre encore l'ancienne direction artistique : les maquettes `docs/maquettes/ecrans.html` font foi.
 

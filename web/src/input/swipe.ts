@@ -1,5 +1,5 @@
 // Les gestes sur l'écran : balayer à gauche ou à droite change d'écran, balayer vers le haut ou le bas
-// règle ou fait défiler l'écran affiché (ce que « maintenir + tourner » fait avec la molette).
+// règle ou fait défiler l'écran affiché (comme « maintenir + tourner » sur l’objet physique).
 
 export const SWIPE_MIN_PX = 40
 export const SWIPE_STEP_PX = 60

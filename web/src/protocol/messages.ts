@@ -78,7 +78,6 @@ export const Focus = z.strictObject({
   cycles: int,
   paused: z.boolean(),
   task: opt(z.string()),
-  cuts: opt(z.array(z.strictObject({ name: z.string(), note: opt(z.string()) }))),
 })
 
 export const Hw = z.strictObject({
@@ -175,7 +174,6 @@ export const Discord = z.strictObject({
   ),
 })
 
-export const Speak = z.strictObject({ name: z.string(), on: z.boolean() })
 
 export const Sounds = z.strictObject({
   page: int,
@@ -208,7 +206,6 @@ export const Dev = z.strictObject({
       files: z.array(z.strictObject({ name: z.string(), add: int, del: int })),
       plan: z.array(z.strictObject({ text: z.string(), status: z.string() })),
       action: opt(z.string()),
-      prompt: opt(z.string()),
     }),
   ),
   silent: opt(z.boolean()),
@@ -286,7 +283,6 @@ export const Message = z.discriminatedUnion('t', [
   msg('cover', Cover),
   msg('game', Game.nullable()),
   msg('discord', Discord.nullable()),
-  msg('speak', Speak),
   msg('sounds', Sounds),
   msg('dev', Dev),
   msg('perm', Perm.nullable()),
@@ -307,7 +303,6 @@ export const Message = z.discriminatedUnion('t', [
 ])
 
 export type Message = z.infer<typeof Message>
-export type MessageType = Message['t']
 export type Snapshot = z.infer<typeof Snapshot>
 export type View = z.infer<typeof View>
 export type Perm = z.infer<typeof Perm>

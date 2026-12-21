@@ -4,7 +4,7 @@ namespace Clicky.Agent.State;
 
 /// <summary>
 /// Décide de l'animation de Clicky et de la barre de statut (tableau « États de la mascotte » du cahier).
-/// Pour l'instant : l'animation du mode, la fête de 3 s et la veille. Réflexion, alerte et erreur viendront avec DEV (jalon 3).
+/// L'état de fond (réflexion, alerte, erreur) vient de DevModule ; ici, la fête de 3 s et la veille passent par-dessus.
 /// </summary>
 public sealed class MascotController(BuddyState state, TimeProvider? clock = null)
 {

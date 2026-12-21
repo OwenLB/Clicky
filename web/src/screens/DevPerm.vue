@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// DEV · Autorisation : la demande, son risque, la commande en entier (« maintenir + tourner » pour défiler).
-import { computed, ref, watchEffect } from 'vue'
+// DEV · Autorisation : la demande, son risque, la commande en entier (au doigt ou à la molette pour défiler).
+import { computed, ref, watch } from 'vue'
 import { agentNow, model } from '../store'
 import { tick } from '../ticker'
 import { gaugeColor } from '../format'
@@ -15,14 +15,18 @@ const RISK = { low: ['faible', 1], mid: ['moyen', 2], high: ['élevé', 3] } as 
 
 const code = ref<HTMLElement | null>(null)
 const more = ref(false)
-watchEffect(
+function checkMore() {
+  const el = code.value
+  more.value = !!el && el.scrollTop + el.clientHeight < el.scrollHeight - 2
+}
+// Seulement quand la molette bouge ou que la carte change : sinon chaque message ramènerait le défilement fait au doigt.
+watch(
+  [code, () => p.value?.id, () => p.value?.open, () => model.snapshot!.view.sel],
   () => {
-    const el = code.value
-    if (!el || !p.value) return
-    el.scrollTop = model.snapshot!.view.sel * 18
-    more.value = el.scrollTop + el.clientHeight < el.scrollHeight - 2
+    if (code.value) code.value.scrollTop = model.snapshot!.view.sel * 18
+    checkMore()
   },
-  { flush: 'post' },
+  { flush: 'post', immediate: true },
 )
 </script>
 
@@ -37,9 +41,9 @@ watchEffect(
       </div>
       <div class="big summary">{{ p.summary }}</div>
       <div v-if="!p.open" class="impact"><div v-for="i in p.impact" :key="i"><span :class="p.risk === 'low' ? 'or' : 'mu'">●</span> {{ i }}</div></div>
-      <div v-if="p.cmd" ref="code" class="code mono" :style="{ height: p.open ? '230px' : '90px' }">{{ p.cmd }}</div>
+      <div v-if="p.cmd" ref="code" class="code mono" @scroll="checkMore" :style="{ height: p.open ? '230px' : '90px' }">{{ p.cmd }}</div>
       <div class="mu" style="font-size:11px;margin-top:4px">
-        <span v-if="more" class="or">▼ la commande continue (maintenir + tourner) · </span>retour au terminal dans {{ countdown }}
+        <span v-if="more" class="or">▼ la commande continue (glisse) · </span>retour au terminal dans {{ countdown }}
       </div>
     </div>
 
@@ -65,6 +69,6 @@ watchEffect(
 <style scoped>
 .summary { font-size: 22px; margin: 2px 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .impact { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 16px; font-size: 13px; margin-bottom: 8px; }
-.code { white-space: pre-wrap; word-break: break-all; overflow: hidden; line-height: 18px; box-sizing: content-box; padding-top: 6px; padding-bottom: 6px; }
+.code { white-space: pre-wrap; word-break: break-all; overflow: hidden auto; touch-action: pan-y; scrollbar-width: none; line-height: 18px; box-sizing: content-box; padding-top: 6px; padding-bottom: 6px; }
 .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
 </style>

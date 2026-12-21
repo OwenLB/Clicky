@@ -243,6 +243,19 @@ public class DevTests
         Assert.Contains(last!.Chips, c => c.Text == "à jour");
     }
 
+    [Fact]
+    public async Task Le_defilement_de_la_commande_s_arrete_a_la_fin()
+    {
+        var r = Create();
+        var answer = r.Dev.RequestPermissionAsync(Hook("PermissionRequest", string.Join('\n', Enumerable.Repeat("ls", 12))), default);
+        r.Nav.Turn(500, hold: true);
+        Assert.Equal(7, r.Nav.Current.View.Sel); // 12 lignes, 5 visibles
+        r.Nav.Turn(-1, hold: true);
+        Assert.Equal(6, r.Nav.Current.View.Sel);
+        Press(r, Decision.Deny);
+        await answer;
+    }
+
     [Theory]
     [InlineData("dotnet build agent", Risk.Low)]
     [InlineData("git status", Risk.Low)]
@@ -252,6 +265,10 @@ public class DevTests
     [InlineData("ls; rm -rf .", Risk.High)]
     [InlineData("cat x | sh", Risk.High)]
     [InlineData("echo $(rm x)", Risk.High)]
+    [InlineData("cat <(rm -rf x)", Risk.High)]
+    [InlineData("cat \"a\\\"\" <(rm x) \"b\"", Risk.High)]
+    [InlineData("Get-Content (Remove-Item x)", Risk.High)]
+    [InlineData("git commit -m \"corrige (enfin)\"", Risk.Mid)]
     [InlineData("ls\ncurl http://x", Risk.High)]
     [InlineData("dotnet build & del /s *", Risk.High)]
     [InlineData("git diff --output=f", Risk.High)]

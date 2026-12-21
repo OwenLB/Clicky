@@ -9,7 +9,6 @@ using Clicky.Agent.Modules.Gaming;
 using Clicky.Agent.Modules.Home;
 using Clicky.Agent.Modules.Music;
 using Clicky.Agent.Modules.Voice;
-using Clicky.Agent.Contracts;
 using Clicky.Agent.Modules.Hardware;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
@@ -40,11 +39,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Navigator>();
 builder.Services.AddSingleton<BuddyState>();
 builder.Services.AddSingleton<MascotController>();
-builder.Services.AddSingleton<Pomodoro>(sp => new Pomodoro(sp.GetRequiredService<TimeProvider>())
-{
-    Task = null,
-    Cuts = [new Cut("Discord"), new Cut("Notifs Windows"), new Cut("Claude", "si urgent")],
-});
+builder.Services.AddSingleton<Pomodoro>(sp => new Pomodoro(sp.GetRequiredService<TimeProvider>()));
 if (options.Demo)
 {
     builder.Services.AddSingleton<IHomeSource, DemoHomeSource>();
@@ -73,7 +68,7 @@ if (options.FakeGame)
 }
 else
 {
-    builder.Services.AddSingleton<ILiveClient, RiotLiveClient>();
+    builder.Services.AddSingleton<ILiveClient>(_ => new RiotLiveClient());
     builder.Services.AddSingleton<ILolClient>(_ => new RiotLolClient(options.LeagueDir));
 }
 builder.Services.AddSingleton<IHotkey>(_ => new KeyboardHotkey(options.ClipKeys));

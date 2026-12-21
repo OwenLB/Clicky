@@ -78,6 +78,24 @@ public class NavigatorTests
     }
 
     [Fact]
+    public void Des_changements_simultanes_finissent_sur_la_vue_a_jour()
+    {
+        var nav = new Navigator();
+        var state = new BuddyState(nav);
+        Envelope? last = null;
+        var gate = new object();
+        state.Changed += e =>
+        {
+            if (e.T != "view") return;
+            lock (gate) if (last is null || e.Seq > last.Seq) last = e;
+        };
+        Parallel.For(0, 2000, i => nav.Turn(i % 3 == 0 ? -1 : 1, hold: false));
+
+        Assert.Equal(nav.Current.View.Screen, state.GetSnapshot().View.Screen);
+        Assert.Equal(nav.Current.View.Screen, ((View)last!.D!).Screen);
+    }
+
+    [Fact]
     public void Le_changement_est_publie_dans_l_etat()
     {
         var nav = new Navigator();

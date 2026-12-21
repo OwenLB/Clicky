@@ -62,6 +62,7 @@ public sealed class PcModule(
     public Task StartAsync(CancellationToken cancellationToken)
     {
         input.KeyPressed += OnKey;
+        recorder.Interrupted += Label;
         Label();
         return Task.CompletedTask;
     }
@@ -69,6 +70,7 @@ public sealed class PcModule(
     public Task StopAsync(CancellationToken cancellationToken)
     {
         input.KeyPressed -= OnKey;
+        recorder.Interrupted -= Label;
         return Task.CompletedTask;
     }
 

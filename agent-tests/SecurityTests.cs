@@ -48,13 +48,35 @@ public class SessionTokenStoreTests
             // Un redémarrage de l'agent garde les téléphones appairés.
             Assert.True(new SessionTokenStore(path).IsValid(token));
 
+            var open = store.Revoked;
             store.RevokeAll();
             Assert.False(store.IsValid(token));
+            Assert.True(open.IsCancellationRequested); // les liaisons ouvertes se ferment
+            Assert.False(store.Revoked.IsCancellationRequested);
+
+            // Un fichier abîmé n'empêche pas l'agent de démarrer.
+            File.WriteAllText(path, "[{");
+            Assert.Equal(0, new SessionTokenStore(path).Count);
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void Un_telephone_inutilise_90_jours_est_oublie()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.Parse("2026-12-21T12:00:00Z"));
+        var store = new SessionTokenStore(clock: clock);
+        var token = store.Issue("iPhone", clock.GetUtcNow());
+
+        clock.Advance(TimeSpan.FromDays(60));
+        Assert.True(store.IsValid(token)); // utilisé : le délai repart
+        clock.Advance(TimeSpan.FromDays(60));
+        Assert.True(store.IsValid(token));
+        clock.Advance(TimeSpan.FromDays(91));
+        Assert.False(store.IsValid(token));
     }
 }
 
@@ -63,7 +85,7 @@ public class PairingServiceTests
     private static (PairingService Service, SessionTokenStore Store, FakeTimeProvider Clock) Create()
     {
         var clock = new FakeTimeProvider(DateTimeOffset.Parse("2026-12-21T12:00:00Z"));
-        var store = new SessionTokenStore();
+        var store = new SessionTokenStore(clock: clock);
         return (new PairingService(store, clock), store, clock);
     }
 

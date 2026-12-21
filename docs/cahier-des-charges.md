@@ -44,7 +44,7 @@ Le projet commence par une application web plein écran sur l’iPhone 15 Pro d�
 | Rendu | application web (PWA) en paysage, toile logique de 800 × 480 mise à l’échelle | firmware LVGL en 800 × 480 natif |
 | Liaison avec l’agent | WebSocket chiffré (WSS) sur le réseau local | série USB (simulateur : TCP local) |
 | 4 touches | keycaps de l’écran touchables | touches physiques sous l’écran |
-| Molette | molette virtuelle à droite de l’écran | molette physique |
+| Molette | balayages et barre des modules à droite de l’écran | molette physique |
 | Pastille | barre de statut de Clicky et puce du bandeau | pastille LED |
 | Clicky | SVG animés ou planches PNG générés par `tools/sprites/` | tableaux C LVGL générés par `tools/sprites/` |
 | Protocole, agent, modes, écrans | identiques | identiques |
@@ -53,14 +53,13 @@ Le projet commence par une application web plein écran sur l’iPhone 15 Pro d�
 
 - iPhone 15 Pro en paysage : 852 × 393 points, dont environ 59 points de marge de chaque côté pour la Dynamic Island et 21 points en bas pour la barre d’accueil.
 - La toile de 800 × 480 est mise à l’échelle pour tenir en hauteur (environ × 0,78, soit 620 × 372 points), pixel art net (`image-rendering: pixelated` pour Clicky).
-- La place libre à droite, environ 110 points, accueille la molette virtuelle.
+- La place libre à droite, environ 110 points, accueille la barre des modules.
 - Installation par « Sur l’écran d’accueil » : plein écran, sans barre Safari, sans zoom, paysage.
 
 **Navigation tactile**
 
 - Toucher une keycap de la rangée du bas = appui sur la touche correspondante. Retour visuel : la keycap s’enfonce, et Clicky joue l’animation Appui.
 - Navigation au doigt (remplace la molette virtuelle) : balayer à gauche ou à droite = écran suivant ou précédent ; balayer vers le haut ou le bas = « maintenir + tourner » ; une barre à droite donne un bouton par module et le verrou de l’AUTO ; les points de l’en-tête sont touchables.
-- Balayer l’écran vers la gauche ou la droite = écran suivant ou précédent, en raccourci.
 - L’écran DEV · Autorisation passe devant comme sur l’objet physique ; « Autoriser » reste un toucher volontaire, jamais automatique.
 
 **Technique**
@@ -368,13 +367,16 @@ Les raccourcis (hors Oui/Non) sont des actions configurables dans `appsettings.j
 
 **Règles du mode AUTO, par priorité**
 
+Ce qu’Owen fait activement passe devant ce qui tourne en fond (ordre revu le 21 décembre 2026).
+
 1. Autorisation en attente : carte DEV par-dessus le module affiché.
-2. Deep work en cours : DEEP WORK.
-3. Jeu en cours : JEU.
-4. Salon vocal Discord : DISCORD.
-5. Claude actif (`thinking` ou `tool`) : DEV.
-6. Musique en lecture : MUSIQUE.
-7. Sinon : HOME.
+2. Champ select ou jeu en cours, puis le bilan pendant 1 min : JEU.
+3. Minuteur en marche : DEEP WORK. Suspendu ou en attente d’un appui, il ne garde l’écran que 2 min.
+4. Arrivée dans un salon vocal : DISCORD pendant 30 s.
+5. Claude actif (`thinking` ou `tool`), et 30 s après : DEV. Sans nouvelle de Claude pendant 15 min, il n’est plus considéré comme actif.
+6. Toujours dans un salon vocal : DISCORD.
+7. Musique en lecture : MUSIQUE.
+8. Sinon : HOME.
 
 Un changement n’est appliqué qu’après 5 s stables, pour éviter le clignotement.
 
@@ -458,7 +460,7 @@ Les valeurs tombent juste en RGB565, le format de l’écran : les teintes sombr
 | HOME | tasse orange fumante, joues orange | la vapeur monte, il cligne des yeux |
 | DEEP WORK | bandeau orange noué, regard concentré | les pans du bandeau flottent, il tape |
 | DEV | yeux en terminal : un chevron et un curseur | le curseur clignote tant que Claude travaille |
-| DISCORD | casque-micro gris | la bouche bouge quand quelqu’un parle, des ondes sortent du casque |
+| DISCORD | casque-micro gris | micro ouvert : la bouche bouge et des ondes sortent du casque ; micro coupé : bouche fermée ; sourdine ou hors salon : ni bouche ni ondes |
 | JEU | stick d’arcade sur la tête, manette à deux mains | le stick bascule, les yeux le suivent, un bouton s’allume |
 | MUSIQUE | grand casque orange, yeux fermés heureux | il hoche la tête, des notes montent |
 | PC | casquette à hélice, clé en main | l’hélice tourne à la vitesse des ventilateurs, la clé s’agite |

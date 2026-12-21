@@ -5,7 +5,7 @@ import { redeem, takeOtpFromUrl, tokenStorage } from './link/pairing'
 import { SCREENS, type Mode } from './protocol/messages'
 import { SwipeGesture } from './input/swipe'
 import { mascotPosition, screenFor } from './screens'
-import { CAROUSEL } from './screens/catalog'
+import { outfitFor } from './sprites'
 import { model, receive } from './store'
 import Clicky from './ui/Clicky.vue'
 import Header from './ui/Header.vue'
@@ -95,16 +95,7 @@ const view = computed(() => model.snapshot?.view)
 const screen = computed(() => (view.value ? screenFor(view.value) : null))
 const mascotAt = computed(() => (screen.value ? mascotPosition(screen.value.column) : { left: 0, top: 0 }))
 const online = computed(() => model.status === 'online' && model.snapshot !== null)
-// DEEP WORK : sourcils froncés en focus seulement, tasse en pause, détendu sinon (à l'arrêt ou minuteur suspendu).
-const outfit = computed(() => {
-  const mode = view.value?.mode ?? 'home'
-  // MUSIQUE : il ne hoche la tête que si quelque chose joue.
-  if (mode === 'music' && !model.snapshot?.media?.playing) return 'chill'
-  const focus = model.snapshot?.focus
-  if (mode !== 'deep' || !focus) return mode
-  if (focus.phase === 'break') return 'break'
-  return focus.phase === 'work' && !focus.paused ? 'deep' : 'ready'
-})
+const outfit = computed(() => (model.snapshot ? outfitFor(model.snapshot) : 'home'))
 // DISCORD · Vocal : les touches Micro et Sourdine prennent la couleur de leur état.
 const tones = computed(() => {
   const d = model.snapshot?.discord
@@ -161,11 +152,11 @@ const screenEvents = computed((): Record<string, (n: number) => void> => {
 })
 
 // Le nouvel écran glisse depuis le côté d'où il vient, pour qu'on voie où l'on va.
+const ORDER = (Object.keys(SCREENS) as Mode[]).flatMap((mode) => SCREENS[mode].map((s) => `${mode}/${s}`))
 const slide = ref('')
 const screenKey = computed(() => (view.value ? `${view.value.mode}/${view.value.screen}` : ''))
 watch(screenKey, (next, previous) => {
-  const at = (key: string) => CAROUSEL.findIndex((e) => `${e.mode}/${e.screen}` === key)
-  slide.value = !previous ? '' : at(next) > at(previous) ? 'from-right' : 'from-left'
+  slide.value = !previous ? '' : ORDER.indexOf(next) > ORDER.indexOf(previous) ? 'from-right' : 'from-left'
 })
 
 function go(mode: Mode, screen: string) {

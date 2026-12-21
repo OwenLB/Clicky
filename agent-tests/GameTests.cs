@@ -33,6 +33,15 @@ public class GameTests
         public Task<string?> ReadAsync(CancellationToken ct) => Task.FromResult(Data);
     }
 
+    [Fact]
+    public async Task Sans_jeu_lance_la_lecture_est_immediate()
+    {
+        using var client = new RiotLiveClient(() => false);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Null(await client.ReadAsync(CancellationToken.None));
+        Assert.True(clock.ElapsedMilliseconds < 500);
+    }
+
     private sealed class Lobby : ILolClient
     {
         public LolClientState? State;

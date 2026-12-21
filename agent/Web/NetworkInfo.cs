@@ -6,7 +6,7 @@ namespace Clicky.Agent.Web;
 
 public static class NetworkInfo
 {
-    /// <summary>L'adresse IPv4 du PC sur le réseau local, celle que l'iPhone doit joindre.</summary>
+    /// <summary>L'adresse IPv4 du PC sur le réseau local, celle que le téléphone doit joindre.</summary>
     public static string? GuessLanAddress() =>
         NetworkInterface.GetAllNetworkInterfaces()
             .Where(n => n.OperationalStatus == OperationalStatus.Up

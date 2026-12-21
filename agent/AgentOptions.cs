@@ -21,13 +21,12 @@ public sealed class AgentOptions
     /// <summary>Dossier de l'application web construite. Par défaut : web/dist à côté de agent/, s'il existe.</summary>
     public string? WebRoot { get; set; }
 
-    /// <summary>Adresse ou nom du PC tel que l'iPhone le joint (dans le QR code). Détecté si vide.</summary>
+    /// <summary>Adresse ou nom du PC tel que le téléphone le joint (dans le QR code). Détecté si vide.</summary>
     public string? PublicHost { get; set; }
 
     /// <summary>Où garder les jetons de session des téléphones appairés. Par défaut : %LOCALAPPDATA%\Clicky.</summary>
     public string? DataDir { get; set; }
 
-    /// <summary>Données fictives (agenda, tâches, météo) pour développer l'interface sans compte ni réseau.</summary>
     /// <summary>Dossier des sons du soundboard (par défaut %LOCALAPPDATA%\Clicky\sons).</summary>
     public string? SoundsDir { get; set; }
 
@@ -43,6 +42,7 @@ public sealed class AgentOptions
     /// <summary>Dossier de League of Legends, si le client n'est pas trouvé tout seul (champ select).</summary>
     public string LeagueDir { get; set; } = @"C:\Riot Games\League of Legends";
 
+    /// <summary>Données fictives (agenda, tâches, météo) pour développer l'interface sans compte ni réseau.</summary>
     public bool Demo { get; set; }
 
     /// <summary>Source des capteurs : "auto" (LibreHardwareMonitor sous Windows), "fake" (valeurs simulées).</summary>

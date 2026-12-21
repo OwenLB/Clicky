@@ -118,7 +118,7 @@ var log = app.Logger;
 if (!app.Services.GetRequiredService<BuddyToken>().IsConfigured)
     log.LogError("La variable d'environnement {Var} est absente ou trop courte (16 caractères au moins) : hooks et simulateur sont refusés.", BuddyToken.EnvironmentVariable);
 if (!httpsEnabled)
-    log.LogWarning("Pas de certificat (Agent:CertFile / Agent:KeyFile) : le port {Port} pour le téléphone reste fermé. Voir agent/README.md.", options.HttpsPort);
+    log.LogWarning("Pas de certificat (Agent:CertFile / Agent:KeyFile) : le port {Port} pour le téléphone reste fermé. Voir README.md, étape 3.", options.HttpsPort);
 
 // Chaque port n'expose que ses propres routes.
 app.Use(async (ctx, next) =>

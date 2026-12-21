@@ -80,7 +80,7 @@ public static class Endpoints
             return Results.StatusCode(StatusCodes.Status303SeeOther);
         });
 
-        // L'iPhone échange le jeton du QR code (otp) ou le code à 6 chiffres contre un jeton de session.
+        // Le téléphone échange le jeton du QR code (otp) ou le code à 6 chiffres contre un jeton de session.
         app.MapPost("/api/pair", (PairRequest body, HttpContext http, PairingService pairing) =>
         {
             if (pairing.IsLocked) return Results.StatusCode(StatusCodes.Status429TooManyRequests);
@@ -121,7 +121,7 @@ public static class Endpoints
     private static string DeviceLabel(HttpContext http)
     {
         var ua = http.Request.Headers.UserAgent.ToString();
-        var label = ua.Contains("iPhone", StringComparison.OrdinalIgnoreCase) ? "iPhone" : "appareil";
+        var label = ua.Contains("iPhone", StringComparison.OrdinalIgnoreCase) ? "iPhone" : ua.Contains("Android", StringComparison.OrdinalIgnoreCase) ? "Android" : "appareil";
         return $"{label} ({http.Connection.RemoteIpAddress})";
     }
 
@@ -135,7 +135,7 @@ public static class Endpoints
         sb.Append("<meta http-equiv=\"refresh\" content=\"110\">");
         sb.Append("<body style=\"background:#000;color:#F0E8D8;font-family:system-ui;text-align:center;padding:32px\">");
         sb.Append("<h1>Appairer un téléphone</h1>");
-        sb.Append("<p>Scanne ce QR code avec l'appareil photo de l'iPhone.</p>");
+        sb.Append("<p>Scanne ce QR code avec l'appareil photo du téléphone.</p>");
         sb.Append($"<div style=\"background:#fff;display:inline-block;padding:16px;width:320px\">{svg}</div>");
         sb.Append($"<p>Ou saisis le code : <b style=\"font-size:2em;letter-spacing:.2em;color:#F87830\">{offer.Code}</b></p>");
         sb.Append("<p style=\"color:#A0A0A0\">Valable 2 minutes, une seule fois. La page se renouvelle toute seule.</p>");

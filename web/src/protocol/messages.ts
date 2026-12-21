@@ -61,6 +61,7 @@ export const Home = z.strictObject({
       icon: z.enum(['clear', 'partly', 'cloud', 'rain', 'snow', 'storm', 'fog']),
       min: int,
       max: int,
+      note: opt(z.string()),
     }),
   ),
   events: z.array(z.strictObject({ start: int, title: z.string() })),
@@ -76,6 +77,8 @@ export const Focus = z.strictObject({
   cycle: int,
   cycles: int,
   paused: z.boolean(),
+  task: opt(z.string()),
+  cuts: opt(z.array(z.strictObject({ name: z.string(), note: opt(z.string()) }))),
 })
 
 export const Hw = z.strictObject({

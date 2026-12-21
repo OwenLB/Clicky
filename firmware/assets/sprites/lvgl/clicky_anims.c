@@ -4,7 +4,7 @@ static const lv_image_dsc_t * const idle_frames[] = { &clicky_idle_0, &clicky_id
 static const uint16_t idle_ms[] = { 170, 170, 170, 170, 170, 170, 170, 170 };
 const clicky_anim_t clicky_anim_idle = { idle_frames, idle_ms, 8, true };
 
-static const lv_image_dsc_t * const think_frames[] = { &clicky_think_0, &clicky_think_1, &clicky_think_2, &clicky_think_3, &clicky_think_4, &clicky_think_5 };
+static const lv_image_dsc_t * const think_frames[] = { &clicky_think_0, &clicky_think_1, &clicky_think_2, &clicky_think_3, &clicky_think_4, &clicky_think_4 };
 static const uint16_t think_ms[] = { 260, 260, 260, 260, 260, 260 };
 const clicky_anim_t clicky_anim_think = { think_frames, think_ms, 6, true };
 
@@ -40,6 +40,22 @@ static const lv_image_dsc_t * const press_deep_frames[] = { &clicky_mode_deep_0,
 static const uint16_t press_deep_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
 const clicky_anim_t clicky_anim_press_deep = { press_deep_frames, press_deep_ms, 7, false };
 
+static const lv_image_dsc_t * const mode_break_frames[] = { &clicky_mode_break_0, &clicky_mode_break_1, &clicky_mode_break_2, &clicky_mode_break_3, &clicky_mode_break_4, &clicky_mode_break_5, &clicky_mode_break_6, &clicky_mode_break_7 };
+static const uint16_t mode_break_ms[] = { 170, 170, 170, 170, 170, 170, 170, 170 };
+const clicky_anim_t clicky_anim_mode_break = { mode_break_frames, mode_break_ms, 8, true };
+
+static const lv_image_dsc_t * const press_break_frames[] = { &clicky_mode_break_0, &clicky_press_break_0, &clicky_press_break_1, &clicky_press_break_1, &clicky_press_break_0, &clicky_press_break_2, &clicky_mode_break_0 };
+static const uint16_t press_break_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
+const clicky_anim_t clicky_anim_press_break = { press_break_frames, press_break_ms, 7, false };
+
+static const lv_image_dsc_t * const mode_ready_frames[] = { &clicky_mode_ready_0, &clicky_mode_ready_1, &clicky_mode_ready_2, &clicky_mode_ready_3, &clicky_mode_ready_4, &clicky_mode_ready_0, &clicky_mode_ready_5, &clicky_mode_ready_0 };
+static const uint16_t mode_ready_ms[] = { 170, 170, 170, 170, 170, 170, 170, 170 };
+const clicky_anim_t clicky_anim_mode_ready = { mode_ready_frames, mode_ready_ms, 8, true };
+
+static const lv_image_dsc_t * const press_ready_frames[] = { &clicky_mode_ready_0, &clicky_press_ready_0, &clicky_press_ready_1, &clicky_press_ready_1, &clicky_press_ready_0, &clicky_press_ready_2, &clicky_mode_ready_0 };
+static const uint16_t press_ready_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
+const clicky_anim_t clicky_anim_press_ready = { press_ready_frames, press_ready_ms, 7, false };
+
 static const lv_image_dsc_t * const mode_dev_frames[] = { &clicky_mode_dev_0, &clicky_mode_dev_1, &clicky_mode_dev_2, &clicky_mode_dev_3, &clicky_mode_dev_0, &clicky_mode_dev_1, &clicky_mode_dev_2, &clicky_mode_dev_3 };
 static const uint16_t mode_dev_ms[] = { 220, 220, 220, 220, 220, 220, 220, 220 };
 const clicky_anim_t clicky_anim_mode_dev = { mode_dev_frames, mode_dev_ms, 8, true };
@@ -65,12 +81,20 @@ static const uint16_t press_game_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
 const clicky_anim_t clicky_anim_press_game = { press_game_frames, press_game_ms, 7, false };
 
 static const lv_image_dsc_t * const mode_music_frames[] = { &clicky_mode_music_0, &clicky_mode_music_1, &clicky_mode_music_2, &clicky_mode_music_3, &clicky_mode_music_4, &clicky_mode_music_5, &clicky_mode_music_6, &clicky_mode_music_7 };
-static const uint16_t mode_music_ms[] = { 150, 150, 150, 150, 150, 150, 150, 150 };
+static const uint16_t mode_music_ms[] = { 170, 170, 170, 170, 170, 170, 170, 170 };
 const clicky_anim_t clicky_anim_mode_music = { mode_music_frames, mode_music_ms, 8, true };
 
 static const lv_image_dsc_t * const press_music_frames[] = { &clicky_mode_music_0, &clicky_press_music_0, &clicky_press_music_1, &clicky_press_music_1, &clicky_press_music_0, &clicky_press_music_2, &clicky_mode_music_0 };
 static const uint16_t press_music_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
 const clicky_anim_t clicky_anim_press_music = { press_music_frames, press_music_ms, 7, false };
+
+static const lv_image_dsc_t * const mode_chill_frames[] = { &clicky_mode_chill_0, &clicky_mode_chill_0, &clicky_mode_chill_1, &clicky_mode_chill_1, &clicky_mode_chill_1, &clicky_mode_chill_0, &clicky_mode_chill_2, &clicky_mode_chill_0 };
+static const uint16_t mode_chill_ms[] = { 200, 200, 200, 200, 200, 200, 200, 200 };
+const clicky_anim_t clicky_anim_mode_chill = { mode_chill_frames, mode_chill_ms, 8, true };
+
+static const lv_image_dsc_t * const press_chill_frames[] = { &clicky_mode_chill_0, &clicky_press_chill_0, &clicky_press_chill_1, &clicky_press_chill_1, &clicky_press_chill_0, &clicky_press_chill_2, &clicky_mode_chill_0 };
+static const uint16_t press_chill_ms[] = { 55, 55, 55, 55, 55, 55, 440 };
+const clicky_anim_t clicky_anim_press_chill = { press_chill_frames, press_chill_ms, 7, false };
 
 static const lv_image_dsc_t * const mode_pc_frames[] = { &clicky_mode_pc_0, &clicky_mode_pc_1, &clicky_mode_pc_2, &clicky_mode_pc_1, &clicky_mode_pc_3, &clicky_mode_pc_4, &clicky_mode_pc_5, &clicky_mode_pc_4 };
 static const uint16_t mode_pc_ms[] = { 85, 85, 85, 85, 85, 85, 85, 85 };

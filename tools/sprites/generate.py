@@ -274,13 +274,6 @@ def chain(*fs):
     return f
 
 
-def note_glyph(o, x, y, c):
-    rect(o, x, y + 7, 5, 4, c)
-    rect(o, x + 4, y, 2, 9, c)
-    rect(o, x + 6, y, 4, 2, c)
-    rect(o, x + 8, y + 2, 2, 2, c)
-
-
 # ---------------------------------------------------------------- animations de base (Clicky sans tenue)
 def base_anim(frames):
     out = []
@@ -311,8 +304,8 @@ def celebrate_frames():
 
 BASE = {
     'idle': (170, [dict(p=0), dict(p=0), dict(p=1), dict(p=2), dict(p=1), dict(p=0), dict(p=0, f='blink'), dict(p=0)]),
-    'think': (260, [dict(f='up', bar=CREAM, dots=1), dict(f='up', bar=CREAM, dots=2, p=1), dict(f='up', bar=0, dots=3, p=1),
-                    dict(f='up', bar=CREAM, dots=3), dict(f='up', bar=CREAM, dots=0), dict(f='up', bar=0, dots=0)]),
+    'think': (260, [dict(f='up', bar=CREAM, dots=1), dict(f='up', bar=CREAM, dots=2, p=1), dict(f='up', bar=CREAM, dots=3, p=1),
+                    dict(f='up', bar=CREAM, dots=3), dict(f='up', bar=0, dots=0), dict(f='up', bar=0, dots=0)]),
     'alert': (90, [dict(f='wide', bar=ORANGE, bang=1), dict(f='wide', bar=ORANGE, bang=1, p=7),
                    dict(f='wide', bar=0, bang=1, p=-5, dy=-8), dict(f='wide', bar=0, bang=1, dy=-12),
                    dict(f='wide', bar=ORANGE, bang=1, dy=-6), dict(f='wide', bar=ORANGE, bang=1, p=5),
@@ -342,6 +335,7 @@ STEM = LINE((64, 16), (64, 10), 1.3)
 TERM = [(PL([(45, 40), (56, 48), (45, 56)], 2.2), CREAM)]
 DEEP_FACE = eyes(9, 11, 1, 3) + [((Y <= 45) & (E(52, 48, 9.6, 11.6) | E(76, 48, 9.6, 11.6)), BLACK),
                                  (LINE((42, 45.5), (62, 45.5), .9) | LINE((66, 45.5), (86, 45.5), .9), CREAM),
+                                 (LINE((42, 36), (60, 43), 1.7) | LINE((68, 43), (86, 36), 1.7), CREAM),
                                  (LINE((59, 64), (69, 64), 1.2), CREAM)]
 
 
@@ -365,18 +359,41 @@ def mode_home(i):
     return spec, [0, 0, 1, 2, 1, 0, 0, 0][i], 0, ov
 
 
-def mode_deep(i):
-    w = [0, 2, 3, 2, 0, -1][i]
+def headband(w):
+    """Le bandeau et ses deux pans (w les fait flotter) : (formes à ajouter, peinture)."""
     t1 = PL([(100, 30), (110, 26 - w), (118, 30 - w * 1.5)], 2.2)
     t2 = PL([(100, 31), (108, 36 + w * .5), (115, 40 + w)], 2.2)
-    spec = clicky(face=DEEP_FACE, add=[t1, t2],
-                  extra=[(BAND, ORANGE), (t1 | t2, ORANGE), (E(101, 30.5, 3.2, 3.2), ORANGE), (E(101, 30.5, 1.3, 1.3), BLACK)])
+    paint = [(BAND, ORANGE), (t1 | t2, ORANGE), (E(101, 30.5, 3.2, 3.2), ORANGE), (E(101, 30.5, 1.3, 1.3), BLACK)]
+    return [t1, t2], paint
+
+
+def mode_deep(i):
+    add, paint = headband([0, 2, 3, 2, 0, -1][i])
+    spec = clicky(face=DEEP_FACE, add=add, extra=paint)
     return spec, i % 2, 0, None
 
 
+def mode_ready(i):
+    """DEEP WORK à l'arrêt : le bandeau, mais le visage détendu."""
+    add, paint = headband([0, 1, 1, 0, 0, 0, 0, 0][i])
+    face = (BLINK if i == 6 else eyes(9, 11, 2, 2)) + SMILE
+    return clicky(face=face, add=add, extra=paint), [0, 0, 1, 2, 1, 0, 0, 0][i], 0, None
+
+
+def mode_break(i):
+    """Pause de DEEP WORK : Clicky garde son bandeau et prend le café de HOME."""
+    spec, p, dy, steam = mode_home(i)
+    add, paint = headband(0)
+    spec.body = U(spec.body, *add)
+    spec.paint += paint
+    return spec, p, dy, steam
+
+
 def mode_dev(i):
-    face = TERM + ([(RR(68, 53, 86, 57.5, 1), CREAM)] if i % 2 == 0 else []) + SMILE
-    spec = clicky(face=face, bar=[CREAM, CREAM, 0, 0, CREAM, CREAM, 0, 0][i])
+    # Le curseur et la barre clignotent ensemble.
+    on = i % 4 < 2
+    face = TERM + ([(RR(68, 53, 86, 57.5, 1), CREAM)] if on else []) + SMILE
+    spec = clicky(face=face, bar=CREAM if on else 0)
     return spec, 1 if i % 2 else 0, 0, None
 
 
@@ -413,10 +430,23 @@ def mode_game(i):
     return spec, 1 if a == 0 else 0, 0, None
 
 
-def mode_music(i):
-    spec = clicky(face=HAPPY + [((Y >= 61) & E(64, 61, 6, 5), CREAM)] + BLUSH, add=[HB2, CL, CR], extra=[
+def note_glyph(o, x, y, c):
+    rect(o, x, y + 7, 5, 4, c)
+    rect(o, x + 4, y, 2, 9, c)
+    rect(o, x + 6, y, 4, 2, c)
+    rect(o, x + 8, y + 2, 2, 2, c)
+
+
+def headphones(face):
+    """Clicky avec son casque orange."""
+    return clicky(face=face, add=[HB2, CL, CR], extra=[
         (U(HB2, CL, CR), ORANGE), (RR(26, 38, 30, 61, 0) | RR(98, 38, 102, 61, 0), LGRAY),
         (E(19, 49, 3, 6) | E(109, 49, 3, 6), BLACK)])
+
+
+def mode_music(i):
+    """En lecture : yeux fermés heureux, il hoche doucement la tête, des notes montent."""
+    face = HAPPY + [((Y >= 61) & E(64, 61, 6, 5), CREAM)] + BLUSH
 
     def ov(o):
         for x, y0, ph in [(4, 60, 0), (114, 50, 3), (8, 30, 5)]:
@@ -425,7 +455,13 @@ def mode_music(i):
             if y < -6:
                 continue
             note_glyph(o, x + (k % 2), y, DGRAY if k > 5 else ORANGE)
-    return spec, [0, 4, 1, 0, 4, 1, 0, 0][i], [0, 0, 0, -2, 0, 0, 0, -2][i], ov
+    return headphones(face), [0, 1, 2, 1, 0, 1, 2, 1][i], 0, ov
+
+
+def mode_chill(i):
+    """MUSIQUE sans lecture : casque sur la tête, visage normal."""
+    face = (BLINK if i == 6 else eyes(9, 11, 2, 1)) + SMILE
+    return headphones(face), [0, 0, 1, 1, 1, 0, 0, 0][i], 0, None
 
 
 def mode_pc(i):
@@ -443,10 +479,13 @@ def mode_pc(i):
 MODES = {
     'home': (170, 8, mode_home),
     'deep': (130, 6, mode_deep),
+    'break': (170, 8, mode_break),
+    'ready': (170, 8, mode_ready),
     'dev': (220, 8, mode_dev),
     'discord': (110, 8, mode_discord),
     'game': (120, 8, mode_game),
-    'music': (150, 8, mode_music),
+    'music': (170, 8, mode_music),
+    'chill': (200, 8, mode_chill),
     'pc': (85, 8, mode_pc),
 }
 PRESS_P = [0, 4, 9, 9, 4, -3, 0]
@@ -536,7 +575,7 @@ def export(anims, out: Path, lvgl=True):
     manifest['unique_images'] = len(unique_arrays)
     manifest['bytes_per_image'] = 64 + N * N // 2
     manifest['total_bytes'] = manifest['unique_images'] * manifest['bytes_per_image']
-    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding='utf-8')
     export_svg(anims, out, manifest, unique_arrays)
 
     if lvgl:
@@ -556,13 +595,13 @@ def export(anims, out: Path, lvgl=True):
             table += [f'static const lv_image_dsc_t * const {name}_frames[] = {{ {fr} }};',
                       f'static const uint16_t {name}_ms[] = {{ {ms} }};',
                       f'const clicky_anim_t clicky_anim_{name} = {{ {name}_frames, {name}_ms, {len(A["frames"])}, {"true" if A["loop"] else "false"} }};', '']
-        (out / 'lvgl' / 'clicky_sprites.h').write_text('\n'.join(hdr) + '\n')
-        (out / 'lvgl' / 'clicky_anims.c').write_text('\n'.join(table))
+        (out / 'lvgl' / 'clicky_sprites.h').write_text('\n'.join(hdr) + '\n', encoding='utf-8')
+        (out / 'lvgl' / 'clicky_anims.c').write_text('\n'.join(table), encoding='utf-8')
         for anim, uids in by_anim.items():
             src = ['#include "clicky_sprites.h"', '']
             for uid in uids:
                 src.append(c_array(f'clicky_{uid}', lvgl_bytes(unique_arrays[uid])))
-            (out / 'lvgl' / f'clicky_{anim}.c').write_text('\n'.join(src))
+            (out / 'lvgl' / f'clicky_{anim}.c').write_text('\n'.join(src), encoding='utf-8')
     return manifest
 
 
@@ -619,7 +658,7 @@ def export_svg(anims, out: Path, manifest: dict, unique_arrays: dict):
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{N}" height="{N}" '
                f'shape-rendering="crispEdges"><title>Clicky · {name}</title>'
                f'<style>{"".join(css)}</style><defs>{defs}</defs>{"".join(uses)}</svg>')
-        (out / 'svg' / f'{name}.svg').write_text(svg)
+        (out / 'svg' / f'{name}.svg').write_text(svg, encoding='utf-8')
 
 
 def contact_sheet(anims, path: Path, scale=2):

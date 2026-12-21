@@ -65,7 +65,7 @@ public class NavigatorTests
     {
         var nav = new Navigator();
         nav.Show(Mode.Dev, "perm");
-        Assert.Equal(["Autoriser", "Refuser", "Détail", "Terminal"], nav.Current.Keys.Labels);
+        Assert.Equal(["✓ Autoriser", "✕ Refuser", "Détail", "↗ Terminal"], nav.Current.Keys.Labels);
         Assert.Equal(1, nav.Current.Keys.Primary);
     }
 

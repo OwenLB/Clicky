@@ -12,5 +12,5 @@
     "jsx": "preserve",
     "types": ["node", "vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "vite.config.ts", "env.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "demo/**/*.ts", "vite.config.ts", "vite.demo.config.ts", "env.d.ts"]
 }

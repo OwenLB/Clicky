@@ -120,7 +120,7 @@ public static class Endpoints
         using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
         var svg = new SvgQRCode(data).GetGraphic(8);
         var sb = new StringBuilder();
-        sb.Append("<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Appairage Clicky</title>");
+        sb.Append("<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Appairage Clicky</title><link rel=\"icon\" href=\"/favicon.png\">");
         sb.Append("<meta http-equiv=\"refresh\" content=\"110\">");
         sb.Append("<body style=\"background:#000;color:#F0E8D8;font-family:system-ui;text-align:center;padding:32px\">");
         sb.Append("<h1>Appairer un téléphone</h1>");

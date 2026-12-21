@@ -2,6 +2,14 @@
 
 Clicky ne modifie jamais `~/.claude/settings.json` : c'est à toi de coller le bloc.
 
+## Le plus simple
+
+```powershell
+powershell -ExecutionPolicy Bypass -File hooks\install.ps1
+```
+
+Le script crée `BUDDY_TOKEN`, sauvegarde tes réglages et ajoute les hooks aux tiens. Sinon, à la main :
+
 ## 1. Le jeton
 
 Une seule fois, dans PowerShell :

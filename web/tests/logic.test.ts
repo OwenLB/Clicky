@@ -45,7 +45,7 @@ describe('molette virtuelle', () => {
     expect(w.move(110)).toEqual([])
     expect(w.move(100 + NOTCH_PX)).toEqual([{ type: 'enc', delta: 1, hold: false }])
     expect(w.move(100 + NOTCH_PX * 3 + 5)).toEqual([{ type: 'enc', delta: 2, hold: false }])
-    expect(w.move(147)).toEqual([{ type: 'enc', delta: -1, hold: false }])
+    expect(w.move(100 + NOTCH_PX * 2 - 5)).toEqual([{ type: 'enc', delta: -1, hold: false }])
   })
 
   it('un toucher bref est un clic, pas un glissement ni un appui long', () => {

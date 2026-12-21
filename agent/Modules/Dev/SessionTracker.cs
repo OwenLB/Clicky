@@ -17,12 +17,15 @@ public sealed class SessionTracker(TimeProvider clock)
         public string? Tool, Action, Prompt;
         public long Since;
         public DateTimeOffset Seen;
+        // Dernier événement de travail : la barre de statut d'une session inactive ne compte pas.
+        public DateTimeOffset Active;
         public int Actions;
         public readonly List<DevEntry> History = [];
         public readonly Dictionary<string, DevFile> Files = new();
         public IReadOnlyList<DevStep> Plan = [];
         // Barre de statut
         public int? Ctx, Add, Del;
+        public long? CtxTok, CtxMax, CtxRead, CacheUntil;
         public string? Model;
     }
 
@@ -36,7 +39,7 @@ public sealed class SessionTracker(TimeProvider clock)
     {
         if (!_sessions.TryGetValue(id, out var s))
             _sessions[id] = s = new Session { Id = id, Since = clock.GetUtcNow().ToUnixTimeSeconds() };
-        if (input.Get("cwd").Str() is { } cwd) s.Project = Json.ProjectName(cwd);
+        if (Folder(input) is not null) s.Project = Project(input);
         s.Seen = clock.GetUtcNow();
         return s;
     }
@@ -52,6 +55,7 @@ public sealed class SessionTracker(TimeProvider clock)
             return false;
         }
         var s = Touch(input, id);
+        s.Active = s.Seen;
         switch (name)
         {
             case "UserPromptSubmit":
@@ -96,7 +100,12 @@ public sealed class SessionTracker(TimeProvider clock)
     public void SetWaiting(JsonElement input, bool waiting)
     {
         if (input.Get("session_id").Str() is not { } id) return;
-        if (waiting) Touch(input, id).State = SessionState.Waiting;
+        if (waiting)
+        {
+            var w = Touch(input, id);
+            w.State = SessionState.Waiting;
+            w.Active = w.Seen;
+        }
         else if (_sessions.TryGetValue(id, out var s) && s.State == SessionState.Waiting) s.State = SessionState.Thinking;
     }
 
@@ -108,6 +117,15 @@ public sealed class SessionTracker(TimeProvider clock)
         if (status.Get("session_id").Str() is not { } id) return;
         var s = Touch(status, id);
         if (status.Get("context_window").Get("used_percentage").Num() is { } used) s.Ctx = Percent(100 - used);
+        var window = status.Get("context_window");
+        s.CtxMax = (long?)window.Get("context_window_size").Num() ?? s.CtxMax;
+        var usage = window.Get("current_usage");
+        if (usage.Get("input_tokens").Num() is { } input)
+            s.CtxTok = (long)(input + (usage.Get("cache_creation_input_tokens").Num() ?? 0) + (usage.Get("cache_read_input_tokens").Num() ?? 0));
+        s.CtxRead = (long?)usage.Get("cache_read_input_tokens").Num() ?? s.CtxRead;
+        s.CacheUntil = (long?)status.Get("prompt_cache").Get("expires_at").Num() ?? s.CacheUntil;
+        if (status.Get("context_window").Get("used_percentage").Num() is { } share && s is { CtxTok: { } tok, CtxMax: { } size })
+            s.CtxMax = Window(tok, size, share);
         s.Model = status.Get("model").Get("display_name").Str() ?? s.Model;
         if (status.Get("cost").Get("total_lines_added").Num() is { } a) s.Add = (int)a;
         if (status.Get("cost").Get("total_lines_removed").Num() is { } d) s.Del = (int)d;
@@ -120,6 +138,7 @@ public sealed class SessionTracker(TimeProvider clock)
 
         var ordered = _sessions.Values
             .OrderByDescending(s => s.State == SessionState.Waiting)
+            .ThenByDescending(s => s.Active)
             .ThenByDescending(s => s.Seen)
             .ToList();
         var c = ordered.FirstOrDefault();
@@ -129,10 +148,24 @@ public sealed class SessionTracker(TimeProvider clock)
 
         return new Contracts.Dev(
             ordered.Select(s => new DevSession(s.Id, s.Project, s.State, s.Tool)).ToList(),
-            c?.Ctx, _r5, _r7, c?.Model, c?.Add, c?.Del, current, silent ? true : null);
+            c?.Ctx, _r5, _r7, c?.Model, c?.Add, c?.Del, current, silent ? true : null,
+            c?.CtxTok, c?.CtxMax, c?.CtxRead, c?.CacheUntil);
     }
 
-    public string Project(JsonElement input) => Json.ProjectName(input.Get("cwd").Str());
+    /// <summary>
+    /// Le nom du projet : la racine du dépôt git, pas le dossier courant (un « cd web » ne renomme pas la session).
+    /// </summary>
+    public string Project(JsonElement input)
+    {
+        var folder = Folder(input);
+        for (var dir = folder; !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir))
+            if (Path.Exists(Path.Combine(dir, ".git"))) return Json.ProjectName(dir);
+        return Json.ProjectName(folder);
+    }
+
+    // La barre de statut donne le dossier du projet ; les hooks ne donnent que le dossier courant.
+    private static string? Folder(JsonElement input) =>
+        input.Get("workspace").Get("project_dir").Str() ?? input.Get("cwd").Str();
 
     public static string Describe(string tool, JsonElement? input)
     {
@@ -173,6 +206,21 @@ public sealed class SessionTracker(TimeProvider clock)
                 .Select(t => new DevStep(Json.Cut(((JsonElement?)t).Get("content").Str() ?? "", 60), ((JsonElement?)t).Get("status").Str() ?? "pending"))
                 .Take(20).ToList()
             : [];
+
+    /// <summary>
+    /// La fenêtre sur laquelle Claude Code calcule son pourcentage : elle peut être plus petite que la taille
+    /// annoncée (compaction automatique à 400 k sur un modèle de 1 M). Le pourcentage est arrondi à l'entier :
+    /// on garde la taille annoncée si elle colle, sinon le multiple de 100 k compatible, sinon l'estimation.
+    /// </summary>
+    private static long Window(long tokens, long size, double used)
+    {
+        if (tokens <= 0 || used < 1) return size;
+        double low = tokens * 100 / (used + 0.5), high = tokens * 100 / (used - 0.5);
+        if (size >= low && size <= high) return size;
+        var estimate = tokens * 100 / used;
+        var round = (long)Math.Round(estimate / 100_000) * 100_000;
+        return round >= low && round <= high ? round : (long)estimate;
+    }
 
     private static int Percent(double v) => (int)Math.Round(Math.Clamp(v, 0, 100));
 

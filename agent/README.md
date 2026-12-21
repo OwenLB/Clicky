@@ -107,3 +107,35 @@ Pour vérifier que la partie Windows (LibreHardwareMonitor) compile depuis un au
 | `WebRoot` | dossier de l'application web construite (`web/dist`), servi sur 7893 |
 | `DataDir` | où garder `sessions.json` (empreintes des jetons de session) ; défaut `%LOCALAPPDATA%\Clicky` |
 | `Hardware` | `auto` (réel sous Windows) ou `fake` (valeurs simulées) |
+
+## Discord (écran Vocal)
+
+L'agent parle à l'application Discord ouverte sur ce PC. Discord réserve cette API aux applications approuvées
+et à leurs testeurs : avec une application personnelle, rien ne garantit qu'elle soit acceptée.
+
+Une seule fois :
+
+1. Sur https://discord.com/developers/applications, **New Application** (nom : Clicky).
+2. **OAuth2** : ajouter le redirect `http://localhost`, enregistrer, puis relever le **Client ID** et le **Client Secret**.
+3. Si l'autorisation est refusée plus tard : **App Testers**, ajouter ton propre compte.
+4. Dans `agent` : `dotnet run -- discord-login`, puis coller les deux valeurs.
+5. Discord ouvert, relancer l'agent et accepter la fenêtre d'autorisation.
+
+Les identifiants et jetons sont rangés dans le Gestionnaire d'identifiants Windows (entrées `Clicky:Discord:*`).
+Tant que Clicky règle le micro, Discord peut réserver ces réglages à l'agent ; ils reviennent quand il s'arrête.
+
+## Soundboard
+
+Mets tes fichiers (mp3, wav, m4a, flac…) dans `%LOCALAPPDATA%\Clicky\sons`. Ils sont rangés par nom, 4 par page ;
+le nom du fichier est le nom affiché. Un son ajouté apparaît en quelques secondes.
+
+Pour que les autres les entendent, une seule fois :
+
+1. Installer **VB-CABLE** (https://vb-audio.com/Cable/, en administrateur), puis redémarrer le PC.
+2. Vérifier que ton casque est toujours la sortie par défaut de Windows.
+3. Envoyer ton micro dans le câble : **Paramètres de son → Plus de paramètres audio → Enregistrement → ton micro →
+   Propriétés → Écouter**, cocher « Écouter ce périphérique » et choisir **CABLE Input**.
+4. Dans Discord : **Voix et vidéo → Périphérique d'entrée → CABLE Output**, et désactiver la suppression de bruit
+   (elle effacerait les sons).
+
+Autre sortie que « CABLE Input » : réglage `Agent:SoundDevice`. Autre dossier : `Agent:SoundsDir`.

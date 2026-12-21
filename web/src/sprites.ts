@@ -19,12 +19,15 @@ export function spriteUrl(name: string): string {
   return byName.get(name) ?? byName.get('idle')!
 }
 
+/** Une tenue par mode, plus DEEP WORK en pause et à l'arrêt, et MUSIQUE sans lecture. */
+export type Outfit = Mode | 'break' | 'ready' | 'chill'
+
 /** Nom du sprite pour une animation demandée par l'agent (`mode` = tenue du mode affiché). */
-export function spriteFor(anim: Anim, mode: Mode): string {
+export function spriteFor(anim: Anim, mode: Outfit): string {
   return anim === 'mode' ? `mode_${mode}` : anim
 }
 
-export function pressSprite(mode: Mode): string {
+export function pressSprite(mode: Outfit): string {
   return `press_${mode}`
 }
 

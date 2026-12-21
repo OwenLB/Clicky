@@ -6,6 +6,8 @@ using Clicky.Agent.Modules;
 using Clicky.Agent.Modules.DeepWork;
 using Clicky.Agent.Modules.Dev;
 using Clicky.Agent.Modules.Home;
+using Clicky.Agent.Modules.Music;
+using Clicky.Agent.Modules.Voice;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Modules.Hardware;
 using Clicky.Agent.Pairing;
@@ -17,6 +19,9 @@ using Microsoft.Extensions.Options;
 
 // dotnet run -- probes [--out fichier] : liste les sondes matérielles puis quitte.
 if (args.FirstOrDefault() == "probes") return Probes.Run(args.Skip(1).ToArray());
+
+// dotnet run -- discord-login : enregistre l'application Discord dans le coffre Windows puis quitte.
+if (args.FirstOrDefault() == "discord-login") return DiscordLogin.Run(new WindowsCredentialStore());
 
 var builder = WebApplication.CreateBuilder(args);
 // Réglages propres à la machine (certificat, adresse…) : ignorés par git.
@@ -53,13 +58,28 @@ builder.Services.AddSingleton<InputRouter>();
 builder.Services.AddSingleton<LinkAuth>();
 builder.Services.AddSingleton<IHardwareSource>(sp =>
     HardwareSourceFactory.Create(options, sp.GetRequiredService<ILoggerFactory>().CreateLogger("Clicky.Agent.Hardware")));
+builder.Services.AddSingleton<HwHistory>();
+builder.Services.AddSingleton<IPcActions, WindowsPcActions>();
 builder.Services.AddHostedService<HardwareModule>();
+builder.Services.AddHostedService<PcModule>();
 builder.Services.AddHostedService<TimeBroadcaster>();
 builder.Services.AddHostedService<FocusModule>();
 builder.Services.AddSingleton<DevModule>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<DevModule>());
 builder.Services.AddHostedService<HomeModule>();
 builder.Services.AddHostedService<ChipsModule>();
+builder.Services.AddSingleton<ISecretStore, WindowsCredentialStore>();
+builder.Services.AddSingleton<IDiscordTokens>(_ => new DiscordTokens(new HttpClient { Timeout = TimeSpan.FromSeconds(15) }));
+builder.Services.AddSingleton<DiscordConnector>(_ => DiscordModule.ConnectPipeAsync);
+builder.Services.AddHostedService<DiscordModule>();
+#if WINDOWS_HW
+builder.Services.AddSingleton<IMediaSource, WindowsMediaSource>();
+#else
+builder.Services.AddSingleton<IMediaSource, NoMediaSource>();
+#endif
+builder.Services.AddHostedService<MusicModule>();
+builder.Services.AddSingleton<ISoundPlayer>(_ => new WasapiSoundPlayer(options.SoundDevice));
+builder.Services.AddHostedService(sp => ActivatorUtilities.CreateInstance<SoundboardModule>(sp, options.SoundsDir ?? Path.Combine(dataDir, "sons")));
 builder.Services.AddHostedService<TcpLinkServer>();
 
 // ── Écoute ──────────────────────────────────────────────────────────────────

@@ -23,7 +23,10 @@ public sealed class FakeHardwareSource(TimeProvider? clock = null) : IHardwareSo
                 new Fan("fan_cpu", "Ventilateur CPU", Wave(29, 700, 1600)),
                 new Fan("fan_pump", "Pompe AIO", Wave(45, 2400, 2800)),
                 new Fan("fan_case", "Boîtier", Wave(33, 500, 1200)),
-            ]);
+            ])
+        {
+            CpuName = "Processeur simulé", GpuName = "Carte simulée", Up = 201,
+        };
     }
 
     public void Dispose() { }

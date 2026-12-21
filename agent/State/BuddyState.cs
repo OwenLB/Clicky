@@ -71,6 +71,10 @@ public sealed class BuddyState
     public void SetSounds(Sounds s) { lock (_gate) _sounds = s; Publish(Envelope.Of(s)); }
     public void SetDev(Dev d) { lock (_gate) _dev = d; Publish(Envelope.Of(d)); }
 
+    /// <summary>La pochette ne fait pas partie du snapshot : chaque nouvel écran la reçoit juste après.</summary>
+    public Cover? Cover { get; private set; }
+    public void SetCover(Cover c) { lock (_gate) Cover = c; Publish(Envelope.Of(c)); }
+
     public void SetMedia(Media? m) { lock (_gate) _media = m; Publish(m is null ? Envelope.Empty("media") : Envelope.Of(m)); }
     public void SetGame(Game? g) { lock (_gate) _game = g; Publish(g is null ? Envelope.Empty("game") : Envelope.Of(g)); }
     public void SetDiscord(Discord? d) { lock (_gate) _discord = d; Publish(d is null ? Envelope.Empty("discord") : Envelope.Of(d)); }

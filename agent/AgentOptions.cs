@@ -28,6 +28,12 @@ public sealed class AgentOptions
     public string? DataDir { get; set; }
 
     /// <summary>Données fictives (agenda, tâches, météo) pour développer l'interface sans compte ni réseau.</summary>
+    /// <summary>Dossier des sons du soundboard (par défaut %LOCALAPPDATA%\Clicky\sons).</summary>
+    public string? SoundsDir { get; set; }
+
+    /// <summary>Sortie audio dont les autres entendent le son : le câble virtuel (voir README).</summary>
+    public string SoundDevice { get; set; } = "CABLE Input";
+
     public bool Demo { get; set; }
 
     /// <summary>Source des capteurs : "auto" (LibreHardwareMonitor sous Windows), "fake" (valeurs simulées).</summary>

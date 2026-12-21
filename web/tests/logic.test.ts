@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { clock, dateLabel, inLabel, mmss, ringDash } from '../src/format'
+import { clock, dateLabel, inLabel, mmss, ringDash, tokens, gaugeColor } from '../src/format'
 import { WheelGesture, NOTCH_PX } from '../src/input/wheel'
 import { SwipeGesture } from '../src/input/swipe'
+
+describe('jauges', () => {
+  it("garde sa couleur, puis passe à l’orange et au rouge", () => {
+    expect([10, 74, 75, 90].map((u) => gaugeColor(u, "bleu"))).toEqual(["bleu", "bleu", "#FF7A2F", "#F84848"])
+  })
+  it("écrit les tokens en k ou en M", () => {
+    expect([tokens(118_500), tokens(1_000_000)]).toEqual(["119 k", "1 M"])
+  })
+})
 
 describe('format', () => {
   // 2026-12-21 13:52:00 UTC, fuseau +60 min : 14:52 chez l'agent

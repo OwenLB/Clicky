@@ -9,6 +9,7 @@ import DebugPanel from './ui/DebugPanel.vue'
 import { model, receive } from './store'
 import Clicky from './ui/Clicky.vue'
 import Header from './ui/Header.vue'
+import type { IconName } from './ui/KeyIcon.vue'
 import KeyRow from './ui/KeyRow.vue'
 import Offline from './ui/Offline.vue'
 import Pairing from './ui/Pairing.vue'
@@ -94,6 +95,28 @@ const view = computed(() => model.snapshot?.view)
 const screen = computed(() => (view.value ? screenFor(view.value) : null))
 const mascotAt = computed(() => (screen.value ? mascotPosition(screen.value.column) : { left: 0, top: 0 }))
 const online = computed(() => model.status === 'online' && model.snapshot !== null)
+// DEEP WORK : sourcils froncés en focus seulement, tasse en pause, détendu sinon (à l'arrêt ou minuteur suspendu).
+const outfit = computed(() => {
+  const mode = view.value?.mode ?? 'home'
+  // MUSIQUE : il ne hoche la tête que si quelque chose joue.
+  if (mode === 'music' && !model.snapshot?.media?.playing) return 'chill'
+  const focus = model.snapshot?.focus
+  if (mode !== 'deep' || !focus) return mode
+  if (focus.phase === 'break') return 'break'
+  return focus.phase === 'work' && !focus.paused ? 'deep' : 'ready'
+})
+// DISCORD · Vocal : les touches Micro et Sourdine prennent la couleur de leur état.
+const tones = computed(() => {
+  const d = model.snapshot?.discord
+  // MUSIQUE : ce que le lecteur n'accepte pas est grisé ; aléatoire actif, la touche 4 passe au vert.
+  if (view.value?.mode === 'music') {
+    const m = model.snapshot?.media
+    const off = (can: boolean | null | undefined) => (!m || can === false ? 'off' : undefined)
+    return [off(m?.canPrev), off(true), off(m?.canNext), off(m?.canShuffle) ?? (m?.shuffle ? 'ok' : undefined)] as const
+  }
+  if (view.value?.mode !== 'discord' || view.value.screen !== 'voice' || !d) return undefined
+  return [d.mute ? 'cut' : 'ok', d.deaf ? 'cut' : 'ok'] as const
+})
 const asleep = computed(() => online.value && model.snapshot!.power.on === false)
 
 function wake() {
@@ -120,9 +143,24 @@ function press() {
   model.pressSeq++
 }
 
+const icons = computed((): IconName[] | undefined =>
+  view.value?.mode === 'music' ? ['prev', model.snapshot?.media?.playing ? 'pause' : 'play', 'next', 'shuffle'] : undefined,
+)
+
+// Ce que les écrans font au toucher : cases du soundboard, barre de durée et choix du lecteur.
+const screenEvents = computed((): Record<string, (n: number) => void> => {
+  if (view.value?.mode === 'discord' && view.value.screen === 'sounds') return { key: (n) => { press(); key(n, false) } }
+  if (view.value?.mode === 'music') return {
+    seek: (pos) => link?.send({ t: 'media.seek', d: { pos } }),
+    source: (i) => link?.send({ t: 'media.source', d: { i } }),
+  }
+  return {}
+})
+
 const debug = ref(false)
 const near = (d: number) => {
   if (!view.value) return undefined
+  if (view.value.locked && view.value.screen === 'sounds') return d < 0 ? 'Page préc.' : 'Page suiv.'
   const e: Entry = neighbour(view.value.mode, view.value.screen, d)
   return e.mode === view.value.mode ? e.title : MODE_NAMES[e.mode]
 }
@@ -136,6 +174,12 @@ function onArrow(e: KeyboardEvent) {
 }
 onMounted(() => window.addEventListener('keydown', onArrow))
 onBeforeUnmount(() => window.removeEventListener('keydown', onArrow))
+
+function onVisible() {
+  if (document.visibilityState === 'visible') link?.resume()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisible))
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
 
 const swipe = new SwipeGesture()
 function swipeDown(e: PointerEvent) { swipe.down(e.clientX, e.clientY, performance.now()) }
@@ -158,15 +202,15 @@ function swipeUp(e: PointerEvent) {
         <div class="scr" :style="{ transform: `scale(${scale})` }">
           <template v-if="online && view && screen && model.snapshot">
             <Header :view="view" />
-            <component :is="screen.component" v-bind="screen.props" />
+            <component :is="screen.component" v-bind="screen.props" v-on="screenEvents" />
             <Clicky
               :anim="model.snapshot.mascot.anim"
-              :mode="view.mode"
+              :mode="outfit"
               :press-seq="model.pressSeq"
               :left="mascotAt.left"
               :top="mascotAt.top"
             />
-            <KeyRow :keys="model.snapshot.keys" @down="press" @press="(n, long) => key(n, long)" />
+            <KeyRow :keys="model.snapshot.keys" :tones="tones ? [...tones] : undefined" :icons="icons" @down="press" @press="(n, long) => key(n, long)" />
           </template>
           <Offline v-else-if="model.status !== 'pairing'" :status="model.status === 'online' ? 'connecting' : model.status" />
         </div>

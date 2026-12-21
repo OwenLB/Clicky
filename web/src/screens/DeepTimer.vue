@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// DEEP WORK · Minuteur : anneau segmenté, temps restant, séance en cours, tâche, ce qui est coupé.
+// DEEP WORK · Minuteur : anneau segmenté, temps restant, séance en cours, tâche.
 import { computed } from 'vue'
 import { clock, mmss, ringDash } from '../format'
 import { agentNow, model } from '../store'
@@ -55,13 +55,4 @@ const RING_BG = Array.from({ length: 20 }, () => '3.75 1.25').join(' ')
     <div class="mu" style="font-size:12px;margin-top:10px">{{ status }}</div>
   </div>
 
-  <div class="pc card" style="left:590px;top:220px;width:186px;height:180px">
-    <div class="lbl"><span>Coupé</span></div>
-    <div v-for="c in f.cuts ?? []" :key="c.name" class="li">
-      <span>{{ c.name }}</span>
-      <span v-if="c.note" class="mu">{{ c.note }}</span>
-      <span v-else class="or">✓</span>
-    </div>
-    <div class="mu" style="font-size:12px;margin-top:8px">{{ f.count }} séance{{ f.count > 1 ? 's' : '' }} aujourd'hui</div>
-  </div>
 </template>

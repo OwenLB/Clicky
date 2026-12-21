@@ -30,6 +30,18 @@ export function inLabel(targetMs: number, nowMs: number): string {
   return m === 0 ? `dans ${h} h` : `dans ${h} h ${pad(m)}`
 }
 
+/** 118500 → « 119 k », 1000000 → « 1 M » */
+export function tokens(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`
+  return `${Math.round(n / 1000)} k`
+}
+
+/** Couleur d'une jauge : la sienne, puis orange à l'approche de la fin et rouge au bout. */
+export function gaugeColor(used: number | undefined, base: string): string {
+  if (used === undefined) return base
+  return used >= 90 ? '#F84848' : used >= 75 ? '#FF7A2F' : base
+}
+
 /** 1492 → « 24:52 » */
 export function mmss(seconds: number): string {
   const s = Math.max(0, Math.round(seconds))

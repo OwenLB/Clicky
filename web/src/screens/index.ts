@@ -1,10 +1,13 @@
 import type { Component } from 'vue'
 import type { View } from '../protocol/messages'
 import DeepTimer from './DeepTimer.vue'
-import DevHistory from './DevHistory.vue'
 import DevPerm from './DevPerm.vue'
 import DevSession from './DevSession.vue'
+import DiscordSounds from './DiscordSounds.vue'
+import DiscordVoice from './DiscordVoice.vue'
 import Home from './Home.vue'
+import MusicNow from './MusicNow.vue'
+import PcOverview from './PcOverview.vue'
 import ListScreens from './ListScreens.vue'
 import Placeholder from './Placeholder.vue'
 
@@ -22,12 +25,14 @@ const DEFAULT_COLUMN: MascotColumn = [0, 200, 48]
 const screens: Record<string, ScreenDef> = {
   'dev/session': { component: DevSession, column: DEFAULT_COLUMN },
   'dev/perm': { component: DevPerm, column: DEFAULT_COLUMN },
-  'dev/history': { component: DevHistory, column: DEFAULT_COLUMN },
+  'discord/sounds': { component: DiscordSounds, column: DEFAULT_COLUMN },
+  'pc/overview': { component: PcOverview, column: [0, 200, 48] },
+  'music/now': { component: MusicNow, column: [0, 210, 48] },
+  'discord/voice': { component: DiscordVoice, column: DEFAULT_COLUMN },
   'home/main': { component: Home, column: [0, 320, 184] },
   'home/agenda': { component: ListScreens, props: { kind: 'agenda' }, column: DEFAULT_COLUMN },
   'home/tasks': { component: ListScreens, props: { kind: 'tasks' }, column: DEFAULT_COLUMN },
   'deep/timer': { component: DeepTimer, column: [0, 260, 48] },
-  'deep/recap': { component: ListScreens, props: { kind: 'recap' }, column: DEFAULT_COLUMN },
 }
 
 export function screenFor(view: View): ScreenDef {

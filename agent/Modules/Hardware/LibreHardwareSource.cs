@@ -48,7 +48,8 @@ public sealed class LibreHardwareSource : IHardwareSource
         return new Hw(
             new CpuHw(
                 Round(cpu is null ? null : Value(cpu, SensorType.Load, "CPU Total")),
-                Round(cpu is null ? null : First(cpu, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package", "Core Max", "Package"))),
+                // Sans droits administrateur la sonde répond 0 : autant dire qu'on ne sait pas.
+                Round(cpu is null ? null : First(cpu, SensorType.Temperature, "Core (Tctl/Tdie)", "CPU Package", "Core Max", "Package") is > 0 and var t ? t : null)),
             new GpuHw(
                 Round(gpu is null ? null : Value(gpu, SensorType.Load, "GPU Core")),
                 Round(gpu is null ? null : Value(gpu, SensorType.Temperature, "GPU Core")),
@@ -59,7 +60,12 @@ public sealed class LibreHardwareSource : IHardwareSource
             new RamHw(
                 Round(ramUsedGb * 1024),
                 Round((ramUsedGb + ramFreeGb) * 1024)),
-            fans);
+            fans)
+        {
+            CpuName = cpu?.Name,
+            GpuName = gpu?.Name,
+            Up = (int)(Environment.TickCount64 / 60_000),
+        };
     }
 
     public void Dispose() => _computer.Close();

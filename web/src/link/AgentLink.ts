@@ -49,6 +49,14 @@ export class AgentLink {
     this.setStatus('offline')
   }
 
+  /** Retour au premier plan : iOS a pu couper la liaison sans le dire, on la rouvre tout de suite. */
+  resume(): void {
+    if (this.stopped) return
+    this.teardown()
+    this.backoff = 1_000
+    this.open()
+  }
+
   send(m: ClientMessage): void {
     if (this.status === 'online') this.socket?.send(encodeMessage(m))
   }

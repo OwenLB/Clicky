@@ -27,7 +27,7 @@ public class NavigatorTests
         var nav = new Navigator();
         nav.Show(Mode.Dev, "perm");
         var view = nav.Current.View;
-        Assert.Equal((1, 3, "DEV", "Autorisation"), (view.I, view.N, view.Name, view.Title));
+        Assert.Equal((1, 2, "DEV", "Autorisation"), (view.I, view.N, view.Name, view.Title));
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class NavigatorTests
     public void Chaque_ecran_a_quatre_touches_et_la_liste_est_complete()
     {
         Assert.All(ScreenCatalog.All, s => Assert.Equal(4, s.Keys.Length));
-        Assert.Equal(16, ScreenCatalog.All.Count);
+        Assert.Equal(13, ScreenCatalog.All.Count);
         Assert.Equal(Enum.GetValues<Mode>().Length, ScreenCatalog.All.Select(s => s.Mode).Distinct().Count());
     }
 

@@ -98,6 +98,18 @@ describe('AgentLink', () => {
     link.stop()
   })
 
+  it("au retour au premier plan, rouvre la liaison sans attendre", () => {
+    const link = make(); link.start()
+    const s = FakeSocket.all[0]!
+    s.open(); s.receive(snapshotMsg)
+    link.resume()
+    expect(s.closed).toBe(true)
+    expect(FakeSocket.all).toHaveLength(2)
+    vi.advanceTimersByTime(4_000)
+    expect(FakeSocket.all).toHaveLength(2) // pas de seconde reconnexion en parallèle
+    link.stop()
+  })
+
   it('raccroche après 15 s sans nouvelles de l\'agent', () => {
     const link = make(); link.start()
     const s = FakeSocket.all[0]!

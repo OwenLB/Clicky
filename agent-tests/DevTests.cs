@@ -61,6 +61,84 @@ public class DevTests
     }
 
     [Fact]
+    public async Task La_carte_reste_validable_apres_etre_parti_de_l_ecran_et_revenu()
+    {
+        var r = Create();
+        var task = r.Dev.RequestPermissionAsync(Hook("PermissionRequest"), default);
+        r.Input.Handle(Envelope.Of(new Enc(1, false)));
+        Assert.NotEqual("perm", r.State.GetSnapshot().View.Screen);
+        r.Clock.Advance(TimeSpan.FromMinutes(5));
+        r.Input.Handle(Envelope.Of(new Enc(-1, false)));
+        Assert.Equal("perm", r.State.GetSnapshot().View.Screen);
+        Press(r, Decision.Allow);
+        Assert.Equal(Decision.Allow, await task);
+    }
+
+    [Fact]
+    public void Un_cd_dans_un_sous_dossier_ne_renomme_pas_la_session()
+    {
+        var repo = Directory.CreateTempSubdirectory("clicky-");
+        try
+        {
+            repo.CreateSubdirectory(".git");
+            var web = repo.CreateSubdirectory("web");
+            var r = Create();
+            r.Dev.HandleEvent(JsonSerializer.SerializeToElement(
+                new { hook_event_name = "UserPromptSubmit", session_id = "s1", cwd = web.FullName }));
+            Assert.Equal(repo.Name, r.State.GetSnapshot().Dev.Current!.Project);
+        }
+        finally
+        {
+            repo.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void La_barre_de_statut_donne_les_tokens_du_contexte()
+    {
+        var r = Create();
+        r.Dev.HandleStatus(JsonSerializer.SerializeToElement(new
+        {
+            session_id = "s1",
+            context_window = new
+            {
+                context_window_size = 400000,
+                used_percentage = 30,
+                current_usage = new { input_tokens = 500, cache_creation_input_tokens = 8000, cache_read_input_tokens = 110000 },
+            },
+        }));
+        var dev = r.State.GetSnapshot().Dev;
+        Assert.Equal((118500L, 400000L, 70), (dev.CtxTok, dev.CtxMax, dev.Ctx));
+    }
+
+    [Fact]
+    public void La_barre_de_statut_d_une_autre_session_ne_prend_pas_la_place()
+    {
+        var r = Create();
+        r.Dev.HandleEvent(Hook("PreToolUse", session: "travaille"));
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        r.Dev.HandleStatus(JsonSerializer.SerializeToElement(new { session_id = "inactive", cwd = @"C:\dev\Autre" }));
+        Assert.Equal("Clicky", r.State.GetSnapshot().Dev.Current!.Project);
+    }
+
+    [Fact]
+    public void La_fenetre_de_contexte_suit_le_pourcentage_de_Claude_Code()
+    {
+        var r = Create();
+        r.Dev.HandleStatus(JsonSerializer.SerializeToElement(new
+        {
+            session_id = "s1",
+            context_window = new
+            {
+                context_window_size = 1_000_000,
+                used_percentage = 53,
+                current_usage = new { input_tokens = 4, cache_creation_input_tokens = 3, cache_read_input_tokens = 210_058 },
+            },
+        }));
+        Assert.Equal(400_000L, r.State.GetSnapshot().Dev.CtxMax);
+    }
+
+    [Fact]
     public async Task Sans_reponse_avant_le_delai_aucune_decision()
     {
         var r = Create();

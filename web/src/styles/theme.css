@@ -84,6 +84,7 @@ html, body, #app {
 .k.down::before { background: #2c2c2c; }
 .k.o.down::before { background: #3a2214; }
 .k.m { cursor: default; }
+.k.off { opacity: .32; cursor: default; }
 .chip .pulse { animation: pulse 1s steps(2, jump-none) infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
 
@@ -105,3 +106,7 @@ html, body, #app {
   color: var(--or); background: #281810; border: 2px solid var(--or); cursor: pointer;
 }
 .pairing .error { color: var(--err); min-height: 20px; }
+
+/* Touches colorées par un état. */
+.k.ok { background: #48DC80; color: #48DC80; } .k.ok::before { background: #0f2418; } .k.ok::after { background: #1f6b3d; } .k.ok i { color: #48DC80; }
+.k.cut { background: #F84848; color: #F84848; } .k.cut::before { background: #2a1010; } .k.cut::after { background: #7a2020; } .k.cut i { color: #F84848; }

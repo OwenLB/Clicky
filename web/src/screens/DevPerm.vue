@@ -3,10 +3,14 @@
 import { computed, ref, watchEffect } from 'vue'
 import { agentNow, model } from '../store'
 import { tick } from '../ticker'
+import { gaugeColor } from '../format'
 
 const p = computed(() => model.snapshot!.perm)
 const dev = computed(() => model.snapshot!.dev)
 const left = computed(() => (tick.value, p.value ? Math.max(0, Math.round(p.value.expires - agentNow() / 1000)) : 0))
+const countdown = computed(() =>
+  left.value < 60 ? `${left.value} s` : `${Math.floor(left.value / 60)} min ${String(left.value % 60).padStart(2, '0')}`,
+)
 const RISK = { low: ['faible', 1], mid: ['moyen', 2], high: ['élevé', 3] } as const
 
 const code = ref<HTMLElement | null>(null)
@@ -35,7 +39,7 @@ watchEffect(
       <div v-if="!p.open" class="impact"><div v-for="i in p.impact" :key="i"><span :class="p.risk === 'low' ? 'or' : 'mu'">●</span> {{ i }}</div></div>
       <div v-if="p.cmd" ref="code" class="code mono" :style="{ height: p.open ? '230px' : '90px' }">{{ p.cmd }}</div>
       <div class="mu" style="font-size:11px;margin-top:4px">
-        <span v-if="more" class="or">▼ la commande continue (maintenir + tourner) · </span>retour au terminal dans {{ left }} s
+        <span v-if="more" class="or">▼ la commande continue (maintenir + tourner) · </span>retour au terminal dans {{ countdown }}
       </div>
     </div>
 
@@ -46,9 +50,9 @@ watchEffect(
         <div v-if="!p.accepted?.length" class="mu li">Rien pour l'instant</div>
       </div>
       <div class="pc card" style="left:498px;top:316px;width:278px;height:84px">
-        <div class="lbl"><span>Quotas restants</span></div>
-        <div class="li"><span>Session <b class="num or">{{ dev.r5 ? dev.r5.left + ' %' : '—' }}</b></span><span>Semaine <b class="num">{{ dev.r7 ? dev.r7.left + ' %' : '—' }}</b></span></div>
-        <div class="li"><span>Contexte <b class="num">{{ dev.ctx != null ? dev.ctx + ' %' : '—' }}</b></span><span class="mu">{{ dev.model }}</span></div>
+        <div class="lbl"><span>Utilisation</span></div>
+        <div class="li"><span>Session <b class="num" :style="{ color: gaugeColor(dev.r5 ? 100 - dev.r5.left : undefined, '#48DC80') }">{{ dev.r5 ? 100 - dev.r5.left + ' %' : '—' }}</b></span><span>Semaine <b class="num" :style="{ color: gaugeColor(dev.r7 ? 100 - dev.r7.left : undefined, '#B58CFF') }">{{ dev.r7 ? 100 - dev.r7.left + ' %' : '—' }}</b></span></div>
+        <div class="li"><span>Contexte <b class="num" :style="{ color: gaugeColor(dev.ctx != null ? 100 - dev.ctx : undefined, '#4CC9F0') }">{{ dev.ctx != null ? 100 - dev.ctx + ' %' : '—' }}</b></span><span class="mu">{{ dev.model }}</span></div>
       </div>
     </template>
   </template>

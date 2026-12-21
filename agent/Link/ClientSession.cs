@@ -47,6 +47,7 @@ public sealed class ClientSession(
             try
             {
                 await SendNowAsync(Envelope.Of(state.GetSnapshot()), cts.Token);
+                if (state.Cover is { } cover) await SendNowAsync(Envelope.Of(cover), cts.Token);
                 log.LogInformation("Écran connecté ({Channel})", channel.Name);
 
                 var writer = WriterLoopAsync(cts.Token);

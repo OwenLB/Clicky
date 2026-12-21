@@ -138,11 +138,11 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `dev`
 
-`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`. Tous facultatifs : l'écran affiche « — » quand ils manquent.
+`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`. Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action?, prompt? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
 
 ### `perm`
 
-`id, project, tool, summary, expires` (secondes depuis 1970), ou `null` une fois résolue. **(ajout)** `risk` (`low`, `mid`, `high`), `impact[]` (phrases d'impact), `cmd?` (commande ou chemin, 120 caractères au plus), `q` (nombre de demandes dans la file, celle-ci comprise). Une seule carte à la fois.
+`id, project, tool, summary, expires` (secondes depuis 1970), ou `null` une fois résolue. **(ajout)** `risk` (`low`, `mid`, `high`), `impact[]` (phrases d'impact), `cmd?` (commande ou chemin, en entier jusqu'à 2000 caractères, coupure signalée au-delà), `accepted?[] { text, count }` (déjà accepté dans la session), `open?` (vue « Détail »), `q` (nombre de demandes dans la file, celle-ci comprise). Une seule carte à la fois.
 
 ### `err` (ajout)
 
@@ -166,6 +166,10 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 ### `perm.answer`
 
 `{ id, decision }`, `decision` parmi `allow` et `deny`. Seul un appui volontaire sur la touche « Autoriser » produit `allow`.
+
+### `goto` (ajout, débogage)
+
+`{ mode, screen }` : afficher directement un écran (panneau « Modes » de l'application web).
 
 ### `wake` (ajout)
 

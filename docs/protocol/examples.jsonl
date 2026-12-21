@@ -34,3 +34,6 @@
 {"t":"wake","d":{}}
 {"t":"ping","d":{"ts":1766334000123}}
 {"t":"pong","d":{"ts":1766334000123}}
+{"t":"goto","d":{"mode":"dev","screen":"history"}}
+{"t":"dev","d":{"sessions":[{"id":"s1","project":"Clicky","state":"tool","tool":"Bash"}],"current":{"project":"Clicky","state":"tool","since":1800000000,"actions":2,"history":[{"ts":1800000000,"text":"Compiler"}],"files":[{"name":"a.cs","add":3,"del":1}],"plan":[{"text":"Lire","status":"completed"}],"action":"Compiler","prompt":"Ajoute le hook"}}}
+{"t":"perm","d":{"id":"p1","project":"Clicky","tool":"Bash","summary":"Compiler","expires":1800000000,"risk":"low","impact":["Build ou tests du projet"],"cmd":"dotnet build","q":1,"accepted":[{"text":"dotnet build","count":2}],"open":true}}

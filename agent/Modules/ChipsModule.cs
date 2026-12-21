@@ -34,7 +34,7 @@ public sealed class ChipsModule : IHostedService
 
     private void OnChanged(Envelope e)
     {
-        if (e.T is "view" or "home" or "focus") Recompute();
+        if (e.T is "view" or "home" or "focus" or "dev" or "perm") Recompute();
     }
 
     private void Recompute()
@@ -43,12 +43,22 @@ public sealed class ChipsModule : IHostedService
         _navigator.SetChips(Compose(snapshot));
     }
 
+    private static IReadOnlyList<Chip> DevChips(Snapshot s)
+    {
+        var chips = new List<Chip>();
+        if (s.Perm is not null) chips.Add(new Chip("Claude attend ton OK", Accent: true, Pulse: true));
+        else if (s.Dev.Current?.State is SessionState.Thinking or SessionState.Tool) chips.Add(new Chip("Claude travaille", Pulse: true));
+        if (s.Dev.Model is { } model) chips.Add(new Chip(model));
+        return chips;
+    }
+
     public static IReadOnlyList<Chip> Compose(Snapshot s) => s.View.Mode switch
     {
         Mode.Home when s.Home.Weather is { } w =>
             [new Chip($"{w.Now}° {OpenMeteoParser.Label(w.Icon)}")],
         Mode.Deep when s.Focus.Phase != FocusPhase.Off =>
             [new Chip($"{s.Focus.Left / 60:D2}:{s.Focus.Left % 60:D2}", Accent: s.Focus.Phase == FocusPhase.Break ? true : null)],
+        Mode.Dev => DevChips(s),
         _ => [],
     };
 }

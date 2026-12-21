@@ -26,6 +26,9 @@ public sealed class InputRouter(
                 Turned?.Invoke(enc, navigator.Current.View);
                 navigator.Turn(enc.Delta, enc.Hold);
                 break;
+            case Goto go:
+                if (ScreenCatalog.All.Any(s => s.Mode == go.Mode && s.Id == go.Screen)) navigator.Show(go.Mode, go.Screen);
+                break;
             case Click:
                 navigator.Click();
                 break;
@@ -33,7 +36,7 @@ public sealed class InputRouter(
                 mascot.Wake();
                 break;
             case PermAnswer answer:
-                // Seul un appui volontaire sur « Autoriser » produit allow. Branché au jalon 3.
+                // Seul un appui volontaire sur « Autoriser » produit allow. Voir DevModule.
                 PermissionAnswered?.Invoke(answer);
                 break;
             default:

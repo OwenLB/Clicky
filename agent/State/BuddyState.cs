@@ -40,6 +40,13 @@ public sealed class BuddyState
     /// <summary>Message à envoyer à tous les écrans connectés.</summary>
     public event Action<Envelope>? Changed;
 
+    private int _screens;
+
+    /// <summary>Nombre d'écrans connectés et authentifiés.</summary>
+    public int Screens => Volatile.Read(ref _screens);
+    public void AttachScreen() => Interlocked.Increment(ref _screens);
+    public void DetachScreen() => Interlocked.Decrement(ref _screens);
+
     public Time Now()
     {
         var now = _clock.GetLocalNow();
@@ -69,5 +76,26 @@ public sealed class BuddyState
     public void SetDiscord(Discord? d) { lock (_gate) _discord = d; Publish(d is null ? Envelope.Empty("discord") : Envelope.Of(d)); }
     public void SetPerm(Perm? p) { lock (_gate) _perm = p; Publish(p is null ? Envelope.Empty("perm") : Envelope.Of(p)); }
 
-    private void Publish(Envelope e) => Changed?.Invoke(e);
+    // Un abonné peut publier à son tour (ChipsModule à chaque « view ») : ces messages-là partent après celui
+    // en cours, sinon les derniers abonnés recevraient l'ancien après le nouveau.
+    private readonly ThreadLocal<Queue<Envelope>?> _publishing = new();
+
+    private void Publish(Envelope e)
+    {
+        if (_publishing.Value is { } queue)
+        {
+            queue.Enqueue(e);
+            return;
+        }
+        queue = new Queue<Envelope>([e]);
+        _publishing.Value = queue;
+        try
+        {
+            while (queue.TryDequeue(out var next)) Changed?.Invoke(next);
+        }
+        finally
+        {
+            _publishing.Value = null;
+        }
+    }
 }

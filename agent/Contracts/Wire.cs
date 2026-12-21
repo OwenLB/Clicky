@@ -44,6 +44,7 @@ public static class Wire
         ["click"] = typeof(Click),
         ["perm.answer"] = typeof(PermAnswer),
         ["wake"] = typeof(Wake),
+        ["goto"] = typeof(Goto),
         ["ping"] = typeof(Ping),
         ["pong"] = typeof(Pong),
     };

@@ -1,6 +1,9 @@
 import type { Component } from 'vue'
 import type { View } from '../protocol/messages'
 import DeepTimer from './DeepTimer.vue'
+import DevHistory from './DevHistory.vue'
+import DevPerm from './DevPerm.vue'
+import DevSession from './DevSession.vue'
 import Home from './Home.vue'
 import ListScreens from './ListScreens.vue'
 import Placeholder from './Placeholder.vue'
@@ -17,6 +20,9 @@ interface ScreenDef {
 const DEFAULT_COLUMN: MascotColumn = [0, 200, 48]
 
 const screens: Record<string, ScreenDef> = {
+  'dev/session': { component: DevSession, column: DEFAULT_COLUMN },
+  'dev/perm': { component: DevPerm, column: DEFAULT_COLUMN },
+  'dev/history': { component: DevHistory, column: DEFAULT_COLUMN },
   'home/main': { component: Home, column: [0, 320, 184] },
   'home/agenda': { component: ListScreens, props: { kind: 'agenda' }, column: DEFAULT_COLUMN },
   'home/tasks': { component: ListScreens, props: { kind: 'tasks' }, column: DEFAULT_COLUMN },

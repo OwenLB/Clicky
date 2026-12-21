@@ -14,6 +14,22 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
     private readonly object _gate = new();
     private ITimer? _timer;
     private bool _sleeping;
+    private bool _celebrating;
+    private Mascot _activity = new(Anim.Mode, Bar.Off);
+
+    /// <summary>L'état de fond (réflexion, alerte, erreur). Une alerte interrompt la fête.</summary>
+    public void SetActivity(Mascot activity)
+    {
+        lock (_gate)
+        {
+            var changed = activity != _activity;
+            _activity = activity;
+            if (!changed || _sleeping || (_celebrating && activity.Anim != Anim.Alert)) return;
+            _timer?.Dispose();
+            _celebrating = false;
+            state.SetMascot(activity);
+        }
+    }
 
     /// <summary>Fête pendant 3 s (tâche terminée, Pomodoro fini), puis retour à l'animation du mode.</summary>
     public void Celebrate()
@@ -22,6 +38,7 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
         {
             if (_sleeping) return;
             _timer?.Dispose();
+            _celebrating = true;
             state.SetMascot(new Mascot(Anim.Celebrate, Bar.GreenFlash));
             _timer = _clock.CreateTimer(_ => Reset(), null, CelebrateDuration, Timeout.InfiniteTimeSpan);
         }
@@ -33,6 +50,7 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
         {
             _timer?.Dispose();
             _sleeping = true;
+            _celebrating = false;
             state.SetMascot(new Mascot(Anim.Sleep, Bar.Off));
             state.SetPower(new Power(false));
         }
@@ -45,7 +63,7 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
             if (!_sleeping) return;
             _sleeping = false;
             state.SetPower(new Power(true));
-            state.SetMascot(new Mascot(Anim.Mode, Bar.Off));
+            state.SetMascot(_activity);
         }
     }
 
@@ -54,7 +72,8 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
         lock (_gate)
         {
             _timer?.Dispose();
-            if (!_sleeping) state.SetMascot(new Mascot(Anim.Mode, Bar.Off));
+            _celebrating = false;
+            if (!_sleeping) state.SetMascot(_activity);
         }
     }
 }

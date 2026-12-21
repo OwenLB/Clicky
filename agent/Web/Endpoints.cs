@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.WebSockets;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using Clicky.Agent.Contracts;
+using Clicky.Agent.Modules.Dev;
 using Clicky.Agent.Link;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
@@ -25,9 +28,31 @@ public static class Endpoints
                 : Results.Unauthorized();
         });
 
-        // Vérifie le jeton et la connexion. Les vrais hooks (event, permission, statusline) arrivent au jalon 3.
+        hooks.MapPost("/event", (JsonElement body, DevModule dev) =>
+        {
+            dev.HandleEvent(body);
+            return Results.Ok();
+        });
+        hooks.MapPost("/statusline", (JsonElement body, DevModule dev) =>
+        {
+            dev.HandleStatus(body);
+            return Results.Ok();
+        });
+        // Bloquant : la réponse part quand l'écran a tranché. Corps vide = aucune décision, le terminal reprend la main.
+        hooks.MapPost("/permission", async (JsonElement body, DevModule dev, HttpContext http) =>
+            await dev.RequestPermissionAsync(body, http.RequestAborted) switch
+            {
+                Decision.Allow => Results.Json(PermissionOutput(new { behavior = "allow" })),
+                Decision.Deny => Results.Json(PermissionOutput(new { behavior = "deny", message = "Refusé depuis Clicky." })),
+                _ => Results.Ok(),
+            });
+
+        // Vérifie le jeton et la connexion.
         hooks.MapMethods("/ping", ["GET", "POST"], () => Results.Json(new { ok = true }));
     }
+
+    private static object PermissionOutput(object decision) =>
+        new { hookSpecificOutput = new { hookEventName = "PermissionRequest", decision } };
 
     /// <summary>Appairage, WebSocket et application web : port HTTPS, réseau local.</summary>
     public static void MapPhone(this WebApplication app)

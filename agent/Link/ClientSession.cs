@@ -1,0 +1,223 @@
+using System.Diagnostics;
+using Clicky.Agent.Contracts;
+using Clicky.Agent.State;
+
+namespace Clicky.Agent.Link;
+
+public sealed record LinkTimings
+{
+    public TimeSpan HelloTimeout { get; init; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Les changements fréquents (hw, view…) sont regroupés : au plus 4 envois par seconde.</summary>
+    public TimeSpan SendInterval { get; init; } = TimeSpan.FromMilliseconds(250);
+
+    public TimeSpan PingInterval { get; init; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>Sans rien recevoir pendant ce délai, la liaison est considérée coupée.</summary>
+    public TimeSpan IdleTimeout { get; init; } = TimeSpan.FromSeconds(15);
+}
+
+/// <summary>
+/// Un écran connecté : poignée de main (<c>hello</c> et jeton), <c>snapshot</c>, puis les changements d'état
+/// regroupés, le <c>ping</c> toutes les 5 s et les appuis renvoyés à l'<see cref="InputRouter"/>.
+/// </summary>
+public sealed class ClientSession(
+    ILinkChannel channel, BuddyState state, InputRouter input, LinkAuth auth, LinkTimings timings, ILogger log)
+{
+    // Ces messages partent tout de suite ; les autres sont regroupés (le dernier de chaque type gagne).
+    private static readonly HashSet<string> Urgent = ["perm", "speak", "err"];
+
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
+    private readonly SemaphoreSlim _signal = new(0);
+    private readonly object _queueGate = new();
+    private readonly Queue<string> _urgent = new();
+    private readonly Dictionary<string, string> _pending = new();
+    private readonly List<string> _pendingOrder = [];
+    private long _lastReceived = Environment.TickCount64;
+
+    public async Task RunAsync(CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        try
+        {
+            if (!await HandshakeAsync(cts.Token)) return;
+
+            state.Changed += OnChanged;
+            try
+            {
+                await SendNowAsync(Envelope.Of(state.GetSnapshot()), cts.Token);
+                log.LogInformation("Écran connecté ({Channel})", channel.Name);
+
+                var writer = WriterLoopAsync(cts.Token);
+                var pinger = PingLoopAsync(cts);
+                await ReadLoopAsync(cts.Token);
+                await cts.CancelAsync();
+                await Task.WhenAll(writer, pinger).ContinueWith(_ => { }, TaskScheduler.Default);
+            }
+            finally
+            {
+                state.Changed -= OnChanged;
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or IOException or System.Net.WebSockets.WebSocketException or ObjectDisposedException)
+        {
+            // Liaison fermée ou coupée : rien d'anormal.
+        }
+        finally
+        {
+            log.LogInformation("Écran déconnecté ({Channel})", channel.Name);
+        }
+    }
+
+    private async Task<bool> HandshakeAsync(CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(timings.HelloTimeout);
+
+        string? line;
+        try
+        {
+            line = await channel.ReadAsync(timeout.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            log.LogWarning("Pas de hello reçu de {Channel} : fermeture", channel.Name);
+            return false;
+        }
+        if (line is null) return false;
+
+        if (!Wire.TryParse(line, out var envelope, out var error) || envelope?.D is not Hello hello)
+        {
+            log.LogWarning("Premier message invalide sur {Channel} : {Error}", channel.Name, error ?? "ce n'est pas un hello");
+            await SendNowAsync(Envelope.Of(new Err(ErrCode.Proto, "hello attendu")), ct);
+            return false;
+        }
+        if (!auth.Check(channel.Auth, hello.Token))
+        {
+            log.LogWarning("Jeton refusé sur {Channel}", channel.Name);
+            await SendNowAsync(Envelope.Of(new Err(ErrCode.Auth, "jeton refusé")), ct);
+            return false;
+        }
+        if (hello.Proto != Protocol.Version)
+        {
+            await SendNowAsync(Envelope.Of(new Err(ErrCode.Proto, $"protocole {Protocol.Version} attendu")), ct);
+            return false;
+        }
+        _lastReceived = Environment.TickCount64;
+        return true;
+    }
+
+    private async Task ReadLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            var line = await channel.ReadAsync(ct);
+            if (line is null) return;
+            _lastReceived = Environment.TickCount64;
+
+            if (!Wire.TryParse(line, out var e, out var error) || e is null)
+            {
+                log.LogDebug("Message ignoré : {Error}", error);
+                continue;
+            }
+            switch (e.D)
+            {
+                case Ping ping:
+                    await SendNowAsync(Envelope.Of(new Pong(ping.Ts)), ct);
+                    break;
+                case Pong:
+                    break;
+                default:
+                    input.Handle(e);
+                    break;
+            }
+        }
+    }
+
+    private async Task PingLoopAsync(CancellationTokenSource cts)
+    {
+        var ct = cts.Token;
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                await Task.Delay(timings.PingInterval, ct);
+                if (Environment.TickCount64 - _lastReceived > timings.IdleTimeout.TotalMilliseconds)
+                {
+                    log.LogWarning("Plus rien reçu de {Channel} depuis {Seconds:F0} s : fermeture", channel.Name, timings.IdleTimeout.TotalSeconds);
+                    await cts.CancelAsync();
+                    return;
+                }
+                await SendNowAsync(Envelope.Of(new Ping(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())), ct);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task WriterLoopAsync(CancellationToken ct)
+    {
+        var nextFlush = Stopwatch.GetTimestamp();
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                var remaining = timings.SendInterval - Stopwatch.GetElapsedTime(nextFlush);
+                await _signal.WaitAsync(remaining > TimeSpan.Zero ? remaining : TimeSpan.FromMilliseconds(1), ct);
+
+                while (TryDequeueUrgent(out var urgent))
+                    await WriteAsync(urgent, ct);
+
+                if (Stopwatch.GetElapsedTime(nextFlush) >= timings.SendInterval)
+                {
+                    foreach (var message in DrainPending())
+                        await WriteAsync(message, ct);
+                    nextFlush = Stopwatch.GetTimestamp();
+                }
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private void OnChanged(Envelope e)
+    {
+        var text = Wire.Serialize(e);
+        lock (_queueGate)
+        {
+            if (Urgent.Contains(e.T))
+            {
+                _urgent.Enqueue(text);
+            }
+            else
+            {
+                if (!_pending.ContainsKey(e.T)) _pendingOrder.Add(e.T);
+                _pending[e.T] = text;
+            }
+        }
+        _signal.Release();
+    }
+
+    private bool TryDequeueUrgent(out string message)
+    {
+        lock (_queueGate) return _urgent.TryDequeue(out message!);
+    }
+
+    private List<string> DrainPending()
+    {
+        lock (_queueGate)
+        {
+            var messages = _pendingOrder.Select(t => _pending[t]).ToList();
+            _pending.Clear();
+            _pendingOrder.Clear();
+            return messages;
+        }
+    }
+
+    private Task SendNowAsync(Envelope e, CancellationToken ct) => WriteAsync(Wire.Serialize(e), ct);
+
+    private async Task WriteAsync(string text, CancellationToken ct)
+    {
+        await _writeLock.WaitAsync(ct);
+        try { await channel.WriteAsync(text, ct); }
+        finally { _writeLock.Release(); }
+    }
+}

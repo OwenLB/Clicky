@@ -25,8 +25,8 @@ public static class ScreenCatalog
 
     private static readonly string[] HomeKeys = ["✓ Fait", "▼ Suivante", "► Deep work", "☾ Veille"];
     private static readonly string[] DeepKeys = ["▌▌ Pause", "+5 min", "►► Passer", "■ Stop"];
-    private static readonly string[] DevKeys = ["↗ Terminal", "Diff VS Code", "Silence", "Historique"];
-    private static readonly string[] DevHistKeys = ["↗ Terminal", "Diff VS Code", "Silence", "Session"];
+    private static readonly string[] DevKeys = ["—", "—", "Silence", "Historique"];
+    private static readonly string[] DevHistKeys = ["—", "—", "Silence", "Session"];
     private static readonly string[] PermKeys = ["✓ Autoriser", "✕ Refuser", "Détail", "↗ Terminal"];
     private static readonly string[] VoiceKeys = ["Micro", "Sourdine", "Rejoindre", "Quitter"];
     private static readonly string[] SoundKeys = ["Son 1", "Son 2", "Son 3", "Son 4"];
@@ -42,7 +42,7 @@ public static class ScreenCatalog
         new(Mode.Deep, "timer", "Minuteur", DeepKeys, 1, "Durée ± 1 min"),
         new(Mode.Deep, "recap", "Bilan", DeepKeys, 1, "Défiler ▲▼"),
         new(Mode.Dev, "session", "Session", DevKeys, 0, "Fichier ▲▼"),
-        new(Mode.Dev, "perm", "Autorisation", PermKeys, 1, "Commande ◄►"),
+        new(Mode.Dev, "perm", "Autorisation", PermKeys, 1, "Commande ▲▼"),
         new(Mode.Dev, "history", "Historique", DevHistKeys, 0, "Défiler ▲▼"),
         new(Mode.Discord, "voice", "Vocal", VoiceKeys, 0, "Salon ▲▼"),
         new(Mode.Discord, "sounds", "Soundboard", SoundKeys, 0, "Page ▲▼"),

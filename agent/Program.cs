@@ -4,6 +4,7 @@ using Clicky.Agent;
 using Clicky.Agent.Link;
 using Clicky.Agent.Modules;
 using Clicky.Agent.Modules.DeepWork;
+using Clicky.Agent.Modules.Dev;
 using Clicky.Agent.Modules.Home;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Modules.Hardware;
@@ -55,6 +56,8 @@ builder.Services.AddSingleton<IHardwareSource>(sp =>
 builder.Services.AddHostedService<HardwareModule>();
 builder.Services.AddHostedService<TimeBroadcaster>();
 builder.Services.AddHostedService<FocusModule>();
+builder.Services.AddSingleton<DevModule>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<DevModule>());
 builder.Services.AddHostedService<HomeModule>();
 builder.Services.AddHostedService<ChipsModule>();
 builder.Services.AddHostedService<TcpLinkServer>();

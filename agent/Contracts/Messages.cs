@@ -73,13 +73,23 @@ public sealed record Sounds(int Page, int Pages, IReadOnlyList<string> Names, st
 
 public sealed record DevSession(string Id, string Project, SessionState State, string? Tool = null);
 public sealed record Quota(int Left, long Reset);
+public sealed record DevEntry(long Ts, string Text);
+public sealed record DevFile(string Name, int Add, int Del);
+public sealed record DevStep(string Text, string Status);
+public sealed record DevCurrent(
+    string Project, SessionState State, long Since, int Actions,
+    IReadOnlyList<DevEntry> History, IReadOnlyList<DevFile> Files, IReadOnlyList<DevStep> Plan,
+    string? Action = null, string? Prompt = null);
 public sealed record Dev(
     IReadOnlyList<DevSession> Sessions, int? Ctx = null, Quota? R5 = null, Quota? R7 = null,
-    string? Model = null, int? Add = null, int? Del = null);
+    string? Model = null, int? Add = null, int? Del = null, DevCurrent? Current = null, bool? Silent = null);
+
+public sealed record Accepted(string Text, int Count);
 
 public sealed record Perm(
     string Id, string Project, string Tool, string Summary, long Expires,
-    Risk Risk, IReadOnlyList<string> Impact, string? Cmd, int Q);
+    Risk Risk, IReadOnlyList<string> Impact, string? Cmd, int Q,
+    IReadOnlyList<Accepted>? Accepted = null, bool? Open = null);
 
 public sealed record Err(ErrCode Code, string? Msg = null);
 
@@ -100,6 +110,7 @@ public sealed record Enc(int Delta, bool Hold);
 public sealed record Click();
 public sealed record PermAnswer(string Id, Decision Decision);
 public sealed record Wake();
+public sealed record Goto(Mode Mode, string Screen);
 
 // ── Les deux sens ───────────────────────────────────────────────────────────
 

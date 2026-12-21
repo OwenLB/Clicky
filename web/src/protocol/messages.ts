@@ -140,6 +140,20 @@ export const Dev = z.strictObject({
   model: opt(z.string()),
   add: opt(int),
   del: opt(int),
+  current: opt(
+    z.strictObject({
+      project: z.string(),
+      state: SessionState,
+      since: int,
+      actions: int,
+      history: z.array(z.strictObject({ ts: int, text: z.string() })),
+      files: z.array(z.strictObject({ name: z.string(), add: int, del: int })),
+      plan: z.array(z.strictObject({ text: z.string(), status: z.string() })),
+      action: opt(z.string()),
+      prompt: opt(z.string()),
+    }),
+  ),
+  silent: opt(z.boolean()),
 })
 
 export const Perm = z.strictObject({
@@ -152,6 +166,8 @@ export const Perm = z.strictObject({
   impact: z.array(z.string()),
   cmd: opt(z.string()),
   q: int,
+  accepted: opt(z.array(z.strictObject({ text: z.string(), count: int }))),
+  open: opt(z.boolean()),
 })
 
 export const Snapshot = z.strictObject({
@@ -185,6 +201,7 @@ export const Hello = z.strictObject({
 export const Key = z.strictObject({ n: int.min(1).max(4), long: opt(z.boolean()) })
 export const Enc = z.strictObject({ delta: int, hold: z.boolean() })
 export const PermAnswer = z.strictObject({ id: z.string(), decision: z.enum(['allow', 'deny']) })
+export const Goto = z.strictObject({ mode: Mode, screen: z.string() })
 export const Ping = z.strictObject({ ts: z.number() })
 
 const msg = <T extends string, D extends z.ZodType>(t: T, d: D) => z.strictObject({ t: z.literal(t), d })
@@ -217,6 +234,7 @@ export const Message = z.discriminatedUnion('t', [
   msg('click', z.strictObject({})),
   msg('perm.answer', PermAnswer),
   msg('wake', z.strictObject({})),
+  msg('goto', Goto),
   // les deux sens
   msg('ping', Ping),
   msg('pong', Ping),
@@ -229,7 +247,7 @@ export type View = z.infer<typeof View>
 export type Perm = z.infer<typeof Perm>
 
 /** Messages que l'écran peut envoyer. */
-export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'ping' | 'pong' }>
+export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'goto' | 'ping' | 'pong' }>
 
 export type ParseResult = { ok: true; msg: Message } | { ok: false; error: string }
 

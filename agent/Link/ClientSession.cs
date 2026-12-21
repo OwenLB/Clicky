@@ -43,6 +43,7 @@ public sealed class ClientSession(
             if (!await HandshakeAsync(cts.Token)) return;
 
             state.Changed += OnChanged;
+            state.AttachScreen();
             try
             {
                 await SendNowAsync(Envelope.Of(state.GetSnapshot()), cts.Token);
@@ -57,6 +58,7 @@ public sealed class ClientSession(
             finally
             {
                 state.Changed -= OnChanged;
+                state.DetachScreen();
             }
         }
         catch (Exception ex) when (ex is OperationCanceledException or IOException or System.Net.WebSockets.WebSocketException or ObjectDisposedException)

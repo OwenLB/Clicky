@@ -4,6 +4,8 @@ import { AgentLink } from './link/AgentLink'
 import { redeem, takeOtpFromUrl, tokenStorage } from './link/pairing'
 import { SwipeGesture } from './input/swipe'
 import { mascotPosition, screenFor } from './screens'
+import { MODE_NAMES, neighbour, type Entry } from './screens/catalog'
+import DebugPanel from './ui/DebugPanel.vue'
 import { model, receive } from './store'
 import Clicky from './ui/Clicky.vue'
 import Header from './ui/Header.vue'
@@ -97,7 +99,15 @@ const asleep = computed(() => online.value && model.snapshot!.power.on === false
 function wake() {
   link?.send({ t: 'wake', d: {} })
 }
+// La carte visée est celle affichée au moment où le doigt se pose : si elle change avant le relâchement, rien ne part.
+let aimed: string | null = null
 function key(n: number, long: boolean) {
+  const card = aimed
+  aimed = null
+  if (card && n <= 2) {
+    if (card === model.snapshot?.perm?.id) link?.send({ t: 'perm.answer', d: { id: card, decision: n === 1 ? 'allow' : 'deny' } })
+    return
+  }
   link?.send({ t: 'key', d: { n, long } })
 }
 function turn(delta: number, hold: boolean) {
@@ -105,9 +115,27 @@ function turn(delta: number, hold: boolean) {
 }
 function press() {
   if (!view.value) return
+  aimed = view.value.screen === 'perm' ? (model.snapshot?.perm?.id ?? null) : null
   model.pressMode = view.value.mode
   model.pressSeq++
 }
+
+const debug = ref(false)
+const near = (d: number) => {
+  if (!view.value) return undefined
+  const e: Entry = neighbour(view.value.mode, view.value.screen, d)
+  return e.mode === view.value.mode ? e.title : MODE_NAMES[e.mode]
+}
+
+// Sur PC : flèches haut/bas ou gauche/droite pour changer d'écran.
+function onArrow(e: KeyboardEvent) {
+  const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]
+  if (d === undefined || model.status === 'pairing') return
+  e.preventDefault()
+  turn(d, e.shiftKey)
+}
+onMounted(() => window.addEventListener('keydown', onArrow))
+onBeforeUnmount(() => window.removeEventListener('keydown', onArrow))
 
 const swipe = new SwipeGesture()
 function swipeDown(e: PointerEvent) { swipe.down(e.clientX, e.clientY, performance.now()) }
@@ -148,10 +176,19 @@ function swipeUp(e: PointerEvent) {
     <Wheel
       :locked="view?.locked ?? false"
       :auto="view?.auto ?? true"
+      :prev="near(-1)"
+      :next="near(1)"
+      @modes="debug = !debug"
       @enc="turn"
       @click="link?.send({ t: 'click', d: {} })"
     />
 
+    <DebugPanel
+      v-if="debug && view && online"
+      :view="view"
+      @go="(mode, screen) => link?.send({ t: 'goto', d: { mode, screen } })"
+      @close="debug = false"
+    />
     <Pairing v-if="model.status === 'pairing'" :error="pairingError" :busy="pairingBusy" @submit="(code) => pair({ code })" />
     <div v-if="asleep" class="blackout" @pointerdown.prevent="wake"></div>
   </div>

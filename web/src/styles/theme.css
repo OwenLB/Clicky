@@ -71,6 +71,8 @@ html, body, #app {
 .wheel.hold { background: var(--or); }
 .wheel.hold .ridges { background: repeating-linear-gradient(to bottom, #281810 0 10px, #181008 10px 14px); }
 .wheel.down .ridges { filter: brightness(1.4); }
+.wheel-near { font: 600 10px/1.3 system-ui, sans-serif; color: var(--mu); text-align: center; }
+.wheel-btn { background: #202020; color: var(--or); border: 0; padding: 6px 8px; font: 700 10px "JetBrains Mono Variable", ui-monospace, monospace; cursor: pointer; }
 .wheel-hint { font: 500 9px/1.3 "JetBrains Mono Variable", ui-monospace, monospace; color: var(--dm); text-align: center; letter-spacing: .3px; }
 
 /* ── Clicky ────────────────────────────────────────────────────────────── */

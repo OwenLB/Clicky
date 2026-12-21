@@ -5,5 +5,5 @@
 .only { --safe-l: 0px; --safe-r: 0px; --safe-b: 0px; }
 .only .rail-nav { display: none; }
 .only .app { gap: 0; }
-/* Le doigt qui passe sur le téléphone doit pouvoir continuer à faire défiler la page. */
-html, body, #app { touch-action: pan-y; }
+/* La molette ou le doigt au-dessus du téléphone doit continuer à faire défiler la page (l'application, elle, le bloque). */
+html, body, #app { touch-action: pan-y; overscroll-behavior: auto; }

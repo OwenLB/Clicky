@@ -1,0 +1,247 @@
+// Types et validation du protocole agent ↔ écran (voir docs/PROTOCOL.md).
+// Miroir de agent/Contracts/Messages.cs : les deux sont testés contre docs/protocol/examples.jsonl.
+import { z } from 'zod'
+
+export const PROTO_VERSION = 1
+
+// ── Briques communes ───────────────────────────────────────────────────────
+
+export const Mode = z.enum(['home', 'deep', 'dev', 'discord', 'game', 'music', 'pc'])
+export type Mode = z.infer<typeof Mode>
+
+/** Écrans de chaque mode, dans l'ordre du carrousel. */
+export const SCREENS: Record<Mode, readonly string[]> = {
+  home: ['main', 'agenda', 'tasks'],
+  deep: ['timer', 'recap'],
+  dev: ['session', 'perm', 'history'],
+  discord: ['voice', 'sounds'],
+  game: ['match', 'end'],
+  music: ['now', 'next'],
+  pc: ['overview', 'cooling'],
+}
+
+const int = z.number().int()
+const opt = <T extends z.ZodType>(t: T) => t.nullish()
+
+// ── Contenus ───────────────────────────────────────────────────────────────
+
+export const Time = z.strictObject({ ts: int, off: int })
+
+export const Chip = z.strictObject({ text: z.string(), accent: opt(z.boolean()), pulse: opt(z.boolean()) })
+
+export const View = z.strictObject({
+  mode: Mode,
+  screen: z.string(),
+  name: z.string(),
+  title: z.string(),
+  i: int,
+  n: int,
+  auto: z.boolean(),
+  locked: z.boolean(),
+  sel: int,
+  chips: z.array(Chip),
+})
+
+export const Keys = z.strictObject({
+  labels: z.array(z.string()).length(4),
+  primary: int.min(0).max(4),
+  hold: opt(z.string()),
+})
+
+export const Anim = z.enum(['mode', 'idle', 'think', 'alert', 'celebrate', 'sleep'])
+export const Bar = z.enum(['off', 'white', 'orangePulse', 'greenFlash', 'red'])
+export const Mascot = z.strictObject({ anim: Anim, bar: Bar })
+
+export const Power = z.strictObject({ on: z.boolean() })
+
+export const Home = z.strictObject({
+  weather: opt(
+    z.strictObject({
+      now: int,
+      icon: z.enum(['clear', 'partly', 'cloud', 'rain', 'snow', 'storm', 'fog']),
+      min: int,
+      max: int,
+    }),
+  ),
+  events: z.array(z.strictObject({ start: int, title: z.string() })),
+  tasks: z.array(z.strictObject({ id: z.string(), title: z.string(), done: z.boolean() })),
+  tasksOk: z.boolean(),
+})
+
+export const Focus = z.strictObject({
+  phase: z.enum(['work', 'break', 'off']),
+  left: int,
+  total: int,
+  count: int,
+  cycle: int,
+  cycles: int,
+  paused: z.boolean(),
+})
+
+export const Hw = z.strictObject({
+  cpu: z.strictObject({ load: opt(int), temp: opt(int) }),
+  gpu: z.strictObject({
+    load: opt(int),
+    temp: opt(int),
+    hot: opt(int),
+    vram: opt(int),
+    vramMax: opt(int),
+    clk: opt(int),
+  }),
+  ram: z.strictObject({ used: opt(int), max: opt(int) }),
+  fans: opt(z.array(z.strictObject({ id: z.string(), name: z.string(), rpm: int }))),
+})
+
+export const Media = z.strictObject({
+  src: z.string(),
+  title: z.string(),
+  artist: z.string(),
+  album: opt(z.string()),
+  playing: z.boolean(),
+  pos: int,
+  dur: int,
+})
+
+export const Cover = z.strictObject({ id: z.string(), data: z.string() })
+
+export const Game = z.strictObject({ name: z.string(), since: int })
+
+export const Discord = z.strictObject({
+  mute: z.boolean(),
+  deaf: z.boolean(),
+  channel: opt(z.string()),
+  members: z.array(
+    z.strictObject({ name: z.string(), speaking: z.boolean(), mute: z.boolean(), deaf: z.boolean() }),
+  ),
+})
+
+export const Speak = z.strictObject({ name: z.string(), on: z.boolean() })
+
+export const Sounds = z.strictObject({
+  page: int,
+  pages: int,
+  names: z.array(z.string()).length(4),
+  playing: opt(z.string()),
+})
+
+export const SessionState = z.enum(['idle', 'thinking', 'tool', 'waiting', 'done', 'error'])
+const Quota = z.strictObject({ left: int, reset: int })
+
+export const Dev = z.strictObject({
+  sessions: z.array(
+    z.strictObject({ id: z.string(), project: z.string(), state: SessionState, tool: opt(z.string()) }),
+  ),
+  ctx: opt(int),
+  r5: opt(Quota),
+  r7: opt(Quota),
+  model: opt(z.string()),
+  add: opt(int),
+  del: opt(int),
+})
+
+export const Perm = z.strictObject({
+  id: z.string(),
+  project: z.string(),
+  tool: z.string(),
+  summary: z.string(),
+  expires: int,
+  risk: z.enum(['low', 'mid', 'high']),
+  impact: z.array(z.string()),
+  cmd: opt(z.string()),
+  q: int,
+})
+
+export const Snapshot = z.strictObject({
+  proto: int,
+  time: Time,
+  view: View,
+  keys: Keys,
+  mascot: Mascot,
+  power: Power,
+  home: Home,
+  focus: Focus,
+  hw: Hw,
+  media: Media.nullable(),
+  game: Game.nullable(),
+  discord: Discord.nullable(),
+  sounds: Sounds,
+  dev: Dev,
+  perm: Perm.nullable(),
+})
+
+export const Err = z.strictObject({ code: z.enum(['auth', 'proto']), msg: opt(z.string()) })
+
+// ── Écran → agent ──────────────────────────────────────────────────────────
+
+export const Hello = z.strictObject({
+  fw: z.string(),
+  proto: int,
+  kind: z.enum(['web', 'firmware', 'sim']),
+  token: opt(z.string()),
+})
+export const Key = z.strictObject({ n: int.min(1).max(4), long: opt(z.boolean()) })
+export const Enc = z.strictObject({ delta: int, hold: z.boolean() })
+export const PermAnswer = z.strictObject({ id: z.string(), decision: z.enum(['allow', 'deny']) })
+export const Ping = z.strictObject({ ts: z.number() })
+
+const msg = <T extends string, D extends z.ZodType>(t: T, d: D) => z.strictObject({ t: z.literal(t), d })
+
+/** Tous les messages, dans les deux sens. */
+export const Message = z.discriminatedUnion('t', [
+  // agent → écran
+  msg('snapshot', Snapshot),
+  msg('time', Time),
+  msg('view', View),
+  msg('keys', Keys),
+  msg('mascot', Mascot),
+  msg('power', Power),
+  msg('home', Home),
+  msg('focus', Focus),
+  msg('hw', Hw),
+  msg('media', Media.nullable()),
+  msg('cover', Cover),
+  msg('game', Game.nullable()),
+  msg('discord', Discord.nullable()),
+  msg('speak', Speak),
+  msg('sounds', Sounds),
+  msg('dev', Dev),
+  msg('perm', Perm.nullable()),
+  msg('err', Err),
+  // écran → agent
+  msg('hello', Hello),
+  msg('key', Key),
+  msg('enc', Enc),
+  msg('click', z.strictObject({})),
+  msg('perm.answer', PermAnswer),
+  msg('wake', z.strictObject({})),
+  // les deux sens
+  msg('ping', Ping),
+  msg('pong', Ping),
+])
+
+export type Message = z.infer<typeof Message>
+export type MessageType = Message['t']
+export type Snapshot = z.infer<typeof Snapshot>
+export type View = z.infer<typeof View>
+export type Perm = z.infer<typeof Perm>
+
+/** Messages que l'écran peut envoyer. */
+export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'ping' | 'pong' }>
+
+export type ParseResult = { ok: true; msg: Message } | { ok: false; error: string }
+
+/** Décode un message reçu (ligne ou trame texte). Un message invalide ou inconnu est signalé, jamais levé. */
+export function parseMessage(text: string): ParseResult {
+  let json: unknown
+  try {
+    json = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'JSON invalide' }
+  }
+  const r = Message.safeParse(json)
+  return r.success ? { ok: true, msg: r.data } : { ok: false, error: r.error.message }
+}
+
+export function encodeMessage(m: ClientMessage): string {
+  return JSON.stringify(m)
+}

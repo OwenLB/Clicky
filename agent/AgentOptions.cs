@@ -1,0 +1,32 @@
+namespace Clicky.Agent;
+
+/// <summary>Configuration de l'agent (section « Agent » de appsettings.json).</summary>
+public sealed class AgentOptions
+{
+    public const string Section = "Agent";
+
+    /// <summary>Hooks Claude Code, 127.0.0.1 uniquement.</summary>
+    public int HooksPort { get; set; } = 7891;
+
+    /// <summary>Simulateur LVGL, 127.0.0.1 uniquement.</summary>
+    public int TcpPort { get; set; } = 7892;
+
+    /// <summary>Application web et WebSocket, réseau local en HTTPS.</summary>
+    public int HttpsPort { get; set; } = 7893;
+
+    /// <summary>Certificat mkcert (PEM). Sans certificat, le port HTTPS reste fermé.</summary>
+    public string? CertFile { get; set; }
+    public string? KeyFile { get; set; }
+
+    /// <summary>Dossier de l'application web construite (web/dist). Facultatif.</summary>
+    public string? WebRoot { get; set; }
+
+    /// <summary>Adresse ou nom du PC tel que l'iPhone le joint (dans le QR code). Détecté si vide.</summary>
+    public string? PublicHost { get; set; }
+
+    /// <summary>Où garder les jetons de session des téléphones appairés. Par défaut : %LOCALAPPDATA%\Clicky.</summary>
+    public string? DataDir { get; set; }
+
+    /// <summary>Source des capteurs : "auto" (LibreHardwareMonitor sous Windows), "fake" (valeurs simulées).</summary>
+    public string Hardware { get; set; } = "auto";
+}

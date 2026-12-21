@@ -1,0 +1,105 @@
+// Types du protocole agent ↔ écran. Voir docs/PROTOCOL.md.
+// Miroir de web/src/protocol/messages.ts : les deux sont testés contre docs/protocol/examples.jsonl.
+using System.Text.Json.Serialization;
+
+namespace Clicky.Agent.Contracts;
+
+public static class Protocol
+{
+    public const int Version = 1;
+}
+
+// ── Énumérations (sérialisées en camelCase : "orangePulse", "pc"…) ──────────
+
+public enum Mode { Home, Deep, Dev, Discord, Game, Music, Pc }
+public enum Anim { Mode, Idle, Think, Alert, Celebrate, Sleep }
+public enum Bar { Off, White, OrangePulse, GreenFlash, Red }
+public enum WeatherIcon { Clear, Partly, Cloud, Rain, Snow, Storm, Fog }
+public enum FocusPhase { Work, Break, Off }
+public enum SessionState { Idle, Thinking, Tool, Waiting, Done, Error }
+public enum Risk { Low, Mid, High }
+public enum Decision { Allow, Deny }
+public enum ErrCode { Auth, Proto }
+public enum ClientKind { Web, Firmware, Sim }
+
+// ── Contenus ────────────────────────────────────────────────────────────────
+
+public sealed record Time(long Ts, int Off);
+
+public sealed record Chip(string Text, bool? Accent = null, bool? Pulse = null);
+
+public sealed record View(
+    Mode Mode, string Screen, string Name, string Title,
+    int I, int N, bool Auto, bool Locked, int Sel, IReadOnlyList<Chip> Chips);
+
+public sealed record Keys(IReadOnlyList<string> Labels, int Primary, string? Hold = null);
+
+public sealed record Mascot(Anim Anim, Bar Bar);
+
+public sealed record Power(bool On);
+
+public sealed record Weather(int Now, WeatherIcon Icon, int Min, int Max);
+public sealed record CalendarEvent(long Start, string Title);
+public sealed record TaskItem(string Id, string Title, bool Done);
+public sealed record Home(
+    Weather? Weather, IReadOnlyList<CalendarEvent> Events, IReadOnlyList<TaskItem> Tasks, bool TasksOk);
+
+public sealed record Focus(
+    FocusPhase Phase, int Left, int Total, int Count, int Cycle, int Cycles, bool Paused);
+
+public sealed record CpuHw(int? Load = null, int? Temp = null);
+public sealed record GpuHw(
+    int? Load = null, int? Temp = null, int? Hot = null,
+    int? Vram = null, int? VramMax = null, int? Clk = null);
+public sealed record RamHw(int? Used = null, int? Max = null);
+public sealed record Fan(string Id, string Name, int Rpm);
+public sealed record Hw(CpuHw Cpu, GpuHw Gpu, RamHw Ram, IReadOnlyList<Fan>? Fans = null);
+
+public sealed record Media(
+    string Src, string Title, string Artist, string? Album, bool Playing, int Pos, int Dur);
+
+public sealed record Cover(string Id, string Data);
+
+public sealed record Game(string Name, long Since);
+
+public sealed record DiscordMember(string Name, bool Speaking, bool Mute, bool Deaf);
+public sealed record Discord(bool Mute, bool Deaf, string? Channel, IReadOnlyList<DiscordMember> Members);
+
+public sealed record Speak(string Name, bool On);
+
+public sealed record Sounds(int Page, int Pages, IReadOnlyList<string> Names, string? Playing = null);
+
+public sealed record DevSession(string Id, string Project, SessionState State, string? Tool = null);
+public sealed record Quota(int Left, long Reset);
+public sealed record Dev(
+    IReadOnlyList<DevSession> Sessions, int? Ctx = null, Quota? R5 = null, Quota? R7 = null,
+    string? Model = null, int? Add = null, int? Del = null);
+
+public sealed record Perm(
+    string Id, string Project, string Tool, string Summary, long Expires,
+    Risk Risk, IReadOnlyList<string> Impact, string? Cmd, int Q);
+
+public sealed record Err(ErrCode Code, string? Msg = null);
+
+/// <summary>L'état complet, envoyé après <c>hello</c>. Les sections « rien à afficher » sont écrites <c>null</c>.</summary>
+public sealed record Snapshot(
+    int Proto, Time Time, View View, Keys Keys, Mascot Mascot, Power Power, Home Home, Focus Focus, Hw Hw,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Media? Media,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Game? Game,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Discord? Discord,
+    Sounds Sounds, Dev Dev,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Perm? Perm);
+
+// ── Écran → agent ───────────────────────────────────────────────────────────
+
+public sealed record Hello(string Fw, int Proto, ClientKind Kind, string? Token = null);
+public sealed record Key(int N, bool? Long = null);
+public sealed record Enc(int Delta, bool Hold);
+public sealed record Click();
+public sealed record PermAnswer(string Id, Decision Decision);
+public sealed record Wake();
+
+// ── Les deux sens ───────────────────────────────────────────────────────────
+
+public sealed record Ping(long Ts);
+public sealed record Pong(long Ts);

@@ -1,8 +1,14 @@
-# Ouvre le port du téléphone (7893) sur le réseau PRIVÉ seulement, depuis le réseau local seulement.
+﻿# Ouvre le port du téléphone (7893) sur le réseau PRIVÉ seulement, depuis le réseau local seulement.
 # À lancer une fois, dans un PowerShell ouvert « en tant qu'administrateur » :
 #   powershell -ExecutionPolicy Bypass -File .\firewall.ps1
 # Pour annuler : Remove-NetFirewallRule -DisplayName "Clicky - téléphone (7893)"
 
+$ErrorActionPreference = 'Stop'
+$me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host "Ce script doit tourner en administrateur. Rien n'a été modifié." -ForegroundColor Red
+    exit 1
+}
 $name = "Clicky - téléphone (7893)"
 
 if (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue) {

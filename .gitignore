@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Certificats et secrets locaux (mkcert, jetons) : jamais dans le dépôt
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+appsettings.Local.json
+
+# PlatformIO (phase 2)
+.pio/
+.vscode/.browse.c_cpp.db*
+
+# Divers
+.DS_Store
+Thumbs.db

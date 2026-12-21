@@ -15,16 +15,40 @@ public sealed class Navigator
     private bool _locked;
     private int _sel;
     private IReadOnlyList<Chip> _chips = [];
+    private readonly Dictionary<(Mode, string, int), string> _labels = new();
 
     /// <summary>Appelé après chaque changement, avec la vue et les touches à jour.</summary>
     public event Action<View, Keys>? Changed;
+
+    /// <summary>Nombre de lignes sélectionnables d'un écran (0 = aucune) : borne « maintenir + tourner ». Posé par les modules.</summary>
+    public Func<Mode, string, int>? SelectableCount { get; set; }
 
     public (View View, Keys Keys) Current
     {
         get { lock (_gate) return Build(); }
     }
 
-    public void SetChips(IReadOnlyList<Chip> chips) => Apply(() => _chips = chips);
+    public void SetChips(IReadOnlyList<Chip> chips)
+    {
+        lock (_gate)
+            if (_chips.SequenceEqual(chips)) return;
+        Apply(() => _chips = chips);
+    }
+
+    /// <summary>Remplace le libellé d'une touche sur un écran (« Pause » devient « Reprendre »). Null rétablit le libellé d'origine.</summary>
+    public void SetLabel(Mode mode, string screen, int keyIndex, string? label)
+    {
+        lock (_gate)
+        {
+            _labels.TryGetValue((mode, screen, keyIndex), out var current);
+            if (current == label) return;
+        }
+        Apply(() =>
+        {
+            if (label is null) _labels.Remove((mode, screen, keyIndex));
+            else _labels[(mode, screen, keyIndex)] = label;
+        });
+    }
 
     /// <summary>Un cran de molette (ou un balayage) : écran suivant ou précédent, ou réglage de l'écran si « maintenir ».</summary>
     public void Turn(int delta, bool hold)
@@ -34,7 +58,7 @@ public sealed class Navigator
         {
             if (hold)
             {
-                _sel = Math.Max(0, _sel + delta);
+                _sel = ClampSel(_sel + delta);
                 return;
             }
             var n = ScreenCatalog.All.Count;
@@ -42,6 +66,8 @@ public sealed class Navigator
             _sel = 0;
         });
     }
+
+    public void SetSel(int sel) => Apply(() => _sel = ClampSel(sel));
 
     /// <summary>Clic de la molette : verrouille ou déverrouille l'AUTO.</summary>
     public void Click() => Apply(() => _locked = !_locked);
@@ -58,16 +84,31 @@ public sealed class Navigator
         });
     }
 
+    private int ClampSel(int sel)
+    {
+        var s = ScreenCatalog.All[_index];
+        var count = SelectableCount?.Invoke(s.Mode, s.Id) ?? 0;
+        return count > 0 ? Math.Clamp(sel, 0, count - 1) : Math.Max(0, sel);
+    }
+
     private void Apply(Action change)
     {
-        (View, Keys) next;
+        (View, Keys) before, after;
         lock (_gate)
         {
+            before = Build();
             change();
-            next = Build();
+            after = Build();
         }
-        Changed?.Invoke(next.Item1, next.Item2);
+        if (Same(before.Item1, after.Item1) && Same(before.Item2, after.Item2)) return;
+        Changed?.Invoke(after.Item1, after.Item2);
     }
+
+    private static bool Same(View a, View b) =>
+        a with { Chips = [] } == b with { Chips = [] } && a.Chips.SequenceEqual(b.Chips);
+
+    private static bool Same(Keys a, Keys b) =>
+        a.Primary == b.Primary && a.Hold == b.Hold && a.Labels.SequenceEqual(b.Labels);
 
     private (View, Keys) Build()
     {
@@ -77,6 +118,7 @@ public sealed class Navigator
             s.Mode, s.Id, ScreenCatalog.ModeNames[s.Mode], s.Title,
             ScreenCatalog.IndexIn(s), ScreenCatalog.CountIn(s.Mode),
             _auto, _locked, _sel, chips);
-        return (view, new Keys(s.Keys, s.Primary, s.Hold));
+        var labels = s.Keys.Select((l, i) => _labels.GetValueOrDefault((s.Mode, s.Id, i), l)).ToArray();
+        return (view, new Keys(labels, s.Primary, s.Hold));
     }
 }

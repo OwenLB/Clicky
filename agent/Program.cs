@@ -3,6 +3,9 @@ using System.Security.Cryptography.X509Certificates;
 using Clicky.Agent;
 using Clicky.Agent.Link;
 using Clicky.Agent.Modules;
+using Clicky.Agent.Modules.DeepWork;
+using Clicky.Agent.Modules.Home;
+using Clicky.Agent.Contracts;
 using Clicky.Agent.Modules.Hardware;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
@@ -26,14 +29,34 @@ var dataDir = options.DataDir
 builder.Services.AddSingleton(_ => BuddyToken.FromEnvironment());
 builder.Services.AddSingleton(_ => new SessionTokenStore(Path.Combine(dataDir, "sessions.json")));
 builder.Services.AddSingleton<PairingService>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<Navigator>();
 builder.Services.AddSingleton<BuddyState>();
+builder.Services.AddSingleton<MascotController>();
+builder.Services.AddSingleton<Pomodoro>(sp => new Pomodoro(sp.GetRequiredService<TimeProvider>())
+{
+    Task = null,
+    Cuts = [new Cut("Discord"), new Cut("Notifs Windows"), new Cut("Claude", "si urgent")],
+});
+if (options.Demo)
+{
+    builder.Services.AddSingleton<IHomeSource, DemoHomeSource>();
+    builder.Services.AddSingleton<IWeatherSource, DemoWeatherSource>();
+}
+else
+{
+    builder.Services.AddSingleton<IHomeSource, EmptyHomeSource>();
+    builder.Services.AddHttpClient<IWeatherSource, OpenMeteoWeatherSource>(c => c.Timeout = TimeSpan.FromSeconds(15));
+}
 builder.Services.AddSingleton<InputRouter>();
 builder.Services.AddSingleton<LinkAuth>();
 builder.Services.AddSingleton<IHardwareSource>(sp =>
     HardwareSourceFactory.Create(options, sp.GetRequiredService<ILoggerFactory>().CreateLogger("Clicky.Agent.Hardware")));
 builder.Services.AddHostedService<HardwareModule>();
 builder.Services.AddHostedService<TimeBroadcaster>();
+builder.Services.AddHostedService<FocusModule>();
+builder.Services.AddHostedService<HomeModule>();
+builder.Services.AddHostedService<ChipsModule>();
 builder.Services.AddHostedService<TcpLinkServer>();
 
 // ── Écoute ──────────────────────────────────────────────────────────────────

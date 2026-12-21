@@ -5,7 +5,7 @@ namespace Clicky.Agent.State;
 /// <summary>
 /// La navigation : écran affiché, verrouillage de l'AUTO, sélection dans l'écran.
 /// L'écran (application web ou firmware) ne fait que dessiner la <see cref="View"/> et les <see cref="Keys"/> qu'on lui envoie.
-/// Les règles du mode AUTO (priorités, 5 s de stabilité, retour après 30 s) viendront avec les modules concernés.
+/// Les règles du mode AUTO (priorités, 5 s de stabilité, retour après 30 s) sont dans AutoModule.
 /// </summary>
 public sealed class Navigator
 {

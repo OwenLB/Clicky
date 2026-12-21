@@ -44,10 +44,9 @@ public sealed record TaskItem(string Id, string Title, bool Done);
 public sealed record Home(
     Weather? Weather, IReadOnlyList<CalendarEvent> Events, IReadOnlyList<TaskItem> Tasks, bool TasksOk);
 
-public sealed record Cut(string Name, string? Note = null);
 public sealed record Focus(
     FocusPhase Phase, int Left, int Total, int Count, int Cycle, int Cycles, bool Paused,
-    string? Task = null, IReadOnlyList<Cut>? Cuts = null);
+    string? Task = null);
 
 public sealed record CpuHw(int? Load = null, int? Temp = null);
 public sealed record GpuHw(
@@ -142,8 +141,6 @@ public sealed record DiscordMember(string Name, bool Speaking, bool Mute, bool D
 public sealed record Discord(bool Mute, bool Deaf, string? Channel, IReadOnlyList<DiscordMember> Members,
     string? Server = null, string? Icon = null);
 
-public sealed record Speak(string Name, bool On);
-
 public sealed record Sounds(int Page, int Pages, IReadOnlyList<string> Names, string? Playing = null, string? Note = null);
 
 public sealed record DevSession(string Id, string Project, SessionState State, string? Tool = null);
@@ -154,7 +151,7 @@ public sealed record DevStep(string Text, string Status);
 public sealed record DevCurrent(
     string Project, SessionState State, long Since, int Actions,
     IReadOnlyList<DevEntry> History, IReadOnlyList<DevFile> Files, IReadOnlyList<DevStep> Plan,
-    string? Action = null, string? Prompt = null);
+    string? Action = null);
 public sealed record Dev(
     IReadOnlyList<DevSession> Sessions, int? Ctx = null, Quota? R5 = null, Quota? R7 = null,
     string? Model = null, int? Add = null, int? Del = null, DevCurrent? Current = null, bool? Silent = null,

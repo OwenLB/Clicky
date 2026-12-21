@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Les 4 touches (keycaps) et la case « maintenir + tourner ». Toucher = appui ; plus de 600 ms = appui long.
+// Les 4 touches (keycaps) et la case qui dit ce que règle un glissement ▲▼. Toucher = appui ; plus de 600 ms = appui long.
 import { ref } from 'vue'
 import type { Keys } from '../protocol/messages'
 import KeyIcon, { type IconName } from './KeyIcon.vue'

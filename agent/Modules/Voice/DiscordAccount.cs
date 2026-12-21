@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using Clicky.Agent.Modules.Dev;
 
 namespace Clicky.Agent.Modules.Voice;
 
@@ -51,7 +50,7 @@ public sealed class DiscordTokens(HttpClient http) : IDiscordTokens
         form["client_secret"] = app.Secret;
         using var response = await http.PostAsync("https://discord.com/api/oauth2/token", new FormUrlEncodedContent(form), ct);
         if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException($"Discord refuse le jeton ({(int)response.StatusCode}) : vérifie le Client Secret et le redirect {RedirectUri}.");
+            throw new HttpRequestException($"Discord refuse le jeton ({(int)response.StatusCode}) : vérifie le Client Secret et le redirect {RedirectUri}.", null, response.StatusCode);
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         JsonElement? root = doc.RootElement;
         return new DiscordToken(root.Get("access_token").Str()!, root.Get("refresh_token").Str() ?? "");

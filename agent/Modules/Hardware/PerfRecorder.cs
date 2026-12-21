@@ -26,6 +26,9 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
     private bool _alerting;
     private string? _last;
 
+    /// <summary>L'enregistrement s'est arrêté tout seul (disque plein, par exemple).</summary>
+    public event Action? Interrupted;
+
     public bool Recording { get { lock (_gate) return _writer is not null; } }
 
     public void Toggle()
@@ -49,6 +52,14 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
     /// <summary>Note la mesure si on enregistre, et complète le message avec l'état de l'enregistrement.</summary>
     public Hw Add(Hw hw)
     {
+        var before = Recording;
+        hw = Record(hw);
+        if (before && hw.Rec is null) Interrupted?.Invoke();
+        return hw;
+    }
+
+    private Hw Record(Hw hw)
+    {
         lock (_gate)
         {
             if (_writer is not null)
@@ -57,6 +68,8 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
                 catch (IOException ex)
                 {
                     log?.LogWarning("Enregistrement interrompu : {Message}", ex.Message);
+                    try { _writer.Dispose(); }
+                    catch (IOException) { }
                     _writer = null;
                     _last = "Enregistrement interrompu (disque ?)";
                 }

@@ -14,6 +14,8 @@ public class MusicTests
         public readonly List<MediaCommand> Sent = [];
         public bool Playing = true;
         public int Sought;
+        public string Title = "Titre";
+        public Func<Task<string?>> Cover = () => Task.FromResult<string?>("AAEC");
 
         public Task SeekAsync(int seconds)
         {
@@ -22,7 +24,7 @@ public class MusicTests
         }
 
         public Task<Track?> ReadAsync() => Task.FromResult<Track?>(
-            new("Spotify", "Titre", "Artiste", null, Playing, 10, 200, false, () => Task.FromResult<string?>("AAEC")));
+            new("Spotify", Title, "Artiste", null, Playing, 10, 200, false, Cover));
 
         public Task SendAsync(MediaCommand command)
         {
@@ -59,6 +61,11 @@ public class MusicTests
 
         input.Handle(Envelope.Of(new MediaSeek(90)));
         await Until(() => player.Sought == 90);
+
+        // Pochette illisible : celle du morceau précédent ne reste pas.
+        player.Cover = () => throw new InvalidOperationException("illisible");
+        player.Title = "Autre";
+        await Until(() => state.Cover is { Data: "" } c && c.Id.Contains("Autre"));
 
         await module.StopAsync(CancellationToken.None);
     }

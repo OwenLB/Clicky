@@ -44,6 +44,9 @@ public sealed class DevModule : IHostedService
     private (Mode Mode, string Screen)? _return;
     private bool _silent;
     private int _nextId;
+    // Crans de défilement de la commande affichée. Lu par le Navigator sous son propre verrou : surtout pas _gate.
+    private volatile int _scroll = 1;
+    private Func<Mode, string, int>? _otherCounts;
 
     public DevModule(BuddyState state, Navigator navigator, MascotController mascot, InputRouter input, TimeProvider clock)
     {
@@ -62,6 +65,9 @@ public sealed class DevModule : IHostedService
         _input.KeyPressed += OnKey;
         _input.PermissionAnswered += Answer;
         _state.Changed += OnChanged;
+        _otherCounts = _navigator.SelectableCount;
+        _navigator.SelectableCount = (mode, screen) =>
+            mode == Mode.Dev && screen == "perm" ? _scroll : _otherCounts?.Invoke(mode, screen) ?? 0;
         lock (_gate) Publish();
         return Task.CompletedTask;
     }
@@ -81,6 +87,8 @@ public sealed class DevModule : IHostedService
         lock (_gate)
         {
             ReleaseSuperseded(e);
+            if (e.Get("hook_event_name").Str() == "SessionEnd" && e.Get("session_id").Str() is { } ended)
+                foreach (var key in _accepted.Keys.Where(k => k.Session == ended).ToList()) _accepted.Remove(key);
             var finished = _sessions.Apply(e);
             Publish();
             if (finished && _queue.Count == 0) _mascot.Celebrate();
@@ -230,10 +238,19 @@ public sealed class DevModule : IHostedService
 
     private void Publish()
     {
-        _state.SetPerm(Card());
+        var card = Card();
+        _scroll = card is null ? 1 : ScrollSteps(card);
+        _state.SetPerm(card);
         _state.SetDev(_sessions.Snapshot(_silent));
         _navigator.SetLabel(Mode.Dev, "session", 2, _silent ? "Réactiver" : null);
         UpdateMascot();
+    }
+
+    // L'écran montre 5 lignes (12 en détail) d'environ 70 caractères ; on compte large pour toujours atteindre la fin.
+    private static int ScrollSteps(Perm card)
+    {
+        var rows = (card.Cmd ?? "").Split('\n').Sum(line => 1 + Math.Max(0, line.Length - 1) / 60);
+        return Math.Max(1, rows - (card.Open == true ? 12 : 5) + 1);
     }
 
     private Perm? Card()

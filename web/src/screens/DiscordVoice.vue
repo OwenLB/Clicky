@@ -5,7 +5,7 @@ import { model } from '../store'
 
 const d = computed(() => model.snapshot!.discord)
 
-// « Maintenir + tourner » fait défiler d'une ligne par cran ; le doigt aussi.
+// La molette fait défiler d'une ligne par cran ; le doigt aussi (le navigateur annule alors le balayage).
 const list = ref<HTMLElement | null>(null)
 watch(
   () => model.snapshot!.view.sel,
@@ -27,7 +27,7 @@ watch(
       </template>
       <div v-else class="mu">Tu n'es dans aucun salon</div>
     </div>
-    <div ref="list" class="members" @pointerdown.stop @pointerup.stop>
+    <div ref="list" class="members">
       <div v-for="m in d.members" :key="m.name + (m.avatar ?? '')" class="pc tile member" :class="{ o: m.speaking }">
         <img v-if="m.avatar" class="av" :src="m.avatar" alt="" referrerpolicy="no-referrer" />
         <div v-else class="av">{{ m.name.charAt(0).toUpperCase() }}</div>

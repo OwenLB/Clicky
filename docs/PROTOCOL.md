@@ -25,7 +25,7 @@ Le même protocole passe par les trois. Les hooks de Claude Code n'utilisent pas
 - `t` : type du message (voir plus bas). `d` : contenu. `d` vaut `null` quand le cahier le prévoit (`media`, `game`, `discord`, `perm` : « rien à afficher »).
 - Les clés sont courtes. Les champs facultatifs peuvent être absents ou `null` : les deux veulent dire « pas de valeur ».
 - Un message inconnu est ignoré (et journalisé), jamais une erreur fatale.
-- Cadence : l'agent envoie au plus 4 messages par seconde vers l'écran (sauf `speak` et `perm`, immédiats).
+- Cadence : l'agent envoie au plus 4 messages par seconde vers l'écran (sauf `perm`, immédiat).
 
 ## Connexion et authentification
 
@@ -106,7 +106,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `focus`
 
-`phase` (`work`, `break`, `off`), `left` (secondes), `count` (séances du jour). **(ajout)** `total` (durée de la phase en secondes), `cycle` et `cycles` (séance 2 sur 4), `paused` (en pause, ou phase terminée qui attend un appui), `task?` (tâche en cours), `cuts[] { name, note? }` (ce qui est coupé pendant la séance ; sans `note`, l'écran affiche ✓).
+`phase` (`work`, `break`, `off`), `left` (secondes), `count` (séances du jour). **(ajout)** `total` (durée de la phase en secondes), `cycle` et `cycles` (séance 2 sur 4), `paused` (en pause, ou phase terminée qui attend un appui), `task?` (tâche en cours).
 
 ### `hw`
 
@@ -128,17 +128,13 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 `mute, deaf, channel?, members[] { name, speaking, mute, deaf, avatar? }, server?, icon?` (ordre fixe : toi, puis par nom ; `server` et `icon` : nom et image du serveur), ou `null` si Discord est fermé.
 
-### `speak`
-
-`name, on` : prise de parole d'un membre, envoyé seul pour rester réactif.
-
 ### `sounds`
 
 `page, pages, names[4], playing?`. `note?` : avertissement à afficher (câble audio absent, fichier illisible).
 
 ### `dev`
 
-`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`, `ctxTok` et `ctxMax` (tokens utilisés et taille de la fenêtre), `ctxRead` (dont relus du cache), `cacheUntil` (fin du cache, secondes depuis 1970). Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action?, prompt? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
+`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`, `ctxTok` et `ctxMax` (tokens utilisés et taille de la fenêtre), `ctxRead` (dont relus du cache), `cacheUntil` (fin du cache, secondes depuis 1970). Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
 
 ### `perm`
 

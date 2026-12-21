@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AgentLink, IDLE_TIMEOUT_MS, type LinkStatus, type SocketLike } from '../src/link/AgentLink'
+import { AgentLink, CONNECT_TIMEOUT_MS, IDLE_TIMEOUT_MS, type LinkStatus, type SocketLike } from '../src/link/AgentLink'
 import { applyMessage, receive, model } from '../src/store'
 import { parseMessage, type Message, type Snapshot } from '../src/protocol/messages'
 import { readFileSync } from 'node:fs'
@@ -59,6 +59,18 @@ describe('AgentLink', () => {
     s.receive(snapshotMsg)
     link.send({ t: 'key', d: { n: 1 } })
     expect(JSON.parse(s.sent.at(-1)!)).toEqual({ t: 'key', d: { n: 1 } })
+    link.stop()
+  })
+
+  it("n'attend pas indéfiniment un agent muet", () => {
+    const link = make(); link.start()
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS)
+    expect(statuses).toEqual(['connecting', 'offline'])
+    vi.advanceTimersByTime(1_000)
+    expect(FakeSocket.all).toHaveLength(2)
+    FakeSocket.all[1]!.open(); FakeSocket.all[1]!.receive(snapshotMsg)
+    vi.advanceTimersByTime(CONNECT_TIMEOUT_MS)
+    expect(statuses.at(-1)).toBe('online') // le délai ne coupe pas une liaison établie
     link.stop()
   })
 

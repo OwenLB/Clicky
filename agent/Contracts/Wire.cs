@@ -7,6 +7,9 @@ namespace Clicky.Agent.Contracts;
 /// <summary>Un message du protocole : <c>{ "t": …, "d": … }</c>. <c>D</c> est null quand le cahier le prévoit.</summary>
 public sealed record Envelope(string T, object? D)
 {
+    /// <summary>Numéro d'ordre donné par l'état (jamais envoyé) : un message plus ancien que le dernier vu de son type est périmé.</summary>
+    public long Seq { get; init; }
+
     /// <summary>Message dont le contenu est l'objet donné ; le type <c>t</c> se déduit de son type C#.</summary>
     public static Envelope Of<TPayload>(TPayload payload) where TPayload : notnull =>
         new(Wire.TypeOf(typeof(TPayload)), payload);
@@ -33,7 +36,6 @@ public static class Wire
         ["cover"] = typeof(Cover),
         ["game"] = typeof(Game),
         ["discord"] = typeof(Discord),
-        ["speak"] = typeof(Speak),
         ["sounds"] = typeof(Sounds),
         ["dev"] = typeof(Dev),
         ["perm"] = typeof(Perm),

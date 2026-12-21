@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Clicky.Agent.Modules.Gaming;
@@ -12,10 +13,11 @@ public interface ILiveClient
 /// L'API « Live Client Data » officielle de Riot, servie par le jeu lui-même pendant une partie
 /// (et seulement là). Rien d'autre n'est lu : ni mémoire, ni fichiers du jeu.
 /// </summary>
-public sealed class RiotLiveClient : ILiveClient, IDisposable
+public sealed class RiotLiveClient(Func<bool>? running = null) : ILiveClient, IDisposable
 {
     private const string Url = "https://127.0.0.1:2999/liveclientdata/allgamedata";
 
+    private readonly Func<bool> _running = running ?? GameRunning;
     private readonly HttpClient _http = new(new HttpClientHandler
     {
         // Le jeu présente un certificat signé par Riot, inconnu de Windows : accepté pour cette seule adresse locale.
@@ -25,8 +27,17 @@ public sealed class RiotLiveClient : ILiveClient, IDisposable
     })
     { Timeout = TimeSpan.FromSeconds(2) };
 
+    private static bool GameRunning()
+    {
+        var found = Process.GetProcessesByName("League of Legends");
+        foreach (var process in found) process.Dispose();
+        return found.Length > 0;
+    }
+
     public async Task<string?> ReadAsync(CancellationToken ct)
     {
+        // Windows met 2 s à refuser une connexion locale : sans jeu lancé, on n'essaie même pas.
+        if (!_running()) return null;
         try
         {
             using var response = await _http.GetAsync(Url, ct);

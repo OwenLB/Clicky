@@ -25,6 +25,7 @@ export interface LinkOptions {
 
 export const PING_EVERY_MS = 5_000
 export const IDLE_TIMEOUT_MS = 15_000
+export const CONNECT_TIMEOUT_MS = 8_000
 export const MAX_BACKOFF_MS = 5_000
 
 export class AgentLink {
@@ -34,6 +35,7 @@ export class AgentLink {
   private backoff = 1_000
   private retry: ReturnType<typeof setTimeout> | null = null
   private pinger: ReturnType<typeof setInterval> | null = null
+  private connecting: ReturnType<typeof setTimeout> | null = null
   private stopped = true
 
   constructor(private readonly o: LinkOptions) {}
@@ -65,6 +67,8 @@ export class AgentLink {
     this.setStatus('connecting')
     const socket = (this.o.socketFactory ?? ((u) => new WebSocket(u) as unknown as SocketLike))(this.o.url)
     this.socket = socket
+    // Agent éteint ou réseau muet : iOS peut attendre plus d'une minute avant de le dire.
+    this.connecting = setTimeout(() => this.lost(socket), CONNECT_TIMEOUT_MS)
 
     socket.onopen = () => {
       this.lastRx = Date.now()
@@ -98,32 +102,41 @@ export class AgentLink {
       if (m.t === 'pong') return
       if (m.t === 'snapshot') {
         this.backoff = 1_000
-        this.startPinger()
+        this.stopConnecting()
+        this.startPinger(socket)
         this.setStatus('online')
       }
       this.o.onMessage(m)
     }
 
-    socket.onclose = () => {
-      if (this.socket !== socket) return
-      this.teardown()
-      if (this.status !== 'rejected') this.setStatus('offline')
-      if (!this.stopped) {
-        this.retry = setTimeout(() => this.open(), this.backoff)
-        this.backoff = Math.min(this.backoff * 2, MAX_BACKOFF_MS)
-      }
-    }
+    socket.onclose = () => this.lost(socket)
     socket.onerror = () => socket.close()
   }
 
-  private startPinger(): void {
+  /** Liaison perdue : on n'attend pas que le navigateur confirme la fermeture pour réessayer. */
+  private lost(socket: SocketLike): void {
+    if (this.socket !== socket) return
+    this.teardown()
+    if (this.status !== 'rejected') this.setStatus('offline')
+    if (!this.stopped) {
+      this.retry = setTimeout(() => this.open(), this.backoff)
+      this.backoff = Math.min(this.backoff * 2, MAX_BACKOFF_MS)
+    }
+  }
+
+  private stopConnecting(): void {
+    if (this.connecting) clearTimeout(this.connecting)
+    this.connecting = null
+  }
+
+  private startPinger(socket: SocketLike): void {
     this.stopPinger()
     this.pinger = setInterval(() => {
       if (Date.now() - this.lastRx > IDLE_TIMEOUT_MS) {
-        this.socket?.close() // plus de nouvelles : on raccroche, onclose relance
+        this.lost(socket) // plus de nouvelles : on raccroche et on relance
         return
       }
-      this.socket?.send(encodeMessage({ t: 'ping', d: { ts: Date.now() } }))
+      socket.send(encodeMessage({ t: 'ping', d: { ts: Date.now() } }))
     }, PING_EVERY_MS)
   }
 
@@ -134,6 +147,7 @@ export class AgentLink {
 
   private teardown(): void {
     this.stopPinger()
+    this.stopConnecting()
     if (this.retry) clearTimeout(this.retry)
     this.retry = null
     const s = this.socket

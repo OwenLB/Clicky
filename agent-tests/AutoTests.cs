@@ -56,4 +56,56 @@ public class AutoTests
 
         await auto.StopAsync(CancellationToken.None);
     }
+
+    [Fact]
+    public void Ce_que_tu_fais_passe_devant_ce_qui_tourne_en_fond()
+    {
+        var nav = new Navigator();
+        var state = new BuddyState(nav);
+        var input = new InputRouter(nav, new MascotController(state), NullLogger<InputRouter>.Instance);
+        var time = new FakeTimeProvider();
+        var auto = new AutoModule(nav, state, input, time);
+        (Mode, string) After(int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                time.Advance(TimeSpan.FromSeconds(1));
+                auto.Tick();
+            }
+            return (nav.Current.View.Mode, nav.Current.View.Screen);
+        }
+        Dev Claude(SessionState s) => new([new DevSession("s1", "Clicky", s)]);
+        Focus Timer(bool paused) => new(FocusPhase.Work, 600, 1500, 0, 1, 4, paused);
+
+        // Claude travaille ; on rejoint un salon : 30 s de Discord, puis retour à Claude.
+        state.SetDev(Claude(SessionState.Tool));
+        Assert.Equal((Mode.Dev, "session"), After(7));
+        state.SetDiscord(new Contracts.Discord(false, false, "Général", []));
+        Assert.Equal((Mode.Discord, "voice"), After(10));
+        Assert.Equal((Mode.Dev, "session"), After(30));
+
+        // Claude a fini : le salon revient. Une session qui ne donne plus de nouvelles ne bloque rien non plus.
+        state.SetDev(Claude(SessionState.Done));
+        Assert.Equal((Mode.Discord, "voice"), After(40));
+        state.SetDev(Claude(SessionState.Thinking));
+        Assert.Equal((Mode.Dev, "session"), After(10));
+        Assert.Equal((Mode.Discord, "voice"), After(16 * 60));
+
+        // Minuteur : devant tant qu'il tourne, 2 min une fois suspendu ; le jeu passe devant.
+        state.SetFocus(Timer(false));
+        Assert.Equal((Mode.Deep, "timer"), After(300));
+        state.SetGame(new Game("League of Legends", 0));
+        Assert.Equal((Mode.Game, "match"), After(7));
+        state.SetGame(null);
+        Assert.Equal((Mode.Deep, "timer"), After(7));
+        state.SetFocus(Timer(true));
+        Assert.Equal((Mode.Deep, "timer"), After(100));
+        Assert.Equal((Mode.Discord, "voice"), After(40));
+
+        // La carte d'autorisation vide ne reste pas affichée.
+        state.SetFocus(new Focus(FocusPhase.Off, 0, 0, 0, 0, 4, false));
+        state.SetDev(Claude(SessionState.Tool));
+        nav.Show(Mode.Dev, "perm");
+        Assert.Equal((Mode.Dev, "session"), After(7));
+    }
 }

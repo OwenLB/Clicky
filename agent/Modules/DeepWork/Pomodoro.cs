@@ -28,9 +28,6 @@ public sealed class Pomodoro(TimeProvider? clock = null, PomodoroSettings? setti
     /// <summary>Tâche affichée sur l'écran du minuteur.</summary>
     public string? Task { get; set; }
 
-    /// <summary>Ce qui est coupé pendant la séance (Discord, notifications…).</summary>
-    public IReadOnlyList<Cut>? Cuts { get; set; }
-
     /// <summary>Une phase vient de se terminer d'elle-même (pas par « Passer » ni « Stop »).</summary>
     public event Action<FocusPhase>? PhaseEnded;
 
@@ -41,7 +38,7 @@ public sealed class Pomodoro(TimeProvider? clock = null, PomodoroSettings? setti
         lock (_gate)
             return new Contracts.Focus(
                 _phase, (int)Math.Ceiling(_left.TotalSeconds), (int)_total.TotalSeconds,
-                _count, _cycle, _settings.Cycles, _paused, Task, Cuts);
+                _count, _cycle, _settings.Cycles, _paused, Task);
     }
 
     /// <summary>Démarre une séance de travail, ou reprend après une pause ou une fin de phase.</summary>

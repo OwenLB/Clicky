@@ -60,14 +60,24 @@ public static class Endpoints
         var options = app.Services.GetRequiredService<IOptions<AgentOptions>>().Value;
 
         // Page d'appairage : uniquement depuis le PC lui-même.
-        app.MapGet("/pair", (HttpContext http, PairingService pairing) =>
+        app.MapGet("/pair", (HttpContext http, PairingService pairing, SessionTokenStore phones) =>
         {
             if (!IsLoopback(http)) return Results.NotFound();
 
             var offer = pairing.Begin();
             var host = options.PublicHost ?? NetworkInfo.GuessLanAddress() ?? "localhost";
             var url = $"https://{host}:{options.HttpsPort}/?otp={offer.Otp}";
-            return Results.Content(PairPage(url, offer), "text/html; charset=utf-8");
+            return Results.Content(PairPage(url, offer, phones.Count), "text/html; charset=utf-8");
+        });
+
+        // Téléphone perdu : oublie tous les appairages. Depuis le PC, et seulement depuis la page ci-dessus (pas un autre site).
+        app.MapPost("/pair/forget", (HttpContext http, SessionTokenStore phones) =>
+        {
+            if (!IsLoopback(http)) return Results.NotFound();
+            if (http.Request.Headers.Origin != $"{http.Request.Scheme}://{http.Request.Host}") return Results.StatusCode(StatusCodes.Status403Forbidden);
+            phones.RevokeAll();
+            http.Response.Headers.Location = "/pair";
+            return Results.StatusCode(StatusCodes.Status303SeeOther);
         });
 
         // L'iPhone échange le jeton du QR code (otp) ou le code à 6 chiffres contre un jeton de session.
@@ -78,13 +88,14 @@ public static class Endpoints
             return token is null ? Results.Unauthorized() : Results.Json(new { token });
         });
 
-        app.Map("/ws", async (HttpContext http, BuddyState state, InputRouter input, LinkAuth auth, ILoggerFactory loggers) =>
+        app.Map("/ws", async (HttpContext http, BuddyState state, InputRouter input, LinkAuth auth, SessionTokenStore phones, ILoggerFactory loggers) =>
         {
             if (!http.WebSockets.IsWebSocketRequest) return Results.BadRequest();
             using var socket = await http.WebSockets.AcceptWebSocketAsync();
             var channel = new WebSocketLinkChannel(socket, $"ws {http.Connection.RemoteIpAddress}");
             var session = new ClientSession(channel, state, input, auth, new LinkTimings(), loggers.CreateLogger("Clicky.Agent.Link.ws"));
-            await session.RunAsync(http.RequestAborted);
+            using var end = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted, phones.Revoked);
+            await session.RunAsync(end.Token);
             if (socket.State == WebSocketState.Open)
                 await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
             return Results.Empty;
@@ -114,7 +125,7 @@ public static class Endpoints
         return $"{label} ({http.Connection.RemoteIpAddress})";
     }
 
-    private static string PairPage(string url, PairingOffer offer)
+    private static string PairPage(string url, PairingOffer offer, int phones)
     {
         using var generator = new QRCodeGenerator();
         using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
@@ -129,6 +140,11 @@ public static class Endpoints
         sb.Append($"<p>Ou saisis le code : <b style=\"font-size:2em;letter-spacing:.2em;color:#F87830\">{offer.Code}</b></p>");
         sb.Append("<p style=\"color:#A0A0A0\">Valable 2 minutes, une seule fois. La page se renouvelle toute seule.</p>");
         sb.Append($"<p style=\"color:#484848;font-size:12px\">{System.Net.WebUtility.HtmlEncode(url)}</p>");
+        if (phones > 0)
+        {
+            sb.Append($"<form method=\"post\" action=\"/pair/forget\"><p>Téléphones appairés : {phones} ");
+            sb.Append("<button style=\"margin-left:12px;padding:8px 14px\">Oublier tous les téléphones</button></p></form>");
+        }
         sb.Append("</body></html>");
         return sb.ToString();
     }

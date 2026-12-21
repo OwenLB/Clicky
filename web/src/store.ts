@@ -21,7 +21,7 @@ export function applyMessage(s: Snapshot, m: Message): Snapshot {
     case 'sounds': return { ...s, sounds: m.d }
     case 'dev': return { ...s, dev: m.d }
     case 'perm': return { ...s, perm: m.d }
-    default: return s // cover, speak, err, et les messages que seul l'écran envoie
+    default: return s // cover, err, et les messages que seul l'écran envoie
   }
 }
 

@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-namespace Clicky.Agent.Modules.Dev;
+namespace Clicky.Agent;
 
-/// <summary>Lecture tolérante du JSON des hooks et de la barre de statut : un champ absent ou d'un autre type vaut null.</summary>
+/// <summary>Lecture tolérante du JSON reçu (hooks, Discord…) : un champ absent ou d'un autre type vaut null.</summary>
 public static class Json
 {
     public static JsonElement? Get(this JsonElement e, string name) =>

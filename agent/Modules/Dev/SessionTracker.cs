@@ -14,7 +14,7 @@ public sealed class SessionTracker(TimeProvider clock)
         public required string Id;
         public string Project = "?";
         public SessionState State = SessionState.Idle;
-        public string? Tool, Action, Prompt;
+        public string? Tool, Action;
         public long Since;
         public DateTimeOffset Seen;
         // Dernier événement de travail : la barre de statut d'une session inactive ne compte pas.
@@ -61,7 +61,6 @@ public sealed class SessionTracker(TimeProvider clock)
             case "UserPromptSubmit":
                 s.State = SessionState.Thinking;
                 s.Tool = s.Action = null;
-                s.Prompt = input.Get("prompt").Str() is { } p ? Json.Cut(p.ReplaceLineEndings(" "), 160) : null;
                 s.Since = clock.GetUtcNow().ToUnixTimeSeconds();
                 s.Actions = 0;
                 Log(s, "Nouvelle demande");
@@ -144,7 +143,7 @@ public sealed class SessionTracker(TimeProvider clock)
         var c = ordered.FirstOrDefault();
         var current = c is null ? null : new DevCurrent(
             c.Project, c.State, c.Since, c.Actions,
-            c.History.AsEnumerable().Reverse().ToList(), c.Files.Values.ToList(), c.Plan.ToList(), c.Action, c.Prompt);
+            c.History.AsEnumerable().Reverse().ToList(), c.Files.Values.ToList(), c.Plan.ToList(), c.Action);
 
         return new Contracts.Dev(
             ordered.Select(s => new DevSession(s.Id, s.Project, s.State, s.Tool)).ToList(),

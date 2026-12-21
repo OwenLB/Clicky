@@ -23,7 +23,9 @@ public static partial class RiskClassifier
     private static Assessment Shell(string command)
     {
         // Substitution de commande : impossible de savoir ce qui sera exécuté.
-        if (command.Contains("$(") || command.Contains('`'))
+        // <(…) et >(…) en bash ; en PowerShell, de simples parenthèses suffisent (hors texte entre guillemets).
+        if (command.Contains("$(") || command.Contains('`') || command.Contains("<(") || command.Contains(">(")
+            || Quoted().Replace(command, "").Contains('('))
             return new(Risk.High, ["Contient une commande imbriquée"]);
 
         var risk = Risk.Low;
@@ -50,6 +52,9 @@ public static partial class RiskClassifier
         if (command.Contains('>')) Raise(Risk.Mid, "Écrit dans un fichier");
         return new(risk, impact);
     }
+
+    [GeneratedRegex(@"'[^']*'|""[^""]*""")]
+    private static partial Regex Quoted();
 
     [GeneratedRegex(@"&&|\|\||[;|&\r\n]")]
     private static partial Regex Separators();

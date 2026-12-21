@@ -72,7 +72,9 @@ Au démarrage, l'agent dit sur quels ports il écoute et si le certificat est ch
 
 ### 5. Appairer l'iPhone
 
-Sur le PC, ouvre `https://127.0.0.1:7893/pair` : un QR code et un code à 6 chiffres (valables 2 minutes, une seule fois) s'affichent. La page n'est accessible que depuis le PC. L'application web qui les utilise arrive au jalon 2.
+Sur le PC, ouvre `https://127.0.0.1:7893/pair` : un QR code et un code à 6 chiffres (valables 2 minutes, une seule fois) s'affichent. La page n'est accessible que depuis le PC.
+
+Téléphone perdu ou vendu : sur cette même page, **Oublier tous les téléphones** coupe les liaisons ouvertes et annule tous les accès ; il faut ensuite réappairer. Un téléphone qui ne se connecte pas pendant 90 jours est oublié tout seul.
 
 ## Lister les sondes matérielles
 

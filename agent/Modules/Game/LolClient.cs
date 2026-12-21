@@ -105,7 +105,10 @@ public sealed class RiotLolClient(string installFolder) : ILolClient, IDisposabl
     private string? ReadLockfile()
     {
         var folder = installFolder;
-        foreach (var process in Process.GetProcessesByName("LeagueClient"))
+        var clients = Process.GetProcessesByName("LeagueClient");
+        // Un lockfile peut rester après un plantage : sans client ouvert, on ne s'y fie pas.
+        if (clients.Length == 0) return null;
+        foreach (var process in clients)
         {
             using (process)
             {

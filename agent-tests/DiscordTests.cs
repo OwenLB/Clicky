@@ -26,6 +26,72 @@ public class DiscordTests
         public Task<DiscordToken> RefreshAsync(DiscordApp app, string refresh, CancellationToken ct) => Task.FromResult(new DiscordToken("renouvele", "r3"));
     }
 
+    private sealed class Offline : IDiscordTokens
+    {
+        public Task<DiscordToken> ExchangeAsync(DiscordApp app, string code, CancellationToken ct) => throw new HttpRequestException("réseau");
+        public Task<DiscordToken> RefreshAsync(DiscordApp app, string refresh, CancellationToken ct) => throw new HttpRequestException("réseau");
+    }
+
+    private sealed class Refusal : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.BadRequest));
+    }
+
+    [Fact]
+    public async Task Un_refus_de_Discord_se_distingue_d_une_panne()
+    {
+        var tokens = new DiscordTokens(new HttpClient(new Refusal()));
+        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => tokens.RefreshAsync(new("1", "s"), "r", CancellationToken.None));
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task Panne_de_reseau_pas_de_nouvelle_demande_d_autorisation()
+    {
+        var ct = new CancellationTokenSource(TimeSpan.FromSeconds(15)).Token;
+        var pipeName = "clicky-test-" + Guid.NewGuid().ToString("N");
+        await using var server = new NamedPipeServerStream(pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        var fake = new DiscordRpc(server);
+        var commands = new List<string>();
+        var discord = Task.Run(async () =>
+        {
+            await server.WaitForConnectionAsync(ct);
+            await fake.ReadAsync(ct);
+            await fake.WriteAsync(DiscordRpc.Frame, JsonSerializer.SerializeToUtf8Bytes(new { cmd = "DISPATCH", evt = "READY", data = new { } }), ct);
+            try
+            {
+                while (true)
+                {
+                    using var doc = JsonDocument.Parse((await fake.ReadAsync(ct)).Payload);
+                    var cmd = doc.RootElement.GetProperty("cmd").GetString()!;
+                    commands.Add(cmd);
+                    await fake.WriteAsync(DiscordRpc.Frame, JsonSerializer.SerializeToUtf8Bytes(
+                        new { cmd, nonce = doc.RootElement.GetProperty("nonce").GetString(), evt = "ERROR", data = new { code = 4009, message = "périmé" } }), ct);
+                }
+            }
+            catch (IOException) { } // le module a raccroché
+        }, ct);
+
+        var store = new Store();
+        store.Set(DiscordSecrets.App, new DiscordApp("123", "secret"));
+        store.Set(DiscordSecrets.Token, new DiscordToken("perime", "r1"));
+        var nav = new Navigator();
+        var state = new BuddyState(nav);
+        var input = new InputRouter(nav, new MascotController(state), NullLogger<InputRouter>.Instance);
+        var module = new DiscordModule(state, nav, input, store, new Offline(), async token =>
+        {
+            var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            await pipe.ConnectAsync(token);
+            return pipe;
+        }, NullLogger<DiscordModule>.Instance);
+        await module.StartAsync(ct);
+        await discord;
+        await module.StopAsync(CancellationToken.None);
+
+        Assert.Equal(["AUTHENTICATE"], commands);
+    }
+
     private static object Member(string id, string name, bool selfMute = false) =>
         new { nick = name, user = new { id }, voice_state = new { self_mute = selfMute } };
 

@@ -25,7 +25,7 @@ public sealed class ClientSession(
     ILinkChannel channel, BuddyState state, InputRouter input, LinkAuth auth, LinkTimings timings, ILogger log)
 {
     // Ces messages partent tout de suite ; les autres sont regroupés (le dernier de chaque type gagne).
-    private static readonly HashSet<string> Urgent = ["perm", "speak", "err"];
+    private static readonly HashSet<string> Urgent = ["perm", "err"];
 
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private readonly SemaphoreSlim _signal = new(0);
@@ -33,6 +33,7 @@ public sealed class ClientSession(
     private readonly Queue<string> _urgent = new();
     private readonly Dictionary<string, string> _pending = new();
     private readonly List<string> _pendingOrder = [];
+    private readonly Dictionary<string, long> _latest = new();
     private long _lastReceived = Environment.TickCount64;
 
     public async Task RunAsync(CancellationToken ct)
@@ -52,9 +53,11 @@ public sealed class ClientSession(
 
                 var writer = WriterLoopAsync(cts.Token);
                 var pinger = PingLoopAsync(cts);
-                await ReadLoopAsync(cts.Token);
+                var reader = ReadLoopAsync(cts.Token);
+                // Si l'une des trois s'arrête (écriture impossible comprise), la liaison est finie : l'écran se reconnectera.
+                await Task.WhenAny(reader, writer, pinger);
                 await cts.CancelAsync();
-                await Task.WhenAll(writer, pinger).ContinueWith(_ => { }, TaskScheduler.Default);
+                await Task.WhenAll(reader, writer, pinger).ContinueWith(_ => { }, TaskScheduler.Default);
             }
             finally
             {
@@ -131,7 +134,9 @@ public sealed class ClientSession(
                 case Pong:
                     break;
                 default:
-                    input.Handle(e);
+                    // Une touche dont l'action échoue ne doit pas couper l'écran.
+                    try { input.Handle(e); }
+                    catch (Exception ex) { log.LogError(ex, "Action « {Type} » en échec", e.T); }
                     break;
             }
         }
@@ -186,6 +191,9 @@ public sealed class ClientSession(
         var text = Wire.Serialize(e);
         lock (_queueGate)
         {
+            // Deux fils peuvent publier en même temps : on ne revient jamais à une valeur plus ancienne.
+            if (e.Seq < _latest.GetValueOrDefault(e.T)) return;
+            _latest[e.T] = e.Seq;
             if (Urgent.Contains(e.T))
             {
                 _urgent.Enqueue(text);

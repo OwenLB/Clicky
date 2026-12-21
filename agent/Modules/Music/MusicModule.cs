@@ -1,7 +1,6 @@
 using System.Threading.Channels;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
-using Clicky.Agent.Modules.Dev;
 using Clicky.Agent.State;
 
 namespace Clicky.Agent.Modules.Music;
@@ -15,7 +14,10 @@ public sealed class MusicModule(
     : BackgroundService
 {
     private readonly Channel<Func<Task>> _inbox = Channel.CreateUnbounded<Func<Task>>();
-    private string? _coverOf, _error;
+    private const int CoverTries = 10;
+
+    private string? _coverOf, _coverTried, _error;
+    private int _tries;
     private Media? _last;
 
     public override Task StartAsync(CancellationToken cancellationToken)
@@ -102,9 +104,21 @@ public sealed class MusicModule(
 
         var id = track is null ? "" : $"{track.Source}|{track.Title}|{track.Artist}|{track.Album}";
         if (id == _coverOf) return;
-        var data = track is null ? "" : await track.Cover();
-        // La pochette arrive parfois après le titre : sans elle, on retentera.
-        if (data is not null) _coverOf = id;
-        state.SetCover(new Cover(id, data ?? ""));
+        if (id != _coverTried) (_coverTried, _tries) = (id, 0);
+        string? data = "";
+        if (track is not null)
+        {
+            try { data = await track.Cover(); }
+            catch (Exception ex)
+            {
+                if (_tries == 0) log.LogWarning("Pochette illisible : {Message}", ex.Message);
+                data = null;
+            }
+        }
+        // La pochette arrive parfois après le titre : sans elle, on retente quelques secondes.
+        if (data is not null || ++_tries >= CoverTries) _coverOf = id;
+        // Même absente, on l'envoie : sinon celle du morceau précédent resterait affichée.
+        var cover = new Cover(id, data ?? "");
+        if (cover != state.Cover) state.SetCover(cover);
     }
 }

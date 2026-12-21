@@ -38,14 +38,16 @@ public sealed record Mascot(Anim Anim, Bar Bar);
 
 public sealed record Power(bool On);
 
-public sealed record Weather(int Now, WeatherIcon Icon, int Min, int Max);
+public sealed record Weather(int Now, WeatherIcon Icon, int Min, int Max, string? Note = null);
 public sealed record CalendarEvent(long Start, string Title);
 public sealed record TaskItem(string Id, string Title, bool Done);
 public sealed record Home(
     Weather? Weather, IReadOnlyList<CalendarEvent> Events, IReadOnlyList<TaskItem> Tasks, bool TasksOk);
 
+public sealed record Cut(string Name, string? Note = null);
 public sealed record Focus(
-    FocusPhase Phase, int Left, int Total, int Count, int Cycle, int Cycles, bool Paused);
+    FocusPhase Phase, int Left, int Total, int Count, int Cycle, int Cycles, bool Paused,
+    string? Task = null, IReadOnlyList<Cut>? Cuts = null);
 
 public sealed record CpuHw(int? Load = null, int? Temp = null);
 public sealed record GpuHw(

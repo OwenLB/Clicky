@@ -102,11 +102,11 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `home`
 
-`weather { now, icon, min, max }` (°C, `icon` : `clear`, `partly`, `cloud`, `rain`, `snow`, `storm`, `fog`), `events[] { start, title }` (`start` en secondes depuis 1970 ; 3 prochains), `tasks[] { id, title, done }`, `tasksOk` (pont Mac joignable).
+`weather { now, icon, min, max, note? }` (°C, `icon` : `clear`, `partly`, `cloud`, `rain`, `snow`, `storm`, `fog` ; **(ajout)** `note` : phrase courte comme « pluie vers 18 h »), `events[] { start, title }` (`start` en secondes depuis 1970 ; 3 prochains), `tasks[] { id, title, done }`, `tasksOk` (pont Mac joignable).
 
 ### `focus`
 
-`phase` (`work`, `break`, `off`), `left` (secondes), `count` (séances du jour). **(ajout)** `total` (durée de la phase en secondes), `cycle` et `cycles` (séance 2 sur 4), `paused`.
+`phase` (`work`, `break`, `off`), `left` (secondes), `count` (séances du jour). **(ajout)** `total` (durée de la phase en secondes), `cycle` et `cycles` (séance 2 sur 4), `paused` (en pause, ou phase terminée qui attend un appui), `task?` (tâche en cours), `cuts[] { name, note? }` (ce qui est coupé pendant la séance ; sans `note`, l'écran affiche ✓).
 
 ### `hw`
 

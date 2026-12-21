@@ -34,13 +34,21 @@ foreach ($event in $example.hooks.PSObject.Properties) {
     $already = @($existing | ForEach-Object { $_.hooks.url } | Where-Object { $_ -like 'http://127.0.0.1:7891/*' }).Count -gt 0
     if (-not $already) {
         $current.hooks | Add-Member -NotePropertyName $event.Name -NotePropertyValue @($existing + @($event.Value)) -Force
+    } elseif ($event.Name -eq 'PermissionRequest') {
+        # Déjà branché : on met seulement le délai à jour.
+        $existing.hooks | Where-Object { $_.url -like 'http://127.0.0.1:7891/*' } |
+            ForEach-Object { $_.timeout = $event.Value.hooks[0].timeout }
     }
 }
 
 if (-not $current.statusLine) {
     $current | Add-Member -NotePropertyName statusLine -NotePropertyValue $example.statusLine -Force
-} elseif ($current.statusLine.command -notlike '*statusline.ps1*') {
-    Write-Host 'Tu as deja une statusLine : je la garde (pas de quotas ni de contexte sur Clicky).'
+} elseif ($current.statusLine.command -notlike '*statusline.ps1*' -and $current.statusLine.command -notlike '*statusline-chain.sh*') {
+    # Ta barre de statut reste affichee : elle passe seulement par Clicky d'abord.
+    $chain = "$PSScriptRoot\statusline-chain.sh" -replace '\\', '/'
+    $mine = $current.statusLine.command -replace "'", "'\''"
+    $current.statusLine.command = "bash `"$chain`" '$mine'"
+    Write-Host 'Ta statusLine est gardee, et transmet maintenant ses chiffres a Clicky.'
 }
 
 [IO.File]::WriteAllText($Settings, ($current | ConvertTo-Json -Depth 30), (New-Object Text.UTF8Encoding $false))

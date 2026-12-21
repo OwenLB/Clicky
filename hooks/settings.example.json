@@ -1,6 +1,6 @@
 {
   "hooks": {
-    "PermissionRequest": [ { "hooks": [ { "type": "http", "url": "http://127.0.0.1:7891/hooks/permission", "headers": { "X-Buddy-Token": "$BUDDY_TOKEN" }, "allowedEnvVars": ["BUDDY_TOKEN"], "timeout": 100 } ] } ],
+    "PermissionRequest": [ { "hooks": [ { "type": "http", "url": "http://127.0.0.1:7891/hooks/permission", "headers": { "X-Buddy-Token": "$BUDDY_TOKEN" }, "allowedEnvVars": ["BUDDY_TOKEN"], "timeout": 610 } ] } ],
     "UserPromptSubmit": [ { "hooks": [ { "type": "http", "url": "http://127.0.0.1:7891/hooks/event", "headers": { "X-Buddy-Token": "$BUDDY_TOKEN" }, "allowedEnvVars": ["BUDDY_TOKEN"], "timeout": 5 } ] } ],
     "PreToolUse": [ { "hooks": [ { "type": "http", "url": "http://127.0.0.1:7891/hooks/event", "headers": { "X-Buddy-Token": "$BUDDY_TOKEN" }, "allowedEnvVars": ["BUDDY_TOKEN"], "timeout": 5 } ] } ],
     "PostToolUse": [ { "hooks": [ { "type": "http", "url": "http://127.0.0.1:7891/hooks/event", "headers": { "X-Buddy-Token": "$BUDDY_TOKEN" }, "allowedEnvVars": ["BUDDY_TOKEN"], "timeout": 5 } ] } ],

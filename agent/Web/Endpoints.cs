@@ -65,7 +65,10 @@ public static class Endpoints
             return Results.Empty;
         });
 
-        if (options.WebRoot is { Length: > 0 } root && Directory.Exists(root))
+        var root = options.WebRoot is { Length: > 0 } configured
+            ? configured
+            : Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "web", "dist"));
+        if (Directory.Exists(root))
         {
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) });
             app.UseStaticFiles(new StaticFileOptions { FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) });

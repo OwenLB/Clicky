@@ -18,7 +18,7 @@ public sealed class AgentOptions
     public string? CertFile { get; set; }
     public string? KeyFile { get; set; }
 
-    /// <summary>Dossier de l'application web construite (web/dist). Facultatif.</summary>
+    /// <summary>Dossier de l'application web construite. Par défaut : web/dist à côté de agent/, s'il existe.</summary>
     public string? WebRoot { get; set; }
 
     /// <summary>Adresse ou nom du PC tel que l'iPhone le joint (dans le QR code). Détecté si vide.</summary>
@@ -26,6 +26,9 @@ public sealed class AgentOptions
 
     /// <summary>Où garder les jetons de session des téléphones appairés. Par défaut : %LOCALAPPDATA%\Clicky.</summary>
     public string? DataDir { get; set; }
+
+    /// <summary>Données fictives (agenda, tâches, météo) pour développer l'interface sans compte ni réseau.</summary>
+    public bool Demo { get; set; }
 
     /// <summary>Source des capteurs : "auto" (LibreHardwareMonitor sous Windows), "fake" (valeurs simulées).</summary>
     public string Hardware { get; set; } = "auto";

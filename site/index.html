@@ -4,15 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clicky, compagnon de bureau</title>
-<meta name="claude:search" content="Page de présentation de Clicky, un compagnon de bureau pour PC Windows affiché sur un téléphone. On y essaie la vraie application dans un téléphone dessiné, avec des données d'exemple ; les sept modules défilent avec une barre de progression, puis viennent le mode AUTO et l'installation. Fond noir, texte crème, accent orange, touches de clavier. Landing page, site du projet.">
+<meta name="claude:search" content="Page de présentation de Clicky, un compagnon de bureau pour PC Windows affiché sur un téléphone. On y essaie la vraie application dans un téléphone dessiné, avec des données d'exemple ; les sept modules défilent avec une barre de progression, puis viennent le mode AUTO et l'installation. Thèmes clair et sombre, accent orange, touches de clavier. Landing page, site du projet.">
 <meta name="description" content="Clicky affiche sur ton téléphone ce qui compte sur ton PC : Claude Code, Discord, musique, League of Legends, minuteur et températures.">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
+<script>
+// Thème choisi sur la page, sinon celui de l'appareil. Posé avant le premier affichage.
+{let t;try{t=localStorage.getItem('theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}
+</script>
 <style>
 @font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
 :root{color-scheme:dark;--bg:#000;--surface:#101010;--bd:#282828;--dim:#484848;--mu:#A0A0A0;--ink:#F0E8D8;--or:#FF7A2F;--ok:#48DC80;--err:#F84848;
+--soft:#D2CABB;--ort:var(--or);--alt:#101010;--step:#202020;--k-line:#404040;--k-fill:#202020;--k-hover:#2c2c2c;--k-edge:#141414;--o-line:var(--or);--o-fill:#281810;--o-hover:#3a2214;--o-edge:#783010;--o-ink:var(--or);
 --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 --px:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+/* thème clair ; l'application dans le téléphone reste noire, comme la vraie */
+[data-theme=light]{color-scheme:light;--bg:#F7F2E8;--surface:#FFFDF8;--bd:#DDD3C1;--dim:#B3A892;--mu:#665D50;--ink:#17130E;
+--soft:#463F35;--ort:#A63F08;--alt:#ECE4D4;--step:#FFFDF8;--k-line:#C6BAA4;--k-fill:#FFFDF8;--k-hover:#F6EEDF;--k-edge:#DACFBA;--o-line:#D9550F;--o-fill:#FFE4D2;--o-hover:#FFD6BC;--o-edge:#F2A67A;--o-ink:#8F3605}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -29,16 +37,18 @@ img.c{display:block;image-rendering:pixelated}
 /* cartes et touches : coins en escalier */
 .pc{position:relative;isolation:isolate;clip-path:var(--px);background:var(--line,var(--bd))}
 .pc::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:var(--px);background:var(--fill,var(--surface))}
-.key{--line:#404040;--fill:#202020;border:0;color:var(--ink);font:700 15px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 20px 16px;touch-action:manipulation}
-.key::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:6px;z-index:-1;background:var(--edge,#141414)}
-.key.o{--line:var(--or);--fill:#281810;--edge:#783010;color:var(--or)}
+.key{--line:var(--k-line);--fill:var(--k-fill);border:0;color:var(--ink);font:700 15px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 20px 16px;touch-action:manipulation}
+.key::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:6px;z-index:-1;background:var(--edge,var(--k-edge))}
+.key.o{--line:var(--o-line);--fill:var(--o-fill);--edge:var(--o-edge);color:var(--o-ink)}
 .key.ok{--line:var(--ok);--fill:#0f2418;--edge:#1f6b3d;color:var(--ok)}.key.cut{--line:var(--err);--fill:#2a1010;--edge:#7a2020;color:var(--err)}
-.key:hover{--fill:#2c2c2c}.key.o:hover{--fill:#3a2214}
+.key:hover{--fill:var(--k-hover)}.key.o:hover{--fill:var(--o-hover)}
 .key:active{transform:translateY(3px)}.key:active::after{height:2px}
 .key:focus-visible{outline:0;--line:var(--ink)}
 
 nav{position:relative;z-index:2;display:flex;align-items:center;gap:8px 28px;padding:14px max(5vw,16px);font-weight:600;font-size:15px}
-nav a{text-decoration:none;padding:11px 0}nav a:hover{color:var(--or)}
+nav a{text-decoration:none;padding:11px 0}nav a:hover{color:var(--ort)}
+nav .key{min-height:44px;width:46px;padding:4px 0 10px}nav .key svg{width:20px;height:20px;fill:currentColor}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
 nav .me{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;margin-right:auto;padding:0}
 
 /* accueil : Clicky au centre, debout sur le téléphone, devant un clavier géant */
@@ -47,12 +57,12 @@ nav .me{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;m
 .hero .in{position:relative;max-width:1240px}
 .hero header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,2.5vw,40px);align-items:center}
 .hero h1{font-size:clamp(28px,3.9vw,54px)}.hero h1,.hero header div{padding-bottom:28px}.hero header .go{padding:0}
-.hero .lead{color:#D2CABB}
+.hero .lead{color:var(--soft)}
 #star{--s:clamp(190px,25vw,320px);width:var(--s);height:var(--s);margin-bottom:calc(var(--s)*-.05);align-self:end;position:relative;z-index:1;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
 #star img{width:100%;height:100%}
 .hero .phone{max-width:1120px;margin-inline:auto}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-.note{font-size:14px;color:#D2CABB;margin:22px auto 0;text-align:center;max-width:80ch}
+.note{font-size:14px;color:var(--soft);margin:22px auto 0;text-align:center;max-width:80ch}
 
 /* un téléphone en paysage : écran de 852 × 393, mis à l'échelle par le script */
 .phone{position:relative;border-radius:calc(66px*var(--k,1));padding:calc(11px*var(--k,1));background:#000;border:calc(4px*var(--k,1)) solid #5a5754;box-shadow:inset 0 0 0 1px #2a2826}
@@ -64,7 +74,7 @@ nav .me{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;m
 .phone iframe{width:852px;height:393px}
 .isle{position:absolute;left:calc(18px*var(--k,1));top:50%;width:calc(22px*var(--k,1));height:calc(22px*var(--k,1));transform:translateY(-50%);border-radius:99px;background:#101418;border:calc(3px*var(--k,1)) solid #1e1e1e;pointer-events:none}
 .tabs{display:none}
-.tabs button{min-height:46px;border:2px solid var(--bd);border-radius:8px;background:#141414;color:var(--mu);font:700 13px/1 var(--mono);cursor:pointer;touch-action:manipulation}
+.tabs button{min-height:46px;border:2px solid var(--bd);border-radius:8px;background:var(--surface);color:var(--mu);font:700 13px/1 var(--mono);cursor:pointer;touch-action:manipulation}
 .tabs .on{background:var(--or);border-color:var(--or);color:#000}
 code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 
@@ -77,7 +87,7 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .who7 button{border:0;background:none;color:#000;font:700 15px/1.2 Inter,system-ui,sans-serif;padding:12px 4px 14px;cursor:pointer;touch-action:manipulation}
 .who7 img{width:min(116px,88%);height:auto;aspect-ratio:1;margin:0 auto 8px}
 .who7 button:hover{background:#0000001c;clip-path:var(--px)}
-.who7 .on,.who7 .on:hover{background:#000;color:var(--ink);clip-path:var(--px)}
+.who7 .on,.who7 .on:hover{background:#000;color:#F0E8D8;clip-path:var(--px)}
 .mods :focus-visible{outline-color:#000}.who7 .on:focus-visible{text-decoration:underline}
 .mod{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:start}
 /* tous les textes occupent la même case : la page ne bouge pas quand ça défile */
@@ -92,11 +102,11 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .pick .key{font-size:14px;min-height:48px}.pick .o{--line:#000}
 
 /* AUTO */
-.auto{background:#101010}
+.auto{background:var(--alt)}
 .auto .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
 .auto .lead{margin-top:18px}
 .side{width:clamp(150px,17vw,220px);height:auto;margin-top:26px}
-.steps li{width:calc(100% - var(--i)*6.5%);background:#202020;border-bottom:6px solid #000;border-left:6px solid var(--dim);padding:12px 18px;display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;justify-content:space-between}
+.steps li{width:calc(100% - var(--i)*6.5%);background:var(--step);border-bottom:6px solid var(--bg);border-left:6px solid var(--dim);padding:12px 18px;display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;justify-content:space-between}
 .steps li:first-child{background:var(--or);border-left-color:var(--or);color:#000}
 .steps b{font-size:18px}.steps span{font-size:15px;color:var(--mu)}.steps li:first-child span{color:#000}
 
@@ -134,6 +144,7 @@ nav{gap:0 18px}nav .sm{display:none}
   <a class="sm" href="#auto">Mode AUTO</a>
   <a href="#installer">Installer</a>
   <a href="https://github.com/OwenLB/Clicky">GitHub</a>
+  <button class="key pc" id="theme"><svg class="sun" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h3v1h1v3H7v1H4V7H3V4h1zM5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9z"/></svg><svg class="moon" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1H5v1H4v3h1v1h1v1h3V7h1v2H9v1H4V9H3V8H2V7H1V4h1V3h1V2h1z"/></svg></button>
 </nav>
 
 <main id="haut">
@@ -284,18 +295,21 @@ star.addEventListener('click',()=>{wave();if(still)return;clearTimeout(pressing)
 
 // Le fond : un clavier dont les touches s'enfoncent au passage des ondes. Dessiné à 15 images par seconde, et seulement s'il est visible.
 const board=$('board'),g=board.getContext('2d'),waves=[];
-const RIM=['#1b1b1b','#2b1a10','#472512','#783010','#C2561F','#FF9A5F'],FACE=['#0c0c0c','#150d08','#221309','#3a1b0c','#8a3a14','#FF7A2F'],LIP=['#060606','#0c0704','#150b05','#231006','#4f200a','#783010'];
+const PAL={
+  dark:{RIM:['#1b1b1b','#2b1a10','#472512','#783010','#C2561F','#FF9A5F'],FACE:['#0c0c0c','#150d08','#221309','#3a1b0c','#8a3a14','#FF7A2F'],LIP:['#060606','#0c0704','#150b05','#231006','#4f200a','#783010']},
+  light:{RIM:['#E4DBCA','#EBD6C1','#F3CDB0','#F6BE98','#F59A62','#D9550F'],FACE:['#FBF7EF','#FDF1E5','#FFE9D8','#FFDCC4','#FFB487','#FF7A2F'],LIP:['#EDE5D6','#F1DFCD','#F6D5BC','#F8C7A6','#F39C67','#C24A0C']}};
 let W=0,H=0,seen=true;
 function wave(x,y){const b=board.getBoundingClientRect(),r=star.getBoundingClientRect();
   waves.push({x:x??r.left+r.width/2-b.left,y:y??r.top+r.height*.8-b.top,t:performance.now()});if(waves.length>5)waves.shift()}
 function paint(now){
   const k=W<700?46:64,s=k-6,r=star.getBoundingClientRect(),b=board.getBoundingClientRect(),cx=r.left+r.width/2-b.left,cy=r.top+r.height/2-b.top;
+  const {RIM,FACE,LIP}=PAL[document.documentElement.dataset.theme]||PAL.dark;
   g.clearRect(0,0,W,H);
   for(let row=0,y=-k/2;y<H;row++,y+=k)for(let x=-(row*.25%1)*k;x<W;x+=k){
     const mx=x+s/2,my=y+s/2,near=Math.hypot(mx-cx,my-cy);
     let v=Math.max(0,1.9-near/(r.width*.62));
     for(const w of waves){const age=(now-w.t)/1000,d=Math.hypot(mx-w.x,my-w.y),R=age*620;v+=Math.max(0,1-Math.abs(d-R)/80)*Math.max(0,1-R/1300)*5}
-    // Derrière le titre et le texte, les touches restent sombres pour que tout se lise.
+    // Derrière le titre et le texte, les touches restent discrètes pour que tout se lise.
     const top=W<700?r.top-b.top+k/2:0,l=Math.min(Math.abs(mx-cx)<r.width*.5&&my>top&&my<r.bottom-b.top?5:3,Math.round(v)),p=l>2?4:0;
     g.fillStyle=RIM[l];g.fillRect(x+3,y+p,s-6,s-p);g.fillRect(x,y+3+p,s,s-6-p);
     g.fillStyle=LIP[l];g.fillRect(x+3,y+s-9,s-6,7);
@@ -308,6 +322,12 @@ const eye=new IntersectionObserver(l=>{seen=l[0].isIntersecting});eye.observe(bo
 if(!still){wave();let last=0,beat=performance.now();
   const loop=now=>{requestAnimationFrame(loop);if(!seen||now-last<66)return;last=now;if(now-beat>3600){beat=now;wave()}paint(now)};requestAnimationFrame(loop);
   document.querySelector('.hero').addEventListener('pointerdown',e=>{if(!e.target.closest('button,a')){const b=board.getBoundingClientRect();wave(e.clientX-b.left,e.clientY-b.top)}})}
+// Thème : le bouton retient un choix ; sans choix, la page suit l'appareil, même s'il change en cours de route.
+const root=document.documentElement,light=matchMedia('(prefers-color-scheme: light)');
+function theme(t){root.dataset.theme=t;$('theme').setAttribute('aria-label',t==='light'?'Passer au thème sombre':'Passer au thème clair');paint(performance.now())}
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('theme',t)}catch{}theme(t);wave()});
+light.addEventListener('change',()=>{let t;try{t=localStorage.getItem('theme')}catch{}if(!t)theme(light.matches?'light':'dark')});
+theme(root.dataset.theme);
 for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{
   const pre=$(b.dataset.copy);
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copié'}

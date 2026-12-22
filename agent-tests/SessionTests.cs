@@ -166,7 +166,9 @@ public class SessionTests
 
         channel.Send(Wire.Serialize(new Click()));
         channel.Send(Wire.Serialize(new Key(3, true)));
-        await channel.NextOfTypeAsync("view"); // le clic a verrouillé
+        // Les messages sont traités dans l'ordre : au pong, le clic et la touche le sont aussi.
+        channel.Send(Wire.Serialize(new Ping(1)));
+        await channel.NextOfTypeAsync("pong");
 
         Assert.True(rig.Navigator.Current.View.Locked);
         Assert.Single(rig.Keys);

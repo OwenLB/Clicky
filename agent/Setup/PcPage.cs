@@ -40,7 +40,7 @@ public sealed class PcPage(string dataDir)
         var android = http.Request.Headers.UserAgent.ToString().Contains("Android", StringComparison.OrdinalIgnoreCase);
         await ((string?)http.Request.Path switch
         {
-            "/" => Html(Pages.Phone(android, authority, options.PublicHost ?? NetworkInfo.GuessLanAddress(), options.HttpsPort, options.SetupPort)),
+            "/" => Html(Pages.Phone(android, authority, options.PublicHost ?? NetworkInfo.GuessLanAddress(), options.HttpsPort)),
             "/clicky.crt" => Results.Bytes(authority.Certificate, "application/x-x509-ca-cert", "clicky.crt"),
             "/alive" => Results.Text("Clicky"),
             _ => Results.NotFound(),

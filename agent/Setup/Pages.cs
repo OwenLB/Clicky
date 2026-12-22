@@ -14,13 +14,17 @@ public static class Pages
         .qr{background:#fff;padding:12px;width:240px;max-width:100%}.qr svg{display:block;width:100%;height:auto}.code{font:700 46px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:#FF7A2F}
         button,.btn{display:inline-block;font:700 16px/1.3 inherit;font-family:inherit;color:#F0E8D8;background:#202020;border:2px solid #505050;padding:12px 18px;cursor:pointer;text-decoration:none}.btn{border-color:#FF7A2F;background:#281810;color:#FF9A5F}
         label{display:block;font-weight:600;margin:12px 0 4px}input,select{font:inherit;color:inherit;background:#000;border:2px solid #505050;padding:9px 10px;width:100%;max-width:320px}form button{margin-top:14px}
-        ol{padding-left:24px;margin:0}li{padding:0 0 22px 4px}.fp{font:13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.err{color:#FF8A70}:focus-visible{outline:3px solid #F0E8D8;outline-offset:2px}</style>
+        ol{padding-left:24px;margin:0}li{padding:0 0 22px 4px}.fp{font:13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.err{color:#FF8A70}
+        .ios{max-width:360px;margin:12px 0 0;border-radius:12px;background:#1c1c1e;color:#fff;font:16px/1.3 -apple-system,system-ui,sans-serif;overflow:hidden}.ios div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px}.ios div+div{border-top:1px solid #3a3a3c}.ios .to{outline:2px solid #FF7A2F;outline-offset:-2px;border-radius:12px}.ios i{color:#8e8e93;font-style:normal}.ios .on{flex:none;width:50px;height:30px;border-radius:15px;background:#30d158;position:relative}.ios .on::after{content:"";position:absolute;right:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff}
+        .state{position:sticky;top:0;margin:0 0 20px;padding:12px 16px;border:2px solid #505050;background:#101010}.ok .state{border-color:#30d158;color:#7BE495}.ok .trust>*{display:none}.ok .trust h2{display:block;margin:0;color:#7BE495}.ok .trust h2::before{content:"✓ "}.ok .trust{padding-bottom:10px}:focus-visible{outline:3px solid #F0E8D8;outline-offset:2px}</style>
         """;
 
     private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 
+    private static string Js(string? s) => System.Text.Json.JsonSerializer.Serialize(s);
+
     private static string Page(string title, string body, string head = "") =>
-        $"<!doctype html><html lang=\"{L.Code}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{title}</title>{head}{Style}<body>{body}</body></html>";
+        $"<!doctype html><html lang=\"{L.Code}\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{title}</title>{head}{Style}<body>{body.Replace("« ", "«&nbsp;").Replace(" »", "&nbsp;»")}</body></html>";
 
     private static string Qr(string url)
     {
@@ -76,31 +80,39 @@ public static class Pages
     public static string Closed() => Page("Clicky", $"<h1>{L.T("Ouvre d’abord Clicky sur ton PC", "Open Clicky on your PC first")}</h1><p>{L.T("Cette page marche pendant un quart d’heure après l’ouverture de Clicky depuis le menu Démarrer.", "This page works for fifteen minutes after you open Clicky from the Start menu.")}</p>");
 
     /// <summary>La page du téléphone : faire confiance au certificat, puis ouvrir Clicky.</summary>
-    public static string Phone(bool android, LocalAuthority authority, string? address, int https, int setup)
+    public static string Phone(bool android, LocalAuthority authority, string? address, int https)
     {
         var byAddress = address is null ? null : $"https://{address}:{https}/";
         var byName = authority.HostName is { } h ? $"https://{h}:{https}/" : null;
         var name = E(authority.Name);
         var trust = android
             ? $"""
-              <li><h2>{L.T("Télécharge le certificat", "Download the certificate")}</h2><p><a class="btn" href="/clicky.crt">{L.T("Télécharger", "Download")}</a></p></li>
-              <li><h2>{L.T("Installe-le", "Install it")}</h2><p>{L.T("Dans les Paramètres, cherche « certificat CA », choisis « Certificat CA », puis le fichier clicky.crt. Le chemin exact change selon la marque.", "In Settings, search for “CA certificate”, choose “CA certificate”, then the clicky.crt file. The exact path depends on the brand.")}</p></li>
+              <li class="trust"><h2>{L.T("Télécharge le certificat", "Download the certificate")}</h2><p><a class="btn" href="/clicky.crt">{L.T("Télécharger", "Download")}</a></p></li>
+              <li class="trust"><h2>{L.T("Installe-le", "Install it")}</h2><p>{L.T("Dans les Paramètres, cherche « certificat CA », choisis « Certificat CA », puis le fichier clicky.crt. Le chemin exact change selon la marque.", "In Settings, search for “CA certificate”, choose “CA certificate”, then the clicky.crt file. The exact path depends on the brand.")}</p></li>
               """
             : $"""
-              <li><h2>{L.T("Télécharge le profil", "Download the profile")}</h2><p>{L.T("Dans Safari, puis touche « Autoriser ».", "In Safari, then tap “Allow”.")}</p><p><a class="btn" href="/clicky.crt">{L.T("Télécharger", "Download")}</a></p></li>
-              <li><h2>{L.T("Installe-le", "Install it")}</h2><p>{L.T("Ouvre Réglages → « Profil téléchargé » → Installer.", "Open Settings → “Profile Downloaded” → Install.")}</p></li>
-              <li><h2>{L.T("Active-le", "Turn it on")}</h2><p>{L.T("Réglages → Général → Informations → Réglages des certificats, puis active", "Settings → General → About → Certificate Trust Settings, then turn on")} « {name} ».</p></li>
+              <li class="trust"><h2>{L.T("Télécharge le certificat", "Download the certificate")}</h2><p>{L.T("Touche le bouton, puis « Autoriser ». Il faut être dans Safari.", "Tap the button, then “Allow”. You need to be in Safari.")}</p><p><a class="btn" href="/clicky.crt">{L.T("Télécharger", "Download")}</a></p></li>
+              <li class="trust"><h2>{L.T("Installe-le", "Install it")}</h2><p>{L.T("Ouvre l’app Réglages. Tout en haut, touche « Profil téléchargé », puis « Installer ».", "Open the Settings app. At the very top, tap “Profile Downloaded”, then “Install”.")}</p>
+              <div class="ios" aria-hidden="true"><div class="to">{L.T("Profil téléchargé", "Profile Downloaded")}<i>›</i></div></div></li>
+              <li class="trust"><h2>{L.T("Active-le", "Turn it on")}</h2><p>{L.T("Toujours dans Réglages : Général → Informations → tout en bas, « Réglages des certificats ». Active le bouton, puis touche « Continuer ».", "Still in Settings: General → About → at the very bottom, “Certificate Trust Settings”. Turn on the switch, then tap “Continue”.")}</p>
+              <div class="ios" aria-hidden="true"><div class="to">{name}<span class="on"></span></div></div><p></p><p>{L.T("Reviens ensuite sur cette page.", "Then come back to this page.")}</p></li>
               """;
         var add = android
             ? L.T("Ouvre Clicky, puis ⋮ → « Ajouter à l’écran d’accueil ».", "Open Clicky, then ⋮ → “Add to Home screen”.")
             : L.T("Ouvre Clicky, puis Partager → « Sur l’écran d’accueil ». Le bouton Partager est parfois derrière « ••• ».", "Open Clicky, then Share → “Add to Home Screen”. The Share button is sometimes behind “•••”.");
-        // Le nom du PC survit à un changement d'adresse, mais tous les réseaux ne le connaissent pas : on l'essaie avant.
-        var script = byName is null || byAddress is null ? "" : $$"""
-            <script>fetch('http://{{authority.HostName}}:{{setup}}/alive',{mode:'no-cors',signal:AbortSignal.timeout(4000)}).then(()=>{document.getElementById('open').href='{{byName}}'}).catch(()=>{})</script>
+        // Une demande en HTTPS n'aboutit que si le téléphone fait confiance au certificat : la page le voit donc toute seule.
+        // Le nom du PC survit à un changement d'adresse, mais tous les réseaux ne le connaissent pas : on le préfère s'il répond.
+        var script = $$"""
+            <script>{const urls=[{{Js(byName)}},{{Js(byAddress)}}].filter(Boolean),say=document.getElementById('state');let done=false,busy=false;
+            const works=u=>fetch(u,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(4000)}).then(()=>u,()=>null);
+            const check=async()=>{if(done||busy||document.hidden)return;busy=true;const found=(await Promise.all(urls.map(works))).find(Boolean);busy=false;
+            if(!found)return;done=true;document.getElementById('open').href=found;document.body.classList.add('ok');say.textContent={{Js(L.T("Certificat actif. Il ne reste qu’à ajouter Clicky à l’écran d’accueil.", "The certificate works. Just add Clicky to your home screen."))}}};
+            check();setInterval(check,3000);document.addEventListener('visibilitychange',check)}</script>
             """;
         return Page("Clicky", $"""
             <h1>{L.T("Installe Clicky sur ce téléphone", "Install Clicky on this phone")}</h1>
             <p>{L.T("Clicky a besoin d’une connexion sûre avec ton PC pour garder l’écran allumé. C’est à faire une seule fois.", "Clicky needs a secure connection to your PC to keep the screen on. You only do this once.")}</p>
+            <p class="state" id="state" role="status">{L.T("Certificat pas encore actif. Cette page le verra toute seule.", "The certificate isn’t active yet. This page will notice on its own.")}</p>
             <ol>{trust}
             <li><h2>{L.T("Ajoute Clicky à l’écran d’accueil", "Add Clicky to your home screen")}</h2><p>{add}</p><p><a class="btn" id="open" href="{byAddress ?? byName}">{L.T("Ouvrir Clicky", "Open Clicky")}</a></p></li>
             <li><h2>{L.T("Saisis le code", "Type the code")}</h2><p>{L.T("Ouvre Clicky depuis sa nouvelle icône, puis saisis le code à 6 chiffres affiché sur ton PC.", "Open Clicky from its new icon, then type the 6-digit code shown on your PC.")}</p></li></ol>

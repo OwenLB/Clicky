@@ -29,6 +29,17 @@ watch(
   },
 )
 
+// L'appui se prépare dès que la tenue change : son dessin est déjà décodé quand le doigt se pose.
+let ready: HTMLImageElement | undefined
+watch(
+  () => props.mode,
+  (mode) => {
+    ready = new Image()
+    ready.src = spriteUrl(pressSprite(mode))
+  },
+  { immediate: true },
+)
+
 const key = computed(() => `${current.value}:${loops(current.value) ? 0 : nonce.value}`)
 </script>
 

@@ -20,6 +20,8 @@ export interface LinkOptions {
   firmware: string
   onMessage: (m: Message) => void
   onStatus: (s: LinkStatus) => void
+  /** Message réellement parti : l'écran peut en montrer l'effet sans attendre la réponse. */
+  onSent?: (m: ClientMessage) => void
   socketFactory?: (url: string) => SocketLike
 }
 
@@ -60,7 +62,9 @@ export class AgentLink {
   }
 
   send(m: ClientMessage): void {
-    if (this.status === 'online') this.socket?.send(encodeMessage(m))
+    if (this.status !== 'online' || !this.socket) return
+    this.socket.send(encodeMessage(m))
+    this.o.onSent?.(m)
   }
 
   private open(): void {

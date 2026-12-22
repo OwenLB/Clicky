@@ -188,8 +188,27 @@ public class SessionTests
         for (var load = 1; load <= 20; load++)
             rig.State.SetHw(new Hw(new CpuHw(load, 50), new GpuHw(), new RamHw()));
 
-        var hw = await channel.NextOfTypeAsync("hw");
-        Assert.Contains("\"load\":20", hw);
+        // Le premier changement part seul, tout de suite ; les suivants ensemble, à la fin de l'intervalle.
+        var received = 1;
+        while (!(await channel.NextOfTypeAsync("hw")).Contains("\"load\":20")) received++;
+        Assert.InRange(received, 1, 3);
+        channel.Close();
+        await run;
+        cts.Dispose();
+    }
+
+    [Fact]
+    public async Task Un_changement_isole_part_tout_de_suite()
+    {
+        var rig = new Rig();
+        var channel = new FakeChannel(AuthMode.None);
+        var (run, cts) = rig.Start(channel, new LinkTimings { SendInterval = TimeSpan.FromSeconds(30) });
+        channel.Send(Hello(null));
+        await channel.NextOfTypeAsync("snapshot");
+
+        channel.Send(Wire.Serialize(new Goto(Mode.Music, "now")));
+
+        Assert.Contains("\"screen\":\"now\"", await channel.NextOfTypeAsync("view"));
         channel.Close();
         await run;
         cts.Dispose();

@@ -8,13 +8,19 @@ public sealed record LinkTimings
 {
     public TimeSpan HelloTimeout { get; init; } = TimeSpan.FromSeconds(10);
 
-    /// <summary>Les changements fréquents (hw, view…) sont regroupés : au plus 4 envois par seconde.</summary>
+    /// <summary>
+    /// Un changement isolé part tout de suite ; ceux qui le suivent de près sont regroupés, au plus un envoi par
+    /// intervalle. 250 ms ménage la liaison série ; le téléphone a son propre réglage (<see cref="Phone"/>).
+    /// </summary>
     public TimeSpan SendInterval { get; init; } = TimeSpan.FromMilliseconds(250);
 
     public TimeSpan PingInterval { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>Sans rien recevoir pendant ce délai, la liaison est considérée coupée.</summary>
     public TimeSpan IdleTimeout { get; init; } = TimeSpan.FromSeconds(15);
+
+    /// <summary>Wi-Fi : le débit ne compte pas, la réponse au doigt si.</summary>
+    public static LinkTimings Phone { get; } = new() { SendInterval = TimeSpan.FromMilliseconds(50) };
 }
 
 /// <summary>
@@ -164,22 +170,25 @@ public sealed class ClientSession(
 
     private async Task WriterLoopAsync(CancellationToken ct)
     {
-        var nextFlush = Stopwatch.GetTimestamp();
+        long? lastFlush = null;
+        TimeSpan Remaining() => lastFlush is { } at ? timings.SendInterval - Stopwatch.GetElapsedTime(at) : TimeSpan.Zero;
         try
         {
             while (!ct.IsCancellationRequested)
             {
-                var remaining = timings.SendInterval - Stopwatch.GetElapsedTime(nextFlush);
-                await _signal.WaitAsync(remaining > TimeSpan.Zero ? remaining : TimeSpan.FromMilliseconds(1), ct);
+                // Rien en attente : on dort jusqu'au prochain changement. Sinon, au plus jusqu'à la fin de l'intervalle.
+                var remaining = Remaining();
+                await _signal.WaitAsync(
+                    !HasPending() ? Timeout.InfiniteTimeSpan : remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero, ct);
 
                 while (TryDequeueUrgent(out var urgent))
                     await WriteAsync(urgent, ct);
 
-                if (Stopwatch.GetElapsedTime(nextFlush) >= timings.SendInterval)
+                if (HasPending() && Remaining() <= TimeSpan.Zero)
                 {
                     foreach (var message in DrainPending())
                         await WriteAsync(message, ct);
-                    nextFlush = Stopwatch.GetTimestamp();
+                    lastFlush = Stopwatch.GetTimestamp();
                 }
             }
         }
@@ -210,6 +219,11 @@ public sealed class ClientSession(
     private bool TryDequeueUrgent(out string message)
     {
         lock (_queueGate) return _urgent.TryDequeue(out message!);
+    }
+
+    private bool HasPending()
+    {
+        lock (_queueGate) return _pendingOrder.Count > 0;
     }
 
     private List<string> DrainPending()

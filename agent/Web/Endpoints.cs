@@ -93,7 +93,7 @@ public static class Endpoints
             if (!http.WebSockets.IsWebSocketRequest) return Results.BadRequest();
             using var socket = await http.WebSockets.AcceptWebSocketAsync();
             var channel = new WebSocketLinkChannel(socket, $"ws {http.Connection.RemoteIpAddress}");
-            var session = new ClientSession(channel, state, input, auth, new LinkTimings(), loggers.CreateLogger("Clicky.Agent.Link.ws"));
+            var session = new ClientSession(channel, state, input, auth, LinkTimings.Phone, loggers.CreateLogger("Clicky.Agent.Link.ws"));
             using var end = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted, phones.Revoked);
             await session.RunAsync(end.Token);
             if (socket.State == WebSocketState.Open)
@@ -107,7 +107,13 @@ public static class Endpoints
         if (Directory.Exists(root))
         {
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) });
-            app.UseStaticFiles(new StaticFileOptions { FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) });
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)),
+                // assets/ : le nom change avec le contenu, le téléphone n'a jamais à redemander. Le reste se vérifie à chaque fois.
+                OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =
+                    c.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache",
+            });
         }
         else
         {

@@ -25,7 +25,8 @@ Le même protocole passe par les trois. Les hooks de Claude Code n'utilisent pas
 - `t` : type du message (voir plus bas). `d` : contenu. `d` vaut `null` quand le cahier le prévoit (`media`, `game`, `discord`, `perm` : « rien à afficher »).
 - Les clés sont courtes. Les champs facultatifs peuvent être absents ou `null` : les deux veulent dire « pas de valeur ».
 - Un message inconnu est ignoré (et journalisé), jamais une erreur fatale.
-- Cadence : l'agent envoie au plus 4 messages par seconde vers l'écran (sauf `perm`, immédiat).
+- Cadence : un changement isolé part tout de suite. Ceux qui suivent de près sont regroupés (le dernier de chaque type gagne), au plus un envoi toutes les 250 ms en série et TCP, toutes les 50 ms vers le téléphone. `perm` et `err` n'attendent jamais.
+- Affichage d'avance : l'application web montre tout de suite l'écran demandé par `goto` ou par `enc` sans `hold`, puis suit la `view` de l'agent. Sans confirmation après 1,5 s, elle revient à l'écran de l'agent, qui garde le dernier mot. `keys` est toujours envoyé après la `view` à laquelle il se rapporte.
 
 ## Connexion et authentification
 

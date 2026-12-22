@@ -5,8 +5,8 @@ import { redeem, takeOtpFromUrl, tokenStorage } from './link/pairing'
 import { SCREENS, type Mode } from './protocol/messages'
 import { SwipeGesture } from './input/swipe'
 import { mascotPosition, screenFor } from './screens'
-import { outfitFor } from './sprites'
-import { model, receive } from './store'
+import { outfitFor, warmSprites } from './sprites'
+import { model, predict, receive } from './store'
 import Clicky from './ui/Clicky.vue'
 import Header from './ui/Header.vue'
 import type { IconName } from './ui/KeyIcon.vue'
@@ -34,6 +34,7 @@ function connect(token: string) {
     token,
     firmware: FIRMWARE,
     onMessage: receive,
+    onSent: predict,
     onStatus: (s) => {
       model.status = s
       if (s === 'rejected') {
@@ -90,7 +91,7 @@ onBeforeUnmount(() => {
   link?.stop()
 })
 
-// ── Entrées : tout part vers l'agent, qui décide ───────────────────────────
+// ── Entrées : tout part vers l'agent, qui décide (un changement d'écran s'affiche d'avance, voir store.ts) ───────────────────────────
 const view = computed(() => model.snapshot?.view)
 const screen = computed(() => (view.value ? screenFor(view.value) : null))
 const mascotAt = computed(() => (screen.value ? mascotPosition(screen.value.column) : { left: 0, top: 0 }))
@@ -111,6 +112,8 @@ const tones = computed(() => {
   if (view.value?.mode !== 'discord' || view.value.screen !== 'voice' || !d) return undefined
   return [d.mute ? 'cut' : 'ok', d.deaf ? 'cut' : 'ok'] as const
 })
+// Une fois connecté, les dessins de Clicky se chargent en fond : plus rien à télécharger au moment d'un geste.
+watch(online, (on) => on && void warmSprites())
 const asleep = computed(() => online.value && model.snapshot!.power.on === false)
 
 function wake() {
@@ -181,6 +184,10 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible
 
 const swipe = new SwipeGesture()
 function swipeDown(e: PointerEvent) { swipe.down(e.clientX, e.clientY, performance.now()) }
+function swipeMove(e: PointerEvent) {
+  const s = swipe.move(e.clientX, e.clientY, performance.now())
+  if (s) turn(s.delta, s.hold)
+}
 function swipeUp(e: PointerEvent) {
   const s = swipe.up(e.clientX, e.clientY, performance.now())
   if (s) turn(s.delta, s.hold)
@@ -194,6 +201,7 @@ function swipeUp(e: PointerEvent) {
         class="stagewrap"
         :style="{ width: 800 * scale + 'px', height: 480 * scale + 'px' }"
         @pointerdown="swipeDown"
+        @pointermove="swipeMove"
         @pointerup="swipeUp"
         @pointercancel="swipe.cancel()"
       >

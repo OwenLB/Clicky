@@ -57,3 +57,18 @@ export function durationMs(name: string): number {
 export function loops(name: string): boolean {
   return animations[name]?.loop ?? true
 }
+
+let warmed = false
+/** Télécharge d'avance tous les dessins, un par un pour laisser passer le reste ; le navigateur les garde. */
+export async function warmSprites(fetcher: typeof fetch = fetch): Promise<void> {
+  if (warmed) return
+  warmed = true
+  for (const url of byName.values()) {
+    try {
+      await (await fetcher(url)).blob()
+    } catch {
+      warmed = false // liaison coupée : on reprendra à la prochaine connexion
+      return
+    }
+  }
+}

@@ -21,9 +21,22 @@ export class SwipeGesture {
     this.t0 = t
   }
 
+  /** Pendant le geste : un balayage horizontal compte dès qu'il est net, sans attendre que le doigt se lève. */
+  move(x: number, y: number, t: number): Swipe | null {
+    if (!this.active) return null
+    const s = this.read(x, y, t)
+    if (!s || s.hold) return null // vertical : la longueur finale donne le nombre de crans
+    this.active = false
+    return s
+  }
+
   up(x: number, y: number, t: number): Swipe | null {
     if (!this.active) return null
     this.active = false
+    return this.read(x, y, t)
+  }
+
+  private read(x: number, y: number, t: number): Swipe | null {
     const dx = x - this.x0
     const dy = y - this.y0
     const [long, short] = Math.abs(dx) > Math.abs(dy) ? [Math.abs(dx), Math.abs(dy)] : [Math.abs(dy), Math.abs(dx)]

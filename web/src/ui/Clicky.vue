@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Clicky : un SVG animé par animation, joué par un <img> (net à toutes les tailles).
 // L'animation d'appui se joue par-dessus à chaque appui sur une touche, puis on revient à l'animation de l'agent.
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import type { Anim } from '../protocol/messages'
 import { durationMs, loops, pressSprite, spriteFor, spriteUrl, type Outfit } from '../sprites'
 
@@ -41,17 +41,36 @@ watch(
 )
 
 const key = computed(() => `${current.value}:${loops(current.value) ? 0 : nonce.value}`)
+
+// L'ancien dessin reste en place tant que le nouveau n'est pas prêt : Clicky ne disparaît jamais entre deux tenues.
+interface Layer { id: number; src: string; ready: boolean }
+let nextId = 0
+const layers = shallowRef<Layer[]>([])
+watch(
+  key,
+  () => {
+    // Un dessin encore invisible et déjà dépassé ne sert plus à rien.
+    layers.value = [...layers.value.filter((l) => l.ready), { id: nextId++, src: spriteUrl(current.value), ready: false }]
+  },
+  { immediate: true },
+)
+async function loaded(id: number, e: Event) {
+  await (e.target as HTMLImageElement).decode?.().catch(() => {})
+  if (layers.value.some((l) => l.id === id)) layers.value = layers.value.filter((l) => l.id >= id).map((l) => (l.id === id ? { ...l, ready: true } : l))
+}
 </script>
 
 <template>
   <img
-    :key="key"
+    v-for="l in layers"
+    :key="l.id"
     class="clicky"
-    :src="spriteUrl(current)"
-    :style="{ left: left + 'px', top: top + 'px' }"
+    :src="l.src"
+    :style="{ left: left + 'px', top: top + 'px', opacity: l.ready ? 1 : 0 }"
     width="128"
     height="128"
     alt=""
     draggable="false"
+    @load="loaded(l.id, $event)"
   />
 </template>

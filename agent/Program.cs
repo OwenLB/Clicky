@@ -21,8 +21,15 @@ using Microsoft.Extensions.Options;
 // dotnet run -- probes [--out fichier] : liste les sondes matérielles puis quitte.
 if (args.FirstOrDefault() == "probes") return Probes.Run(args.Skip(1).ToArray());
 
-// dotnet run -- discord-login : enregistre l'application Discord dans le coffre Windows puis quitte.
-if (args.FirstOrDefault() == "discord-login") return DiscordLogin.Run(new WindowsCredentialStore());
+// Menu Démarrer « Connecter Discord », ou dotnet run -- discord-login : enregistre l'application Discord dans le coffre Windows puis quitte.
+if (args.FirstOrDefault() == "discord-login")
+{
+    L.Choose(UserSettings.Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clicky")).Lang);
+    var ownWindow = Windowless.OpenConsole();
+    var code = DiscordLogin.Run(new WindowsCredentialStore());
+    if (ownWindow) { Console.WriteLine(L.T("Appuie sur Entrée pour fermer.", "Press Enter to close.")); Console.ReadLine(); }
+    return code;
+}
 
 // Redémarré par la page de réglages : attendre que l'ancien ait rendu ses ports.
 if (args.FirstOrDefault() == "wait") { Windowless.WaitFor(args.ElementAtOrDefault(1)); args = args.Skip(2).ToArray(); }

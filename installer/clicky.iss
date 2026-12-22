@@ -37,6 +37,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 fr.Claude=Connecter Claude Code
 en.Claude=Connect Claude Code
+fr.Discord=Connecter Discord
+en.Discord=Connect Discord
 fr.ClaudeRun=Connecter Claude Code (ajoute les hooks de Clicky aux tiens, après une sauvegarde)
 en.ClaudeRun=Connect Claude Code (adds Clicky's hooks to yours, after a backup)
 fr.OpenRun=Ouvrir Clicky et relier mon téléphone
@@ -62,6 +64,7 @@ Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\Clicky"; Filename: "{app}\Clicky.Agent.exe"; Parameters: "open"; WorkingDir: "{app}"
 Name: "{group}\{cm:Claude}"; Filename: "powershell.exe"; Parameters: "-NoProfile -NoExit -ExecutionPolicy Bypass -File ""{app}\hooks\install.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\Clicky.Agent.exe"
+Name: "{group}\{cm:Discord}"; Filename: "{app}\Clicky.Agent.exe"; Parameters: "discord-login"; WorkingDir: "{app}"
 ; Même nom que le raccourci d'autostart.ps1 : une seule version démarre avec Windows.
 Name: "{userstartup}\Clicky"; Filename: "{app}\Clicky.Agent.exe"; WorkingDir: "{app}"
 

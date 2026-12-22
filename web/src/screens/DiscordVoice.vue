@@ -24,7 +24,7 @@ watch(
           <div class="one server">{{ d.server ?? t('Appel privé', 'Private call') }}</div>
           <div class="one mu channel">{{ d.channel }}</div>
         </div>
-        <div class="count"><span class="num">{{ d.members.length }}</span><span class="mu"> {{ t('en vocal', 'in voice') }}</span></div>
+        <div class="count"><span class="num">{{ d.members.length }}</span><span class="mu">{{ t(' en vocal', ' in voice') }}</span></div>
       </template>
       <div v-else class="mu">{{ t('Tu n’es dans aucun salon', 'You are not in a channel') }}</div>
     </div>
@@ -46,7 +46,7 @@ watch(
   </template>
   <div v-else class="pc card" style="left:210px;top:56px;width:566px;height:344px">
     <div class="mu" style="margin-top:130px;text-align:center">{{ t('Discord non connecté', 'Discord not connected') }}</div>
-    <div class="mu" style="font-size:12px;margin-top:8px;text-align:center">{{ t('Ouvre Discord. Première fois : guide sur github.com/OwenLB/Clicky.', 'Open Discord. First time: see the guide on github.com/OwenLB/Clicky.') }}</div>
+    <div class="mu" style="font-size:12px;margin-top:8px;text-align:center">{{ t('Ouvre Discord. Première fois : menu Démarrer, « Connecter Discord ».', 'Open Discord. First time: Start menu, “Connect Discord”.') }}</div>
   </div>
 </template>
 

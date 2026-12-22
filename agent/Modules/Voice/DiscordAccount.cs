@@ -118,18 +118,19 @@ public static class DiscordLogin
 {
     public static int Run(ISecretStore store)
     {
-        Console.Write("Client ID de ton application Discord : ");
+        Console.WriteLine(L.T("Guide : https://github.com/OwenLB/Clicky/blob/main/README.fr.md#discord", "Guide: https://github.com/OwenLB/Clicky#discord"));
+        Console.Write(L.T("Client ID de ton application Discord : ", "Client ID of your Discord application: "));
         var id = Console.ReadLine()?.Trim() ?? "";
-        Console.Write("Client Secret (rien ne s'affiche) : ");
+        Console.Write(L.T("Client Secret (rien ne s'affiche) : ", "Client Secret (nothing shows as you type): "));
         var secret = ReadHidden().Trim();
         Console.WriteLine();
         if (id.Length == 0 || !id.All(char.IsDigit) || secret.Length == 0)
         {
-            Console.Error.WriteLine("Le Client ID est un nombre et le Secret ne peut pas être vide : rien n'a été enregistré.");
+            Console.Error.WriteLine(L.T("Le Client ID est un nombre et le Secret ne peut pas être vide : rien n'a été enregistré.", "The Client ID is a number and the Secret can't be empty: nothing was saved."));
             return 1;
         }
         store.Set(DiscordSecrets.App, new DiscordApp(id, secret));
-        Console.WriteLine("Enregistré dans le Gestionnaire d'identifiants Windows. Relance l'agent, Discord ouvert, et accepte la fenêtre d'autorisation.");
+        Console.WriteLine(L.T("Enregistré dans le Gestionnaire d'identifiants Windows. Ouvre Discord, quitte Clicky puis relance-le, et accepte la fenêtre d'autorisation.", "Saved in Windows Credential Manager. Open Discord, quit Clicky and start it again, then accept the authorisation window."));
         return 0;
     }
 

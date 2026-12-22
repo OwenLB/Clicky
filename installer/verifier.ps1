@@ -25,6 +25,11 @@ $back = Get-Content $settings -Raw | ConvertFrom-Json
 Check ($back.hooks.Stop.Count -eq 1 -and -not $back.hooks.PermissionRequest) 'les hooks se retirent'
 Check ($back.statusLine.command -eq "echo 'salut'") 'ta barre de statut revient'
 
+$login = Start-Process "$app\Clicky.Agent.exe" 'discord-login' -PassThru
+Start-Sleep 4
+Check (-not $login.HasExited) 'la connexion a Discord attend une saisie dans sa fenetre'
+$login.Kill()
+
 Start-Process "$app\Clicky.Agent.exe" -WorkingDirectory $app
 node "$PSScriptRoot\verifier.mjs"
 if ($LASTEXITCODE -ne 0) {

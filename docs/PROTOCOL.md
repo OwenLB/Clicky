@@ -41,7 +41,7 @@ L'appairage passe par HTTPS sur le port 7893, seulement si on est sur le PC (`12
 
 | Requête | Rôle |
 | --- | --- |
-| `GET https://127.0.0.1:7893/pair` (depuis le PC uniquement) | page avec un QR code et un code à 6 chiffres, à usage unique, valables 2 minutes |
+| `GET http://127.0.0.1:7891/pair` (depuis le PC uniquement) | page avec un QR code et un code à 6 chiffres, à usage unique, valables 2 minutes |
 | `POST /api/pair` `{ "code": "123456" }` ou `{ "otp": "<jeton du QR>" }` | échange le code contre un jeton de session `{ "token": "…" }` ; le code est consommé |
 
 Le jeton de session est gardé par le téléphone, envoyé dans `hello.token`, et peut être révoqué par l'agent. Trop d'essais ratés bloquent l'appairage quelques minutes.

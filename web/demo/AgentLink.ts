@@ -21,7 +21,7 @@ const CATALOG: Record<ScreenId, [title: string, keys: string[], primary: number,
   'discord/voice': [t('Vocal', 'Voice'), [t('Micro', 'Mic'), t('Sourdine', 'Deafen'), t('Rejoindre', 'Rejoin'), t('Quitter', 'Leave')], 0, t('Défiler ▲▼', 'Scroll ▲▼')],
   'discord/sounds': ['Soundboard', [t('Son 1', 'Sound 1'), t('Son 2', 'Sound 2'), t('Son 3', 'Sound 3'), t('Son 4', 'Sound 4')], 0, 'Page ▲▼'],
   'game/match': [t('Partie', 'Match'), ['Clip', '—', '—', '—'], 1, '—'],
-  'music/now': [t('Lecture', 'Play'), [t('Préc.', 'Prev'), t('Lecture', 'Play'), t('Suiv.', 'Next'), t('Aléatoire', 'Shuffle')], 2, '—'],
+  'music/now': [t('Lecture', 'Now playing'), [t('Préc.', 'Prev'), t('Lecture', 'Play'), t('Suiv.', 'Next'), t('Aléatoire', 'Shuffle')], 2, '—'],
   'pc/overview': [t("Vue d'ensemble", 'Overview'), [t('Courbes 10 min', '10 min graph'), t('Gestionnaire', 'Task Manager'), t('Enregistrer', 'Record'), '—'], 0, '—'],
   'pc/cooling': [t('Refroidissement', 'Cooling'), ['—', t('Gestionnaire', 'Task Manager'), t('Enregistrer', 'Record'), '—'], 0, '—'],
 }

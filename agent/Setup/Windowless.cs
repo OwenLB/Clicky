@@ -47,6 +47,17 @@ public static class Windowless
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { }
     }
 
+    /// <summary>Donne une fenêtre de texte au programme installé, qui n'en a pas. Faux s'il en a déjà une.</summary>
+    public static bool OpenConsole()
+    {
+        if (!Is || !AllocConsole()) return false;
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        return true;
+    }
+
     [DllImport("kernel32.dll")]
     private static extern nint GetConsoleWindow();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool AllocConsole();
 }

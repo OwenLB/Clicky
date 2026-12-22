@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clicky: turn your phone into a companion for your Windows PC</title>
+<meta name="claude:search" content="Landing page for Clicky, a desk companion for Windows PCs shown on a phone. Try the real app with sample data, see its seven modules, AUTO mode and how to install it. Light and dark themes, orange accent, keyboard keys.">
+<meta name="description" content="Put your phone next to your keyboard: Clicky shows Claude Code, Discord, your music, your games and PC temperatures. Free, open source, no account.">
+<link rel="canonical" href="https://clicky-companion.netlify.app/en/">
+<link rel="alternate" hreflang="fr" href="https://clicky-companion.netlify.app/">
+<link rel="alternate" hreflang="en" href="https://clicky-companion.netlify.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://clicky-companion.netlify.app/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clicky">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Clicky: turn your phone into a companion for your Windows PC">
+<meta property="og:description" content="Put your phone next to your keyboard: Clicky shows Claude Code, Discord, your music, your games and PC temperatures. Free, open source, no account.">
+<meta property="og:url" content="https://clicky-companion.netlify.app/en/">
+<meta property="og:image" content="https://clicky-companion.netlify.app/img/share-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clicky, your PC’s companion, on your phone">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Clicky", "alternateName": "Clicky, desk companion", "url": "https://clicky-companion.netlify.app/en/", "inLanguage": "en"}, {"@type": "SoftwareApplication", "name": "Clicky", "url": "https://clicky-companion.netlify.app/en/", "description": "Put your phone next to your keyboard: Clicky shows Claude Code, Discord, your music, your games and PC temperatures. Free, open source, no account.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": "en", "image": "https://clicky-companion.netlify.app/img/share-en.png", "license": "https://opensource.org/license/mit", "downloadUrl": "https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<script>
+// Thème choisi sur la page, sinon celui de l'appareil. Posé avant le premier affichage.
+{let t;try{t=localStorage.getItem('theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}
+</script>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--surface:#101010;--bd:#282828;--dim:#484848;--mu:#A0A0A0;--ink:#F0E8D8;--or:#FF7A2F;--ok:#48DC80;--err:#F84848;
+--soft:#D2CABB;--ort:var(--or);--alt:#101010;--step:#202020;--k-line:#404040;--k-fill:#202020;--k-hover:#2c2c2c;--k-edge:#141414;--o-line:var(--or);--o-fill:#281810;--o-hover:#3a2214;--o-edge:#783010;--o-ink:var(--or);
+--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+--px:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+/* thème clair ; l'application dans le téléphone reste noire, comme la vraie */
+[data-theme=light]{color-scheme:light;--bg:#F7F2E8;--surface:#FFFDF8;--bd:#DDD3C1;--dim:#B3A892;--mu:#665D50;--ink:#17130E;
+--soft:#463F35;--ort:#A63F08;--alt:#ECE4D4;--step:#FFFDF8;--k-line:#C6BAA4;--k-fill:#FFFDF8;--k-hover:#F6EEDF;--k-edge:#DACFBA;--o-line:#D9550F;--o-fill:#FFE4D2;--o-hover:#FFD6BC;--o-edge:#F2A67A;--o-ink:#8F3605}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1{font-size:clamp(36px,4.6vw,58px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance;max-width:20ch}
+h3{font-size:19px;line-height:1.25}
+.lead{color:var(--mu);max-width:56ch}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+img.c{display:block;image-rendering:pixelated}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* cartes et touches : coins en escalier */
+.pc{position:relative;isolation:isolate;clip-path:var(--px);background:var(--line,var(--bd))}
+.pc::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:var(--px);background:var(--fill,var(--surface))}
+.key{--line:var(--k-line);--fill:var(--k-fill);border:0;color:var(--ink);font:700 15px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 20px 16px;touch-action:manipulation}
+.key::after{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:6px;z-index:-1;background:var(--edge,var(--k-edge))}
+.key.o{--line:var(--o-line);--fill:var(--o-fill);--edge:var(--o-edge);color:var(--o-ink)}
+.key.ok{--line:var(--ok);--fill:#0f2418;--edge:#1f6b3d;color:var(--ok)}.key.cut{--line:var(--err);--fill:#2a1010;--edge:#7a2020;color:var(--err)}
+.key:hover{--fill:var(--k-hover)}.key.o:hover{--fill:var(--o-hover)}
+.key:active{transform:translateY(3px)}.key:active::after{height:2px}
+.key:focus-visible{outline:0;--line:var(--ink)}
+
+nav{position:relative;z-index:2;display:flex;align-items:center;gap:8px 28px;padding:14px max(5vw,16px);font-weight:600;font-size:15px}
+nav a{text-decoration:none;padding:11px 0}nav a:hover{color:var(--ort)}
+nav .key{min-height:44px;width:46px;padding:4px 0 10px}nav .key svg{width:20px;height:20px;fill:currentColor}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
+nav .me{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;margin-right:auto;padding:0}
+
+/* accueil : Clicky au centre, debout sur le téléphone, devant un clavier géant */
+.hero{position:relative;padding:clamp(12px,2vw,28px) max(5vw,16px) clamp(56px,7vw,96px)}
+#board{position:absolute;left:0;top:-84px;width:100%;height:calc(100% + 84px)}
+.hero .in{position:relative;max-width:1240px}
+.hero header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,2.5vw,40px);align-items:center}
+.hero h1{font-size:clamp(28px,3.9vw,54px)}.hero h1,.hero header div{padding-bottom:28px}.hero header .go{padding:0}
+.hero .lead{color:var(--soft)}
+#star{--s:clamp(190px,25vw,320px);width:var(--s);height:var(--s);margin-bottom:calc(var(--s)*-.05);align-self:end;position:relative;z-index:1;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+#star img{width:100%;height:100%}
+.hero .phone{max-width:1120px;margin-inline:auto}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.note{font-size:14px;color:var(--soft);margin:22px auto 0;text-align:center;max-width:80ch}
+
+/* un téléphone en paysage : écran de 852 × 393, mis à l'échelle par le script */
+.phone{position:relative;border-radius:calc(66px*var(--k,1));padding:calc(11px*var(--k,1));background:#000;border:calc(4px*var(--k,1)) solid #5a5754;box-shadow:inset 0 0 0 1px #2a2826}
+.phone::before,.phone::after{content:"";position:absolute;background:#5a5754;height:calc(4px*var(--k,1));top:calc(-8px*var(--k,1))}
+.phone::before{left:19%;width:5%;box-shadow:calc(66px*var(--k,1)) 0 #5a5754}.phone::after{left:36%;width:3%;opacity:0}
+.view{position:relative;overflow:hidden;background:#000}
+.phone .view{aspect-ratio:852/393;border-radius:calc(55px*var(--k,1))}
+.view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;transform:scale(var(--k,1));background:#000}
+.phone iframe{width:852px;height:393px}
+.isle{position:absolute;left:calc(18px*var(--k,1));top:50%;width:calc(22px*var(--k,1));height:calc(22px*var(--k,1));transform:translateY(-50%);border-radius:99px;background:#101418;border:calc(3px*var(--k,1)) solid #1e1e1e;pointer-events:none}
+.tabs{display:none}
+.tabs button{min-height:46px;border:2px solid var(--bd);border-radius:8px;background:var(--surface);color:var(--mu);font:700 13px/1 var(--mono);cursor:pointer;touch-action:manipulation}
+.tabs .on{background:var(--or);border-color:var(--or);color:#000}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+
+/* les modules : le champ orange */
+.mods{background:var(--or);color:#000}
+.mhead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.who7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:36px 0 20px}
+/* la progression : une seule barre en carrés, comme dans l'application ; elle repart à zéro à chaque module */
+#bar{height:10px;margin:0 0 36px;--sq:repeating-linear-gradient(90deg,#000 0 calc(2.5% - 3px),#0000 calc(2.5% - 3px) 2.5%);-webkit-mask:var(--sq);mask:var(--sq);background:linear-gradient(#000,#000) 0/var(--p,0%) 100% no-repeat #00000030}
+.who7 button{border:0;background:none;color:#000;font:700 15px/1.2 Inter,system-ui,sans-serif;padding:12px 4px 14px;cursor:pointer;touch-action:manipulation}
+.who7 img{width:min(116px,88%);height:auto;aspect-ratio:1;margin:0 auto 8px}
+.who7 button:hover{background:#0000001c;clip-path:var(--px)}
+.who7 .on,.who7 .on:hover{background:#000;color:#F0E8D8;clip-path:var(--px)}
+.mods :focus-visible{outline-color:#000}.who7 .on:focus-visible{text-decoration:underline}
+.mod{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:start}
+/* tous les textes occupent la même case : la page ne bouge pas quand ça défile */
+#about{display:grid}.mod article{grid-area:1/1}.mod article[hidden]{display:block;visibility:hidden}
+.mod h3{font-size:clamp(26px,2.7vw,36px);line-height:1.1;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.mod p{margin-top:16px;font-weight:500;max-width:52ch}
+.mod article a{font-weight:700;text-underline-offset:3px}.mod li{border-top:2px solid #000;padding:10px 0;font-size:16px}.mod ul{margin-top:22px}.mod li b{display:block}
+.mod .small{font-size:14px;margin-top:4px}
+.screen{clip-path:var(--px);background:#000;padding:10px}
+.screen .view{aspect-ratio:800/480}.screen iframe{width:800px;height:480px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;min-height:52px}
+.pick .key{font-size:14px;min-height:48px}.pick .o{--line:#000}
+
+/* AUTO */
+.auto{background:var(--alt)}
+.auto .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.auto .lead{margin-top:18px}
+.side{width:clamp(150px,17vw,220px);height:auto;margin-top:26px}
+.steps li{width:calc(100% - var(--i)*6.5%);background:var(--step);border-bottom:6px solid var(--bg);border-left:6px solid var(--dim);padding:12px 18px;display:flex;flex-wrap:wrap;gap:0 16px;align-items:baseline;justify-content:space-between}
+.steps li:first-child{background:var(--or);border-left-color:var(--or);color:#000}
+.steps b{font-size:18px}.steps span{font-size:15px;color:var(--mu)}.steps li:first-child span{color:#000}
+
+/* installation */
+.setup .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(32px,5vw,80px);align-items:start}
+.need{margin:26px 0 30px;display:grid;gap:14px}.need b{display:block}.need li{color:var(--mu)}.need b{color:var(--ink)}
+.term{padding:8px 0 20px}.term+.term{margin-top:16px}
+.term header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px 6px 22px;font-weight:700}
+.term .key{min-height:44px;font-size:14px;padding:6px 14px 12px}
+.term pre{margin:0;padding:6px 22px;overflow-x:auto;font:15px/1.75 var(--mono);color:var(--ink)}
+
+/* chez toi */
+.home{border-top:1px solid var(--bd)}
+.home .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,6vw,88px);align-items:center}
+.home img{width:clamp(176px,24vw,300px);height:auto}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}.facts p{color:var(--mu);font-size:16px;margin-top:6px}
+.do{list-style:none;padding:0;margin:0;counter-reset:n}.do li{counter-increment:n}.do b::before{content:counter(n) ". ";color:var(--ort)}.setup .small{margin-top:16px}
+.faq{border-top:1px solid var(--bd)}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;margin-top:32px}.qa p{color:var(--mu);font-size:16px;margin-top:6px}
+footer{border-top:1px solid var(--bd);padding:32px max(5vw,16px) 48px;color:var(--mu);font-size:14px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:70ch}footer a{display:inline-block;padding:4px 0;color:var(--ink)}
+
+@media(max-width:860px){.mod,.auto .in,.setup .in{grid-template-columns:minmax(0,1fr)}.who7{grid-template-columns:repeat(4,minmax(0,1fr));margin-block:28px 18px}#bar{margin-bottom:26px;--sq:repeating-linear-gradient(90deg,#000 0 calc(5% - 3px),#0000 calc(5% - 3px) 5%)}.mod>div:last-child{order:-1}.pick{min-height:112px;align-content:start}.facts{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:640px){
+nav{gap:0 18px}nav .sm{display:none}
+.hero header{grid-template-columns:minmax(0,1fr);gap:14px}.hero h1{font-size:36px;padding:0}.hero header>div{padding:0}#star{justify-self:center;order:3}
+.hero .phone{margin-inline:-8px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+.screen{margin-inline:-8px;padding:6px}
+.steps li{width:calc(100% - var(--i)*2.5%)}.home .in{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.key:active{transform:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="me" href="#haut"><img class="c" src="/clicky/mode_home.svg" width="44" height="44" alt="">Clicky</a>
+  <a class="sm" href="#modules">Modules</a>
+  <a class="sm" href="#auto">AUTO mode</a>
+  <a href="#install">Install</a>
+  <a href="https://github.com/OwenLB/Clicky">GitHub</a>
+  <a href="/" hreflang="fr" lang="fr" title="Français">FR</a>
+  <button class="key pc" id="theme"><svg class="sun" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h3v1h1v3H7v1H4V7H3V4h1zM5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9z"/></svg><svg class="moon" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1H5v1H4v3h1v1h1v1h3V7h1v2H9v1H4V9H3V8H2V7H1V4h1V3h1V2h1z"/></svg></button>
+</nav>
+
+<main id="haut">
+<section class="hero"><canvas id="board" aria-hidden="true"></canvas><div class="in">
+  <header>
+    <h1>Clicky, your PC’s companion, on your phone</h1>
+    <button id="star" aria-label="Press Clicky"><img class="c" src="/clicky/mode_home.svg" width="320" height="320" alt=""></button>
+    <div>
+      <p class="lead">He lives on your phone, next to the keyboard. He follows what you do on your Windows PC, shows what matters and hands you four keys to act on it.</p>
+      <div class="go"><a class="key pc o" href="#install">Install Clicky</a><a class="key pc" href="https://github.com/OwenLB/Clicky">See the code</a></div>
+    </div>
+  </header>
+  <div class="phone"><div class="view"><iframe id="demo" src="/app/index.html?lang=en" title="The Clicky app, with sample data"></iframe><span class="isle"></span></div></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Modules"></div>
+  <p class="note">This is the real app, and Clicky changes outfit with it: tap the modules, the four keys, the dots at the top, or swipe. The data is made up, and the calendar and tasks on HOME aren’t connected to a real calendar yet.</p>
+</div></section>
+
+<section class="mods band" id="modules"><div class="in">
+  <div class="mhead"><h2>Clicky has an outfit for every moment</h2><button class="key pc" id="play"></button></div>
+  <div class="who7" id="who" role="group" aria-label="Choose a module"></div>
+  <div id="bar" aria-hidden="true"></div>
+  <div class="mod">
+    <div id="about">
+      <article><h3>When Claude waits, Clicky lets you know</h3><p>His eyes go wide and he jumps ahead of everything else, with the full command and its risk level. He never allows anything for you: with no answer, the question goes back to the terminal.</p><ul><li><b>The session, live</b>Claude Code’s current action, context and quotas.</li><li><b>Files changed</b>With lines added and removed.</li><li><b>Mute</b>One key, and requests stay in the terminal.</li></ul><p><a href="/en/approve-claude-code-from-phone/">Approve Claude Code from your phone</a></p></article>
+      <article hidden><h3>Clicky shows who’s talking</h3><p>Everyone keeps their place, and their outline lights up when they speak. Clicky follows your mic too: he goes quiet when you’re muted and hears nothing when you’re deafened.</p><ul><li><b>Mic and deafen</b>Green when open, red when cut.</li><li><b>Your soundboard</b>Your own sounds, four per page, on any server.</li><li><b>Before you start</b>You need a small Discord application of your own, which Discord may refuse, and a virtual audio cable for others to hear your sounds.</li></ul></article>
+      <article hidden><h3>Clicky nods along to the music</h3><p>He reads what Windows already knows about the current track. Spotify, YouTube or another player: no account to connect.</p><ul><li><b>The progress bar</b>Drag it to move forward or back.</li><li><b>Two players at once</b>You choose which one he follows.</li><li><b>The right keys</b>What the player doesn’t allow is greyed out.</li></ul></article>
+      <article hidden><h3>Clicky plays the match with you</h3><p>On League of Legends, one screen follows it all: champ select, the match, then the summary. It shows no player names and gives no advice.</p><ul><li><b>In champ select</b>Bans, picks or the bench, depending on the mode.</li><li><b>In game</b>Kills, CS, gold, vision and the latest event.</li><li><b>Clip</b>One key triggers your capture software.</li></ul></article>
+      <article hidden><h3>Clicky focuses with you</h3><p>25 minutes of work, 5 of break, and a long break after four sessions. He ties his headband and frowns, then takes out his mug at break time.</p><ul><li><b>Adjust as you go</b>5 more minutes, skip or stop.</li><li><b>The length</b>Swipe up or down to set it to the minute.</li><li><b>End of a session</b>Clicky celebrates.</li></ul></article>
+      <article hidden><h3>Clicky watches for overheating</h3><p>CPU, graphics card, memory and fans, live. If it gets hot enough to slow down, a red alert covers whatever is on screen.</p><ul><li><b>Graphs</b>Over the last minute or the last ten.</li><li><b>Recording</b>Keep a session’s readings to study them later.</li><li><b>Good to know</b>Windows often keeps the CPU temperature for administrators.</li></ul></article>
+      <article hidden><h3>Clicky waits for you with a coffee</h3><p>When nothing special is going on, he comes back here: time, date and weather.</p><ul><li><b>Deep work</b>One key starts a session.</li><li><b>Sleep</b>The screen goes black. Touch it to wake Clicky.</li><li><b>Not there yet</b>The calendar and tasks shown here aren’t connected to a real calendar yet.</li></ul></article>
+    </div>
+    <div><div class="screen"><div class="view"><iframe id="one" src="/app/index.html?lang=en#dev/perm" loading="lazy" title="The chosen module’s screen, with sample data"></iframe></div></div>
+      <div class="pick" id="pick"></div></div>
+  </div>
+</div></section>
+
+<section class="auto band" id="auto"><div class="in">
+  <div><h2>In AUTO, Clicky picks the screen for you</h2><p class="lead">What you’re doing comes before what runs in the background. Touch the screen and Clicky leaves you in charge for 30 seconds. You can also lock it.</p><img class="c side" src="/clicky/think.svg" width="220" height="220" alt="Clicky thinking" loading="lazy"></div>
+  <ol class="steps">
+    <li style="--i:0"><b>Claude needs your answer</b><span>always first, even when locked</span></li>
+    <li style="--i:1"><b>A match is running</b><span>champ select, game, summary</span></li>
+    <li style="--i:2"><b>The timer is running</b><span>2 min if paused</span></li>
+    <li style="--i:3"><b>You join a voice channel</b><span>for 30 s</span></li>
+    <li style="--i:4"><b>Claude is working</b><span>and 30 s after</span></li>
+    <li style="--i:5"><b>You stay in voice</b></li>
+    <li style="--i:6"><b>Music is playing</b></li>
+    <li style="--i:7"><b>Nothing special: HOME</b></li>
+  </ol>
+</div></section>
+
+<section class="setup band" id="install"><div class="in">
+  <div>
+    <h2>Install Clicky on your PC</h2>
+    <ul class="need">
+      <li><b>Windows 10 or 11</b>Clicky runs there in the background</li>
+      <li><b>A phone on the same network</b>iPhone or Android, no app store needed</li>
+    </ul>
+    <div class="go"><a class="key pc o" href="https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe">Download for Windows</a></div>
+    <p class="small">Free and open source, MIT licence. 43 MB.</p>
+  </div>
+  <div>
+    <ol class="need do">
+      <li><b>Open Clicky-Setup.exe</b>Windows asks for your consent once, for the firewall.</li>
+      <li><b>Scan the QR code</b>Your phone guides you: install a certificate, then add Clicky to your home screen.</li>
+      <li><b>Type the 6-digit code</b>It shows on your PC. Turn the phone sideways, you’re ready.</li>
+    </ol>
+    <p class="small">Seeing “Windows protected your PC”? The program isn’t signed, because signing costs money. Choose More info → Run anyway. <a href="https://github.com/OwenLB/Clicky#troubleshooting">Help and details</a></p>
+  </div>
+</div></section>
+
+<section class="home band"><div class="in">
+  <img class="c" src="/clicky/mode_break.svg" width="300" height="300" alt="Clicky on a break, coffee in hand" loading="lazy">
+  <div><h2>Clicky keeps it between your PC and your phone</h2>
+    <div class="facts">
+      <div><h3>No Clicky account</h3><p>No server of ours. Clicky only contacts Open-Meteo for the weather, and Discord if you turn it on.</p></div>
+      <div><h3>Paired phone</h3><p>A one-time code, then an encrypted link. One button forgets all phones.</p></div>
+      <div><h3>Open source</h3><p>The agent, the app and Clicky’s drawings are on GitHub, under the MIT licence.</p></div>
+    </div></div>
+</div></section>
+
+<section class="faq band" id="questions"><div class="in">
+  <h2>Common questions</h2>
+  <div class="qa"><div><h3>Is Clicky free?</h3><p>Yes. There’s no subscription and no account to create.</p></div><div><h3>Do I need to install an app on my phone?</h3><p>Nothing from an app store. You scan the QR code on your PC, then add Clicky to your home screen.</p></div><div><h3>Does it work on Mac?</h3><p>No. Clicky reads the music, sensors and games of a Windows 10 or 11 PC.</p></div><div><h3>Can I use an old phone?</h3><p>Yes, if it has a recent browser and can stay plugged in. Clicky is used on iPhone; Android runs the same app, but it hasn’t been tried yet.</p></div><div><h3>Is Clicky related to clicky.com?</h3><p>No. clicky.com is a web analytics service, unrelated to this project.</p></div></div>
+</div></section>
+</main>
+
+<footer><div class="in"><a href="/en/approve-claude-code-from-phone/">Claude Code</a><a href="/" hreflang="fr" lang="fr">Français</a><a href="https://github.com/OwenLB/Clicky">github.com/OwenLB/Clicky</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(still)for(const i of document.querySelectorAll('img.c'))i.src=i.getAttribute('src').replace('.svg','.png');
+
+// Les écrans gardent leur taille d'origine ; on les met à l'échelle du cadre.
+const fit=new ResizeObserver(l=>{for(const {target:v} of l)(v.closest('.phone')||v).style.setProperty('--k',v.clientWidth/v.firstElementChild.offsetWidth)});
+for(const v of document.querySelectorAll('.view'))fit.observe(v);
+// Sur mobile, de grands boutons sous le téléphone doublent sa barre de modules.
+const demo=$('demo'),tabs=$('tabs');
+tabs.innerHTML=[['home','HOME'],['deep','DEEP'],['dev','DEV'],['discord','VOICE'],['game','GAME'],['music','MUSIC'],['pc','PC']].map(([m,l])=>`<button data-m="${m}">${l}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)demo.contentWindow.postMessage({clicky:b.dataset.m},'*')});
+addEventListener('message',e=>{if(e.source!==demo.contentWindow||!e.data?.clicky)return;
+  for(const b of tabs.children){const on=b.dataset.m===e.data.clicky;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  if(/^[a-z_]+$/.test(e.data.sprite)&&e.data.sprite!==outfit){outfit=e.data.sprite;if(!pressing){wear(outfit);wave()}}});
+
+// Un module à la fois : ce qu'il fait, et ses vrais écrans.
+// Leurs textes sont dans la page (#about), dans le même ordre.
+const MODS=[
+ {"l": "DEV", "s": "dev", "v": [["dev/perm", "Permission"], ["dev/session", "Session"]], "n": "Allow or deny: another request follows."},
+ {"l": "DISCORD", "s": "discord", "v": [["discord/voice", "Voice"], ["discord/sounds", "Soundboard"]], "n": "Mute your mic and watch Clicky."},
+ {"l": "MUSIC", "s": "music", "v": [["music/now", "Now playing"]], "n": "Pause it: he stops too."},
+ {"l": "GAME", "s": "game", "v": [["game/match", "Match"]], "n": "A made-up match in progress."},
+ {"l": "DEEP WORK", "s": "deep", "v": [["deep/timer", "Timer"]], "n": "Press Skip to see his break outfit."},
+ {"l": "PC", "s": "pc", "v": [["pc/overview", "Overview"], ["pc/cooling", "Cooling"]], "n": ""},
+ {"l": "HOME", "s": "home", "v": [["home/main", "Home"], ["home/agenda", "Calendar"], ["home/tasks", "Tasks"]], "n": ""},
+];
+const one=$('one');let view='dev/perm';
+$('who').innerHTML=MODS.map((m,i)=>`<button data-i="${i}"><img class="c" src="/clicky/mode_${m.s}.${still?'png':'svg'}" width="116" height="116" alt="">${m.l}</button>`).join('');
+const send=()=>one.contentWindow?.postMessage({clicky:view},'*');
+let cur=0,at=0,play=!still,held=false,shown=false;
+function pick(i,v){const m=MODS[i];view=v;cur=i;
+  [...$('who').children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+  [...$('about').children].forEach((a,j)=>a.hidden=j!==i);
+  $('pick').innerHTML=(m.v.length>1?m.v.map(([id,n])=>`<button class="key pc${id===v?' o':''}" aria-pressed="${id===v}" data-v="${id}">${n}</button>`).join(''):'')+(m.n?`<p class="small">${m.n}</p>`:'')}
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(b){at=0;pick(+b.dataset.i,MODS[+b.dataset.i].v[0][0]);send();bars()}});
+$('pick').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v){run(false);pick(MODS.findIndex(m=>m.v.some(x=>x[0]===v)),v);send();$('pick').querySelector('.o')?.focus({preventScroll:true})}});
+// Chargé seulement à l'approche : on lui redit alors quel écran montrer.
+one.addEventListener('load',()=>{if(view!=='dev/perm')send()});
+// Défilement : 6 s par module, en deux temps s'il a un second écran à montrer. Il attend quand la souris est dessus,
+// quand la section n'est pas à l'écran, et s'arrête dès qu'on se sert de l'écran.
+const LAST=6000,TWO=['dev','discord','pc'];
+function bars(){$('bar').style.setProperty('--p',at/LAST*100+'%')}
+function run(on){play=on;$('play').textContent=on?'Pause':'Play'}
+$('play').addEventListener('click',()=>run(!play));
+const mod=document.querySelector('.mod');
+mod.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')held=true});mod.addEventListener('pointerleave',()=>held=false);
+addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement===one)run(false)}));
+const near=new IntersectionObserver(l=>{shown=l[0].isIntersecting},{rootMargin:'-30% 0px -30% 0px'});near.observe($('modules'));
+setInterval(()=>{if(!play||held||!shown||document.hidden)return;at+=100;const m=MODS[cur];
+  if(at>=LAST){at=0;pick((cur+1)%MODS.length,MODS[(cur+1)%MODS.length].v[0][0]);send()}
+  else if(at===LAST/2&&TWO.includes(m.s)){pick(cur,m.v[1][0]);send()}
+  bars()},100);
+run(play);pick(0,view);bars();
+
+// Le grand Clicky porte la tenue de l'écran affiché. Un appui dessus : il s'enfonce et une onde part dans le clavier.
+const star=$('star');let outfit='mode_home',pressing=0;
+function wear(n){const i=star.firstElementChild.cloneNode();i.src=`/clicky/${n}.${still?'png':'svg'}`;i.decode().catch(()=>{}).then(()=>{if(n===worn)star.replaceChildren(i)});worn=n}
+let worn=outfit;
+star.addEventListener('click',()=>{wave();if(still)return;clearTimeout(pressing);
+  wear(outfit.startsWith('mode_')?outfit.replace('mode','press'):'press');pressing=setTimeout(()=>{pressing=0;wear(outfit)},770)});
+
+// Le fond : un clavier dont les touches s'enfoncent au passage des ondes. Dessiné à 15 images par seconde, et seulement s'il est visible.
+const board=$('board'),g=board.getContext('2d'),waves=[];
+const PAL={
+  dark:{RIM:['#1b1b1b','#2b1a10','#472512','#783010','#C2561F','#FF9A5F'],FACE:['#0c0c0c','#150d08','#221309','#3a1b0c','#8a3a14','#FF7A2F'],LIP:['#060606','#0c0704','#150b05','#231006','#4f200a','#783010']},
+  light:{RIM:['#E4DBCA','#EBD6C1','#F3CDB0','#F6BE98','#F59A62','#D9550F'],FACE:['#FBF7EF','#FDF1E5','#FFE9D8','#FFDCC4','#FFB487','#FF7A2F'],LIP:['#EDE5D6','#F1DFCD','#F6D5BC','#F8C7A6','#F39C67','#C24A0C']}};
+let W=0,H=0,seen=true;
+function wave(x,y){const b=board.getBoundingClientRect(),r=star.getBoundingClientRect();
+  waves.push({x:x??r.left+r.width/2-b.left,y:y??r.top+r.height*.8-b.top,t:performance.now()});if(waves.length>5)waves.shift()}
+function paint(now){
+  const k=W<700?46:64,s=k-6,r=star.getBoundingClientRect(),b=board.getBoundingClientRect(),cx=r.left+r.width/2-b.left,cy=r.top+r.height/2-b.top;
+  const {RIM,FACE,LIP}=PAL[document.documentElement.dataset.theme]||PAL.dark;
+  g.clearRect(0,0,W,H);
+  for(let row=0,y=-k/2;y<H;row++,y+=k)for(let x=-(row*.25%1)*k;x<W;x+=k){
+    const mx=x+s/2,my=y+s/2,near=Math.hypot(mx-cx,my-cy);
+    let v=Math.max(0,1.9-near/(r.width*.62));
+    for(const w of waves){const age=(now-w.t)/1000,d=Math.hypot(mx-w.x,my-w.y),R=age*620;v+=Math.max(0,1-Math.abs(d-R)/80)*Math.max(0,1-R/1300)*5}
+    // Derrière le titre et le texte, les touches restent discrètes pour que tout se lise.
+    const top=W<700?r.top-b.top+k/2:0,l=Math.min(Math.abs(mx-cx)<r.width*.5&&my>top&&my<r.bottom-b.top?5:3,Math.round(v)),p=l>2?4:0;
+    g.fillStyle=RIM[l];g.fillRect(x+3,y+p,s-6,s-p);g.fillRect(x,y+3+p,s,s-6-p);
+    g.fillStyle=LIP[l];g.fillRect(x+3,y+s-9,s-6,7);
+    g.fillStyle=FACE[l];g.fillRect(x+3,y+2+p,s-6,s-11);g.fillRect(x+2,y+3+p,s-4,s-13);
+  }
+}
+const size=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=board.clientWidth;H=board.clientHeight;board.width=W*d;board.height=H*d;g.setTransform(d,0,0,d,0,0);paint(performance.now())});
+size.observe(board);
+const eye=new IntersectionObserver(l=>{seen=l[0].isIntersecting});eye.observe(board);
+if(!still){wave();let last=0,beat=performance.now();
+  const loop=now=>{requestAnimationFrame(loop);if(!seen||now-last<66)return;last=now;if(now-beat>3600){beat=now;wave()}paint(now)};requestAnimationFrame(loop);
+  document.querySelector('.hero').addEventListener('pointerdown',e=>{if(!e.target.closest('button,a')){const b=board.getBoundingClientRect();wave(e.clientX-b.left,e.clientY-b.top)}})}
+// Thème : le bouton retient un choix ; sans choix, la page suit l'appareil, même s'il change en cours de route.
+const root=document.documentElement,light=matchMedia('(prefers-color-scheme: light)');
+function theme(t){root.dataset.theme=t;$('theme').setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');paint(performance.now())}
+$('theme').addEventListener('click',()=>{const t=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('theme',t)}catch{}theme(t);wave()});
+light.addEventListener('change',()=>{let t;try{t=localStorage.getItem('theme')}catch{}if(!t)theme(light.matches?'light':'dark')});
+theme(root.dataset.theme);
+}
+</script>
+</body>
+</html>

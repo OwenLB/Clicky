@@ -7,6 +7,9 @@
 <meta name="claude:search" content="Page de présentation de Clicky, un compagnon de bureau pour PC Windows affiché sur un téléphone. On y essaie la vraie application dans un téléphone dessiné, avec des données d'exemple ; les sept modules défilent avec une barre de progression, puis viennent le mode AUTO et l'installation. Thèmes clair et sombre, accent orange, touches de clavier. Landing page, site du projet.">
 <meta name="description" content="Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.">
 <link rel="canonical" href="https://clicky-companion.netlify.app/">
+<link rel="alternate" hreflang="fr" href="https://clicky-companion.netlify.app/">
+<link rel="alternate" hreflang="en" href="https://clicky-companion.netlify.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://clicky-companion.netlify.app/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clicky">
 <meta property="og:locale" content="fr_FR">
@@ -18,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Clicky, le compagnon de ton PC, sur ton téléphone">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Clicky", "alternateName": "Clicky, compagnon de bureau", "url": "https://clicky-companion.netlify.app/", "inLanguage": "fr"}, {"@type": "SoftwareApplication", "name": "Clicky", "url": "https://clicky-companion.netlify.app/", "description": "Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": "fr", "image": "https://clicky-companion.netlify.app/img/partage.png", "downloadUrl": "https://github.com/OwenLB/Clicky", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Clicky", "alternateName": "Clicky, compagnon de bureau", "url": "https://clicky-companion.netlify.app/", "inLanguage": "fr"}, {"@type": "SoftwareApplication", "name": "Clicky", "url": "https://clicky-companion.netlify.app/", "description": "Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": "fr", "image": "https://clicky-companion.netlify.app/img/partage.png", "license": "https://opensource.org/license/mit", "downloadUrl": "https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <script>
 // Thème choisi sur la page, sinon celui de l'appareil. Posé avant le premier affichage.
@@ -136,6 +139,7 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .home .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,6vw,88px);align-items:center}
 .home img{width:clamp(176px,24vw,300px);height:auto}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}.facts p{color:var(--mu);font-size:16px;margin-top:6px}
+.do{list-style:none;padding:0;margin:0;counter-reset:n}.do li{counter-increment:n}.do b::before{content:counter(n) ". ";color:var(--ort)}.setup .small{margin-top:16px}
 .faq{border-top:1px solid var(--bd)}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;margin-top:32px}.qa p{color:var(--mu);font-size:16px;margin-top:6px}
 footer{border-top:1px solid var(--bd);padding:32px max(5vw,16px) 48px;color:var(--mu);font-size:14px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:70ch}footer a{display:inline-block;padding:4px 0;color:var(--ink)}
@@ -158,6 +162,7 @@ nav{gap:0 18px}nav .sm{display:none}
   <a class="sm" href="#auto">Mode AUTO</a>
   <a href="#installer">Installer</a>
   <a href="https://github.com/OwenLB/Clicky">GitHub</a>
+  <a href="/en/" hreflang="en" lang="en" title="English">EN</a>
   <button class="key pc" id="theme"><svg class="sun" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h3v1h1v3H7v1H4V7H3V4h1zM5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9z"/></svg><svg class="moon" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h2v1H5v1H4v3h1v1h1v1h3V7h1v2H9v1H4V9H3V8H2V7H1V4h1V3h1V2h1z"/></svg></button>
 </nav>
 
@@ -171,7 +176,7 @@ nav{gap:0 18px}nav .sm{display:none}
       <div class="go"><a class="key pc o" href="#installer">Installer Clicky</a><a class="key pc" href="https://github.com/OwenLB/Clicky">Voir le code</a></div>
     </div>
   </header>
-  <div class="phone"><div class="view"><iframe id="demo" src="app/index.html" title="L’application Clicky, avec des données d’exemple"></iframe><span class="isle"></span></div></div>
+  <div class="phone"><div class="view"><iframe id="demo" src="/app/index.html" title="L’application Clicky, avec des données d’exemple"></iframe><span class="isle"></span></div></div>
   <div class="tabs" id="tabs" role="group" aria-label="Modules"></div>
   <p class="note">C’est la vraie application, et Clicky se change avec elle : touche les modules, les quatre touches, les points en haut, ou glisse. Les données sont inventées, et l’agenda et les tâches de HOME ne sont pas encore reliés à un vrai calendrier.</p>
 </div></section>
@@ -190,7 +195,7 @@ nav{gap:0 18px}nav .sm{display:none}
       <article hidden><h3>Clicky surveille la surchauffe</h3><p>Processeur, carte graphique, mémoire et ventilateurs, en direct. Si ça chauffe au point de ralentir, une alerte rouge passe par-dessus l’écran affiché.</p><ul><li><b>Les courbes</b>Sur la dernière minute ou les dix dernières.</li><li><b>L’enregistrement</b>Garde les mesures d’une session pour les analyser après.</li><li><b>À savoir</b>Windows réserve souvent la température du processeur aux administrateurs.</li></ul><p><a href="/temperature-pc-telephone/">Températures et alertes en détail</a></p></article>
       <article hidden><h3>Clicky t’attend avec un café</h3><p>Quand il ne se passe rien de spécial, il revient ici : l’heure, la date et la météo.</p><ul><li><b>Deep work</b>Une touche lance directement une séance.</li><li><b>Veille</b>L’écran devient noir. Touche-le pour réveiller Clicky.</li><li><b>Pas encore là</b>L’agenda et les tâches montrés ici ne sont pas encore reliés à un vrai calendrier.</li></ul></article>
     </div>
-    <div><div class="screen"><div class="view"><iframe id="one" src="app/index.html#dev/perm" loading="lazy" title="L’écran du module choisi, avec des données d’exemple"></iframe></div></div>
+    <div><div class="screen"><div class="view"><iframe id="one" src="/app/index.html#dev/perm" loading="lazy" title="L’écran du module choisi, avec des données d’exemple"></iframe></div></div>
       <div class="pick" id="pick"></div></div>
   </div>
 </div></section>
@@ -213,23 +218,19 @@ nav{gap:0 18px}nav .sm{display:none}
   <div>
     <h2>Installe Clicky sur ton PC</h2>
     <ul class="need">
-      <li><b>Windows 10 ou 11</b>l’agent tourne sur ton PC</li>
-      <li><b>Un téléphone sur le même réseau</b>iPhone ou Android : Clicky s’ajoute à l’écran d’accueil depuis le navigateur</li>
-      <li><b>PowerShell</b>pour coller les commandes</li>
+      <li><b>Windows 10 ou 11</b>Clicky y tourne en arrière-plan</li>
+      <li><b>Un téléphone sur le même réseau</b>iPhone ou Android, sans passer par un magasin d’applications</li>
     </ul>
-    <p class="lead">Ces deux blocs installent les outils et construisent Clicky. Le guide t’emmène ensuite jusqu’au téléphone : certificat, pare-feu et appairage.</p>
-    <div class="go"><a class="key pc o" href="https://github.com/OwenLB/Clicky#installation">Suivre le guide complet</a></div>
+    <div class="go"><a class="key pc o" href="https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe">Télécharger pour Windows</a></div>
+    <p class="small">Gratuit, code ouvert sous licence MIT. 43 Mo.</p>
   </div>
   <div>
-    <div class="term pc"><header>Installer les outils<button class="key pc" data-copy="t1">Copier</button></header><pre id="t1" tabindex="0">winget install -e --id Git.Git
-winget install -e --id Microsoft.DotNet.SDK.10
-winget install -e --id OpenJS.NodeJS.LTS
-winget install -e --id FiloSottile.mkcert</pre></div>
-    <div class="term pc"><header>Dans un nouveau PowerShell<button class="key pc" data-copy="t2">Copier</button></header><pre id="t2" tabindex="0">git clone https://github.com/OwenLB/Clicky.git
-cd Clicky\web
-npm ci
-npm run build
-cd ..</pre></div>
+    <ol class="need do">
+      <li><b>Ouvre Clicky-Setup.exe</b>Windows demande ton accord une fois, pour le pare-feu.</li>
+      <li><b>Scanne le QR code</b>Le téléphone te guide : un certificat à installer, puis Clicky à ajouter à l’écran d’accueil.</li>
+      <li><b>Saisis le code à 6 chiffres</b>Il s’affiche sur ton PC. Tourne le téléphone, c’est prêt.</li>
+    </ol>
+    <p class="small">Windows affiche « Windows a protégé votre ordinateur » ? Le programme n’est pas signé, car une signature est payante. Choisis Informations complémentaires → Exécuter quand même. <a href="https://github.com/OwenLB/Clicky/blob/main/README.fr.md#dépannage">Aide et détails</a></p>
   </div>
 </div></section>
 
@@ -239,13 +240,13 @@ cd ..</pre></div>
     <div class="facts">
       <div><h3>Pas de compte Clicky</h3><p>Aucun serveur à nous. L’agent ne contacte qu’Open-Meteo pour la météo, et Discord si tu l’actives.</p></div>
       <div><h3>Téléphone appairé</h3><p>Un code à usage unique, puis une liaison chiffrée. Un bouton oublie tous les téléphones.</p></div>
-      <div><h3>Code ouvert à la lecture</h3><p>L’agent, l’application et les dessins de Clicky sont sur GitHub.</p></div>
+      <div><h3>Code ouvert</h3><p>L’agent, l’application et les dessins de Clicky sont sur GitHub, sous licence MIT.</p></div>
     </div></div>
 </div></section>
 
 <section class="faq band" id="questions"><div class="in">
   <h2>Questions fréquentes</h2>
-  <div class="qa"><div><h3>Clicky est-il gratuit ?</h3><p>Oui. Il n’y a ni abonnement, ni compte à créer.</p></div><div><h3>Faut-il installer une application sur le téléphone ?</h3><p>Rien à chercher dans un magasin d’applications. Tu ouvres l’adresse de ton PC dans le navigateur, puis tu ajoutes Clicky à l’écran d’accueil.</p></div><div><h3>Est-ce que ça marche sur Mac ?</h3><p>Non. L’agent lit la musique, les capteurs et les jeux d’un PC sous Windows 10 ou 11.</p></div><div><h3>Puis-je utiliser un vieux téléphone ?</h3><p>Oui, s’il a un navigateur récent et peut rester branché. Clicky est utilisé sur iPhone ; sur Android, c’est la même application, mais elle n’a pas encore été essayée.</p></div><div><h3>Clicky est-il lié à clicky.com ?</h3><p>Non. clicky.com est un service de statistiques pour sites web, sans rapport avec ce projet.</p></div></div>
+  <div class="qa"><div><h3>Clicky est-il gratuit ?</h3><p>Oui. Il n’y a ni abonnement, ni compte à créer.</p></div><div><h3>Faut-il installer une application sur le téléphone ?</h3><p>Rien à chercher dans un magasin d’applications. Tu scannes le QR code affiché sur ton PC, puis tu ajoutes Clicky à l’écran d’accueil.</p></div><div><h3>Est-ce que ça marche sur Mac ?</h3><p>Non. L’agent lit la musique, les capteurs et les jeux d’un PC sous Windows 10 ou 11.</p></div><div><h3>Puis-je utiliser un vieux téléphone ?</h3><p>Oui, s’il a un navigateur récent et peut rester branché. Clicky est utilisé sur iPhone ; sur Android, c’est la même application, mais elle n’a pas encore été essayée.</p></div><div><h3>Clicky est-il lié à clicky.com ?</h3><p>Non. clicky.com est un service de statistiques pour sites web, sans rapport avec ce projet.</p></div></div>
 </div></section>
 </main>
 
@@ -348,11 +349,6 @@ function theme(t){root.dataset.theme=t;$('theme').setAttribute('aria-label',t===
 $('theme').addEventListener('click',()=>{const t=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('theme',t)}catch{}theme(t);wave()});
 light.addEventListener('change',()=>{let t;try{t=localStorage.getItem('theme')}catch{}if(!t)theme(light.matches?'light':'dark')});
 theme(root.dataset.theme);
-for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{
-  const pre=$(b.dataset.copy);
-  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copié'}
-  catch{getSelection().selectAllChildren(pre);b.textContent='Ctrl+C'}
-  setTimeout(()=>b.textContent='Copier',2000)});
 }
 </script>
 </body>

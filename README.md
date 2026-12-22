@@ -1,274 +1,131 @@
 <div align="center">
 
-<img src="firmware/assets/sprites/preview/mode_home.gif" width="112" alt="Clicky sur HOME">
-<img src="firmware/assets/sprites/preview/mode_deep.gif" width="112" alt="Clicky concentré">
-<img src="firmware/assets/sprites/preview/mode_dev.gif" width="112" alt="Clicky en terminal">
-<img src="firmware/assets/sprites/preview/mode_discord.gif" width="112" alt="Clicky sur Discord">
-<img src="firmware/assets/sprites/preview/mode_game.gif" width="112" alt="Clicky joue">
-<img src="firmware/assets/sprites/preview/mode_music.gif" width="112" alt="Clicky écoute de la musique">
+<img src="firmware/assets/sprites/preview/mode_home.gif" width="112" alt="Clicky on HOME">
+<img src="firmware/assets/sprites/preview/mode_deep.gif" width="112" alt="Clicky focused">
+<img src="firmware/assets/sprites/preview/mode_dev.gif" width="112" alt="Clicky as a terminal">
+<img src="firmware/assets/sprites/preview/mode_discord.gif" width="112" alt="Clicky on Discord">
+<img src="firmware/assets/sprites/preview/mode_game.gif" width="112" alt="Clicky gaming">
+<img src="firmware/assets/sprites/preview/mode_music.gif" width="112" alt="Clicky listening to music">
 
 # Clicky
 
-**Un compagnon de bureau pour ton PC Windows, affiché sur ton téléphone.**
+**A desk companion for your Windows PC, living on your phone.**
 
-[Voir la page de présentation et essayer la démo](https://clicky-companion.netlify.app/)
+[Download](https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe) · [Try the demo](https://clicky-companion.netlify.app/en/) · [Français](README.fr.md)
 
 </div>
 
-Pose ton téléphone à côté du clavier : Clicky montre ce qui compte en ce moment et te donne quatre touches pour agir. Tout tourne sur ton PC et ton réseau local, sans compte Clicky ni serveur externe.
+Put your phone next to the keyboard: Clicky shows what matters right now and gives you four keys to act on it. Everything runs on your PC and your local network, with no Clicky account and no outside server.
 
-| Module | Ce qu'il fait |
+| Module | What it does |
 | --- | --- |
-| **HOME** | Heure, date et météo |
-| **DEEP WORK** | Minuteur Pomodoro : 25 min de travail, 5 min de pause |
-| **DEV** | Claude Code en direct : action en cours, contexte, quotas, et autorisations à accepter ou refuser |
-| **DISCORD** | Salon vocal, micro, sourdine et soundboard |
-| **JEU** | League of Legends : champ select, partie, bilan, et touche Clip |
-| **MUSIQUE** | Titre, pochette et commandes, pour Spotify, YouTube et les autres lecteurs |
-| **PC** | Charge, températures, alertes de surchauffe, enregistrement des performances |
+| **HOME** | Time, date and weather |
+| **DEEP WORK** | Pomodoro timer: 25 min of work, 5 min of break |
+| **DEV** | Claude Code live: current action, context, quotas, and permissions to allow or deny |
+| **DISCORD** | Voice channel, mic, deafen and soundboard |
+| **GAME** | League of Legends: champ select, match, summary, and a Clip key |
+| **MUSIC** | Title, cover and controls, for Spotify, YouTube and other players |
+| **PC** | Load, temperatures, overheating alerts, performance recording |
 
-En mode **AUTO**, l'écran change tout seul selon ton activité.
+In **AUTO** mode, the screen changes on its own to follow what you do.
 
-> **État du projet** : l'application pour téléphone fonctionne. Elle est utilisée sur iPhone ; sur Android, c'est la même, mais elle n'a pas encore été essayée. L'agenda et les tâches de HOME ne sont pas encore reliés à une vraie source, et la météo est réglée sur Bruz (Ille-et-Vilaine). L'objet physique, un écran CrowPanel 7", viendra ensuite.
+> **Project status**: Clicky is used on iPhone. Android runs the same app but has not been tried yet. The calendar and tasks on HOME are not connected to a real source yet.
 
-## Sommaire
+## Install
 
-- [Installation](#installation)
-- [Utilisation](#utilisation)
-- [Modules en option](#modules-en-option)
-- [Mettre à jour](#mettre-à-jour)
-- [Dépannage](#dépannage)
-- [Sécurité](#sécurité)
-- [Développement](#développement)
+You need a **Windows 10 or 11** PC and a **phone** on the **same network**.
 
-## Installation
+1. Download and open **[Clicky-Setup.exe](https://github.com/OwenLB/Clicky/releases/latest/download/Clicky-Setup.exe)**. Windows asks for your consent once, for the firewall.
+2. Clicky's page opens. Scan its QR code with your phone and follow the steps: they install a certificate, needed to keep the screen on.
+3. Open Clicky from your phone's home screen and type the 6-digit code shown on the PC.
 
-Il te faut un PC sous **Windows 10 ou 11** et un **téléphone** (iPhone ou Android), connectés au **même réseau**. Les commandes se tapent dans **PowerShell**.
+Turn the phone sideways: you're ready. 🎉
 
-### 1. Installer les outils
+> "Windows protected your PC": the program is not signed, because signing costs money. **More info → Run anyway**. Every release is built by [GitHub Actions](.github/workflows/tests.yml) from this code.
 
-```powershell
-winget install -e --id Git.Git
-winget install -e --id Microsoft.DotNet.SDK.10
-winget install -e --id OpenJS.NodeJS.LTS
-winget install -e --id FiloSottile.mkcert
-```
+Clicky then starts with Windows, in the background. Open it from the Start menu to connect another phone, choose your city and language, or quit.
 
-**Ferme puis rouvre PowerShell**, sinon les commandes ne seront pas trouvées.
+**Update**: run the latest Clicky-Setup.exe. Your settings and phones are kept.
+**Uninstall**: Settings → Apps. The Claude Code hooks and the firewall rule are removed too.
 
-### 2. Récupérer et construire Clicky
+## Using it
+
+| Gesture | Effect |
+| --- | --- |
+| Tap a module on the right | Open it; tap again for its next screen |
+| Swipe left or right | Next or previous screen |
+| Swipe up or down | Adjust or scroll |
+| Tap one of the 4 bottom keys | Do what it says |
+| Tap **AUTO** | Lock the screen, or let AUTO take over again |
+
+**AUTO order**: Claude permission, game, running timer, joining a voice channel, Claude working, voice channel, music, then HOME. After a touch, it waits 30 seconds before taking over.
+
+## Optional modules
+
+MUSIC and PC work right away, and so does GAME if League of Legends is in its usual folder.
+
+### Claude Code
+
+Tick **Connect Claude Code** at the end of the setup, or run that shortcut later from the Start menu. It backs up your `~/.claude/settings.json`, then adds its hooks without removing yours. Then **close and reopen** your terminals and editor, and start a new Claude session.
+
+### Discord
+
+You need to create a small Discord application of your own. Discord keeps this feature for approved apps and their testers, so it may be refused.
+
+1. On the [Discord developer portal](https://discord.com/developers/applications), click **New Application**.
+2. Under **OAuth2**, add the redirect `http://localhost`, save, then copy the **Client ID** and **Client Secret**.
+3. Start menu → **Connect Discord**: paste both values.
+4. With Discord open, quit Clicky, start it again and accept the authorisation request.
+
+If it is refused, add your account under **App Testers** on the portal, then restart Clicky.
+
+### Soundboard and clips
+
+- **Soundboard**: drop your sounds in `%LOCALAPPDATA%\Clicky\sons`. For others to hear them, you need a virtual audio cable such as [VB-CABLE](https://vb-audio.com/Cable/).
+- **Clip key**: it sends `Ctrl+Shift+S` to your capture software.
+- Advanced settings are described in [`agent/README.md`](agent/README.md#configuration) (in French).
+
+## Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| The phone can't find the page | Same network, set to **Private** in Settings → Network & internet. Guest Wi-Fi often keeps devices apart. |
+| "Open Clicky on your PC first" | The phone page closes after 15 minutes: open Clicky again from the Start menu. |
+| "Connection is not private" | On iPhone: Settings → General → About → **Certificate Trust Settings**, turn on Clicky. |
+| "Code refused or expired" | Reload the PC page for a new code. After 5 errors, wait 5 minutes. |
+| Clicky stops connecting after a router change | Open Clicky on the PC and scan the QR code again: the address changed. |
+| Nothing comes from Claude Code | Reopen your terminals and start a **new** Claude session. |
+| CPU temperature is missing | Windows often keeps it for administrators. Everything else works without it. |
+| Clicky doesn't start | Look at `%LOCALAPPDATA%\Clicky\erreur.txt`. |
+
+## Security
+
+- **Claude permissions**: nothing is ever allowed on its own. If you don't answer, the request goes back to the terminal.
+- **Network**: the app uses HTTPS (port 7893) with a paired phone. Port 7894 only sets up the phone and closes after 15 minutes. The hooks and the PC page listen on the PC only.
+- **Certificate**: it belongs to your PC and only covers `.local` names and private addresses. Compare its fingerprint on both screens before installing it.
+- **Secrets**: the certificate key and Discord credentials live in Windows Credential Manager.
+- **Lost phone**: open Clicky on the PC and click **Forget all phones**.
+- **Services contacted**: Open-Meteo for your city's weather, and Discord if you turn it on.
+
+## Development
+
+You need [Git](https://git-scm.com), the [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Node](https://nodejs.org).
 
 ```powershell
 git clone https://github.com/OwenLB/Clicky.git
 cd Clicky\web
 npm ci
 npm run build
-cd ..
-```
-
-La suite se fait depuis le dossier `Clicky`.
-
-### 3. Créer le certificat HTTPS
-
-Le téléphone exige une connexion HTTPS de confiance pour garder l'écran allumé. Ce bloc trouve l'adresse du PC, crée le certificat et écrit la configuration :
-
-```powershell
-$ip  = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
-$dir = "$env:LOCALAPPDATA\Clicky"
-New-Item -ItemType Directory -Force $dir | Out-Null
-
-mkcert -install
-mkcert -cert-file "$dir\cert.pem" -key-file "$dir\key.pem" $ip localhost 127.0.0.1
-
-@{ Agent = @{ CertFile = "$dir\cert.pem"; KeyFile = "$dir\key.pem"; PublicHost = $ip } } |
-    ConvertTo-Json | Set-Content agent\appsettings.Local.json -Encoding utf8
-
-"Adresse de Clicky : https://${ip}:7893"
-```
-
-Accepte la fenêtre de Windows qui propose d'installer l'autorité, et **note l'adresse affichée**.
-
-- Ce bloc **remplace** `agent\appsettings.Local.json` : si tu y as déjà mis des réglages, ajoute les trois clés à la main.
-- L'adresse du PC ne doit plus changer : réserve-la dans ta box (« bail DHCP statique »).
-
-### 4. Ouvrir le pare-feu
-
-Ouvre PowerShell **en tant qu'administrateur**, va dans le dossier `Clicky`, puis :
-
-```powershell
-powershell -ExecutionPolicy Bypass -File agent\scripts\firewall.ps1
-```
-
-Seul le port 7893 s'ouvre, pour les appareils de ton réseau. Ton réseau doit être classé **Privé** dans **Paramètres → Réseau et Internet**.
-
-### 5. Faire confiance au certificat sur le téléphone
-
-Sur le PC, `mkcert -CAROOT` affiche un dossier. Envoie-toi le fichier **`rootCA.pem`**, par e-mail par exemple.
-
-**Sur iPhone**
-
-1. Ouvre ce fichier, puis **Réglages → Profil téléchargé → Installer**.
-2. Dans **Réglages → Général → Informations → Réglages des certificats**, active **mkcert**.
-
-**Sur Android**
-
-1. Enregistre ce fichier sur le téléphone. S'il n'est pas reconnu, renomme-le en `rootCA.crt`.
-2. Dans les **Paramètres**, cherche « certificat CA », choisis **Installer un certificat → Certificat CA**, puis ce fichier. Le chemin exact change selon la marque.
-
-> ⚠️ N'envoie **jamais** `rootCA-key.pem`, qui est dans le même dossier : cette clé permettrait de se faire passer pour n'importe quel site auprès de tes appareils.
-
-### 6. Lancer l'agent
-
-```powershell
-cd agent
-dotnet run
-```
-
-Attends le message **« Agent Clicky prêt »** et laisse la fenêtre ouverte. Une erreur sur `BUDDY_TOKEN` est normale à ce stade : elle ne concerne que Claude Code.
-
-### 7. Installer Clicky sur le téléphone
-
-1. Dans **Safari** (iPhone) ou **Chrome** (Android), ouvre l'adresse notée à l'étape 3, par exemple `https://192.168.1.42:7893`.
-2. Ajoute la page à l'écran d'accueil : **Partager → Sur l'écran d'accueil** sur iPhone, **⋮ → Ajouter à l'écran d'accueil** sur Android. Puis ouvre Clicky depuis sa nouvelle icône.
-3. Sur le PC, ouvre <https://127.0.0.1:7893/pair> et saisis dans Clicky le **code à 6 chiffres** (valable 2 minutes).
-
-Tourne le téléphone en paysage : c'est prêt. 🎉
-
-> Sur iPhone, le QR code de cette page appaire **Safari**, pas l'icône de l'écran d'accueil : iOS sépare leurs données. Utilise le code.
-
-### Lancer Clicky avec Windows (facultatif)
-
-Depuis le dossier `Clicky` :
-
-```powershell
-powershell -ExecutionPolicy Bypass -File agent\scripts\autostart.ps1
-```
-
-L'agent se lance alors à chaque ouverture de session, sans fenêtre. S'il tourne déjà dans un terminal, il y reste jusqu'à ce que tu l'arrêtes.
-
-- **L'arrêter** : Gestionnaire des tâches → **Clicky.Agent** → **Fin de tâche**.
-- **Le retirer du démarrage** : la même commande, avec `-Remove` à la fin.
-
-## Utilisation
-
-| Geste | Effet |
-| --- | --- |
-| Toucher un module à droite | L'ouvrir ; le retoucher passe à son écran suivant |
-| Balayer à gauche ou à droite | Écran suivant ou précédent |
-| Balayer en haut ou en bas | Régler ou faire défiler |
-| Toucher une des 4 touches du bas | Lancer l'action affichée |
-| Toucher **AUTO** | Figer l'écran, ou relancer le mode AUTO |
-
-**Ordre du mode AUTO** : autorisation Claude, jeu, minuteur en marche, arrivée dans un salon vocal, Claude au travail, salon vocal, musique, puis HOME. Après un geste, il attend 30 secondes avant de reprendre la main.
-
-## Modules en option
-
-MUSIQUE et PC marchent tout de suite, ainsi que JEU si League of Legends est dans son dossier habituel.
-
-### Claude Code
-
-Depuis le dossier `Clicky` :
-
-```powershell
-powershell -ExecutionPolicy Bypass -File hooks\install.ps1
-```
-
-Le script crée le jeton `BUDDY_TOKEN`, sauvegarde ton `~/.claude/settings.json`, puis y ajoute les hooks sans retirer les tiens. Ensuite, **ferme et rouvre** tes terminaux et ton éditeur, relance l'agent et démarre une nouvelle session Claude.
-
-Installation à la main et détails : [`hooks/README.md`](hooks/README.md).
-
-### Discord
-
-Il faut créer une petite application Discord à ton nom. Discord réserve cette fonction aux applications approuvées et à leurs testeurs : elle peut être refusée.
-
-1. Sur le [portail développeur Discord](https://discord.com/developers/applications), clique sur **New Application**.
-2. Dans **OAuth2**, ajoute la redirection `http://localhost`, enregistre, puis relève le **Client ID** et le **Client Secret**.
-3. Arrête l'agent (`Ctrl+C`), puis dans le dossier `agent` :
-
-   ```powershell
-   dotnet run -- discord-login
-   ```
-
-4. Ouvre Discord, relance l'agent avec `dotnet run` et accepte la demande d'autorisation.
-
-En cas de refus, ajoute ton compte dans **App Testers** sur le portail, puis relance l'agent.
-
-### Soundboard, clips et autres réglages
-
-- **Soundboard** : dépose tes sons dans `%LOCALAPPDATA%\Clicky\sons`. Pour que les autres les entendent, il faut un câble audio virtuel : [guide](agent/README.md#soundboard).
-- **Touche Clip** : elle envoie `Ctrl+Shift+S` à ton logiciel de capture : [réglage](agent/README.md#jeu-league-of-legends).
-- **Tous les réglages** : [`agent/README.md`](agent/README.md#configuration).
-
-## Mettre à jour
-
-Arrête l'agent (`Ctrl+C`), puis depuis le dossier `Clicky` :
-
-```powershell
-git pull
-cd web
-npm ci
-npm run build
 cd ..\agent
-dotnet run
+dotnet run          # then open http://127.0.0.1:7891/pair
 ```
 
-Si Clicky se lance avec Windows, n'arrête rien et remplace les deux dernières lignes par :
+Once, in an administrator PowerShell: `powershell -ExecutionPolicy Bypass -File agent\scripts\firewall.ps1`.
 
-```powershell
-cd ..
-powershell -ExecutionPolicy Bypass -File agent\scripts\autostart.ps1
-```
+Tests: `dotnet test agent-tests` and `npm test` in `web/`. The code comments and docs are in French; every text shown to the user exists in both languages, side by side (`L.T("…", "…")` in C#, `t('…', '…')` in the web app).
 
-Ferme ensuite Clicky sur le téléphone et rouvre-le. L'agent et l'application se mettent toujours à jour **ensemble**.
+## Licence
 
-## Dépannage
+[MIT](LICENSE). Included components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-| Problème | À vérifier |
-| --- | --- |
-| Le téléphone ne trouve pas la page | Agent lancé, même réseau, réseau **Privé**, étape 4 faite. Un Wi-Fi « invité » isole souvent les appareils. |
-| « Connexion non privée » dans le navigateur | Étape 5 ; sur iPhone, surtout le point 2. Si l'adresse du PC a changé, refais l'étape 3, puis relance l'agent et réinstalle l'icône. |
-| « Pas de certificat » au démarrage de l'agent | `agent\appsettings.Local.json` existe et ses chemins sont bons. |
-| « L'application web n'est pas encore construite » | Refais `npm run build` dans `web`, puis relance l'agent. |
-| « Code refusé ou expiré » | Recharge la page `/pair` pour un nouveau code. Après 5 erreurs, attends 5 minutes. |
-| Clicky reste sur la connexion après une mise à jour | Relance l'agent, puis ferme et rouvre Clicky. |
-| Rien ne remonte de Claude Code | Terminaux rouverts après `install.ps1`, agent relancé, **nouvelle** session Claude. |
-| Température du processeur absente | Windows la réserve souvent aux administrateurs. Le reste fonctionne sans. |
-
-## Sécurité
-
-- **Autorisations Claude** : rien n'est accepté tout seul. Sans réponse de ta part, la demande retourne dans le terminal.
-- **Réseau** : seul le port 7893 est joignable depuis ton réseau, en HTTPS et avec un téléphone appairé. Les hooks Claude Code n'écoutent que sur le PC.
-- **Secrets** : les identifiants Discord sont dans le Gestionnaire d'identifiants Windows, jamais dans le dépôt.
-- **Téléphone perdu** : ouvre <https://127.0.0.1:7893/pair> sur le PC et clique sur **Oublier tous les téléphones**.
-- **Services contactés** : Open-Meteo pour la météo, et Discord si tu l'actives.
-
-## Développement
-
-```powershell
-# Tests
-dotnet test agent-tests
-cd web; npm test
-
-# Interface avec rechargement à chaud (l'agent doit tourner)
-cd web; npm run dev
-
-# Données inventées : agenda, tâches et partie de League of Legends
-cd agent; dotnet run -- --Agent:Demo=true --Agent:FakeGame=true
-```
-
-Chaque ligne part du dossier `Clicky`. Pour les tests de l'agent, arrête-le d'abord : il verrouille ses fichiers.
-
-| Dossier | Contenu |
-| --- | --- |
-| `agent/` | Agent Windows en C# .NET 10 : données, navigation, liaison avec l'écran |
-| `agent-tests/` | Tests de l'agent |
-| `web/` | Application pour téléphone en Vue 3, Vite et TypeScript |
-| `site/` | Page de présentation ; `npm run demo` dans `web/` y reconstruit la démo, qui est la vraie application avec un faux agent (`web/demo/`) |
-| `hooks/` | Branchement de Claude Code |
-| `firmware/` | Sprites générés, et plus tard le firmware de l'objet physique |
-| `tools/sprites/` | Générateur des sprites de Clicky |
-| `docs/` | [Cahier des charges](docs/cahier-des-charges.md), [protocole](docs/PROTOCOL.md) et maquettes |
-
-Pour comprendre les choix du projet, commence par [`HANDOVER.md`](HANDOVER.md).
-
-League of Legends et Riot Games sont des marques de Riot Games, Inc. Clicky n'est ni affilié à Riot Games, Discord ou Anthropic, ni approuvé par eux.
+League of Legends and Riot Games are trademarks of Riot Games, Inc. Clicky is not affiliated with or endorsed by Riot Games, Discord or Anthropic.

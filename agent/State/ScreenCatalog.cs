@@ -45,7 +45,7 @@ public static class ScreenCatalog
         new(Mode.Discord, "voice", L.T("Vocal", "Voice"), VoiceKeys, 0, L.T("Défiler ▲▼", "Scroll ▲▼")),
         new(Mode.Discord, "sounds", "Soundboard", SoundKeys, 0, "Page ▲▼"),
         new(Mode.Game, "match", L.T("Partie", "Match"), GameKeys, 1, "—"),
-        new(Mode.Music, "now", L.T("Lecture", "Play"), MusicKeys, 2, "—"),
+        new(Mode.Music, "now", L.T("Lecture", "Now playing"), MusicKeys, 2, "—"),
         new(Mode.Pc, "overview", L.T("Vue d'ensemble", "Overview"), PcKeys, 0, "—"),
         new(Mode.Pc, "cooling", L.T("Refroidissement", "Cooling"), CoolingKeys, 0, "—"),
     ];

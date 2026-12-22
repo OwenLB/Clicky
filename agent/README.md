@@ -4,13 +4,14 @@ L'agent est le seul point central : il collecte les données du PC, tient l'éta
 
 | Port | Écoute | Rôle |
 | --- | --- | --- |
-| 7891 | `127.0.0.1` | hooks Claude Code (`/hooks/*`), en-tête `X-Buddy-Token` obligatoire |
+| 7891 | `127.0.0.1` | hooks Claude Code (`/hooks/*`), en-tête `X-Buddy-Token` obligatoire ; page du PC (`/pair`) |
 | 7892 | `127.0.0.1` | TCP du simulateur LVGL, `hello.token` = `BUDDY_TOKEN` |
 | 7893 | réseau local, HTTPS | application web, WebSocket `/ws`, appairage `/api/pair` |
+| 7894 | réseau local, HTTP | guide d'installation du téléphone et certificat ; fermé, sauf 15 min après l'ouverture de la page du PC |
 
 Protocole : [`docs/PROTOCOL.md`](../docs/PROTOCOL.md).
 
-Installation, certificat, pare-feu et appairage : voir le [README principal](../README.md#installation).
+Installation, certificat, pare-feu et appairage : voir le [README principal](../README.fr.md#installation).
 
 ## Lister les sondes matérielles
 
@@ -35,12 +36,12 @@ Pour vérifier que la partie Windows (LibreHardwareMonitor) compile depuis un au
 
 ## Configuration
 
-`appsettings.json` (valeurs par défaut) ; ce qui est propre à ta machine va dans `appsettings.Local.json`, ignoré par git. Chaque clé de la section `Agent` peut aussi être donnée par variable d'environnement : `Agent__HttpsPort=7893`.
+`appsettings.json` (valeurs par défaut) ; ce qui est propre à ta machine va dans `appsettings.Local.json`, ignoré par git, ou dans `%LOCALAPPDATA%\Clicky\appsettings.json` pour la version installée. La ville et la langue se règlent sur la page du PC (`reglages.json`). Chaque clé de la section `Agent` peut aussi être donnée par variable d'environnement : `Agent__HttpsPort=7893`.
 
 | Clé | Rôle |
 | --- | --- |
 | `HooksPort`, `TcpPort`, `HttpsPort` | ports (7891, 7892, 7893) |
-| `CertFile`, `KeyFile` | certificat mkcert au format PEM ; sans eux, le port du téléphone reste fermé |
+| `CertFile`, `KeyFile` | ton propre certificat au format PEM (mkcert par exemple) ; sans eux, Clicky fabrique le sien sous Windows |
 | `PublicHost` | adresse du PC dans le QR code (détectée si vide) |
 | `WebRoot` | dossier de l'application web construite (`web/dist`), servi sur 7893 |
 | `DataDir` | où garder `sessions.json` (empreintes des jetons de session) ; défaut `%LOCALAPPDATA%\Clicky` |

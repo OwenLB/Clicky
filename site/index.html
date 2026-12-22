@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clicky, compagnon de bureau</title>
+<title>Clicky : ton téléphone devient le compagnon de ton PC Windows</title>
 <meta name="claude:search" content="Page de présentation de Clicky, un compagnon de bureau pour PC Windows affiché sur un téléphone. On y essaie la vraie application dans un téléphone dessiné, avec des données d'exemple ; les sept modules défilent avec une barre de progression, puis viennent le mode AUTO et l'installation. Thèmes clair et sombre, accent orange, touches de clavier. Landing page, site du projet.">
-<meta name="description" content="Clicky affiche sur ton téléphone ce qui compte sur ton PC : Claude Code, Discord, musique, League of Legends, minuteur et températures.">
+<meta name="description" content="Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.">
+<link rel="canonical" href="https://clicky-companion.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clicky">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Clicky : ton téléphone devient le compagnon de ton PC Windows">
+<meta property="og:description" content="Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.">
+<meta property="og:url" content="https://clicky-companion.netlify.app/">
+<meta property="og:image" content="https://clicky-companion.netlify.app/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clicky, le compagnon de ton PC, sur ton téléphone">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Clicky", "alternateName": "Clicky, compagnon de bureau", "url": "https://clicky-companion.netlify.app/", "inLanguage": "fr"}, {"@type": "SoftwareApplication", "name": "Clicky", "url": "https://clicky-companion.netlify.app/", "description": "Pose ton téléphone près du clavier : Clicky y affiche Claude Code, Discord, ta musique, tes parties et les températures du PC. Gratuit, sans compte.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11", "inLanguage": "fr", "image": "https://clicky-companion.netlify.app/img/partage.png", "downloadUrl": "https://github.com/OwenLB/Clicky", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <script>
 // Thème choisi sur la page, sinon celui de l'appareil. Posé avant le premier affichage.
@@ -94,7 +107,7 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 #about{display:grid}.mod article{grid-area:1/1}.mod article[hidden]{display:block;visibility:hidden}
 .mod h3{font-size:clamp(26px,2.7vw,36px);line-height:1.1;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
 .mod p{margin-top:16px;font-weight:500;max-width:52ch}
-.mod li{border-top:2px solid #000;padding:10px 0;font-size:16px}.mod ul{margin-top:22px}.mod li b{display:block}
+.mod article a{font-weight:700;text-underline-offset:3px}.mod li{border-top:2px solid #000;padding:10px 0;font-size:16px}.mod ul{margin-top:22px}.mod li b{display:block}
 .mod .small{font-size:14px;margin-top:4px}
 .screen{clip-path:var(--px);background:#000;padding:10px}
 .screen .view{aspect-ratio:800/480}.screen iframe{width:800px;height:480px}
@@ -123,6 +136,7 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .home .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,6vw,88px);align-items:center}
 .home img{width:clamp(176px,24vw,300px);height:auto}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}.facts p{color:var(--mu);font-size:16px;margin-top:6px}
+.faq{border-top:1px solid var(--bd)}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;margin-top:32px}.qa p{color:var(--mu);font-size:16px;margin-top:6px}
 footer{border-top:1px solid var(--bd);padding:32px max(5vw,16px) 48px;color:var(--mu);font-size:14px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer p{max-width:70ch}footer a{display:inline-block;padding:4px 0;color:var(--ink)}
 
@@ -150,7 +164,7 @@ nav{gap:0 18px}nav .sm{display:none}
 <main id="haut">
 <section class="hero"><canvas id="board" aria-hidden="true"></canvas><div class="in">
   <header>
-    <h1>Clicky, ton compagnon de bureau</h1>
+    <h1>Clicky, le compagnon de ton PC, sur ton téléphone</h1>
     <button id="star" aria-label="Appuyer sur Clicky"><img class="c" src="clicky/mode_home.svg" width="320" height="320" alt=""></button>
     <div>
       <p class="lead">Il vit sur ton téléphone, à côté du clavier. Il suit ce que tu fais sur ton PC Windows, te montre ce qui compte et te tend quatre touches pour agir.</p>
@@ -167,7 +181,15 @@ nav{gap:0 18px}nav .sm{display:none}
   <div class="who7" id="who" role="group" aria-label="Choisir un module"></div>
   <div id="bar" aria-hidden="true"></div>
   <div class="mod">
-    <div id="about"></div>
+    <div id="about">
+      <article><h3>Quand Claude attend, Clicky te prévient</h3><p>Il écarquille les yeux et passe devant tout le reste, avec la commande entière et son niveau de risque. Il n’accepte jamais rien à ta place : sans réponse, la question revient dans le terminal.</p><ul><li><b>La session en direct</b>L’action en cours, le contexte et les quotas de Claude Code.</li><li><b>Les fichiers modifiés</b>Avec les lignes ajoutées et retirées.</li><li><b>Silence</b>Une touche, et les demandes restent dans le terminal.</li></ul><p><a href="/claude-code-telephone/">Claude Code depuis ton téléphone</a></p></article>
+      <article hidden><h3>Clicky te montre qui parle</h3><p>Chacun garde sa place, et son contour s’allume quand il parle. Clicky aussi suit ton micro : il se tait quand tu es muet et n’entend plus rien en sourdine.</p><ul><li><b>Micro et sourdine</b>Vert quand c’est ouvert, rouge quand c’est coupé.</li><li><b>Ta soundboard</b>Tes propres sons, par pages de quatre, sur n’importe quel serveur.</li><li><b>À prévoir</b>Une petite application Discord à ton nom, et un câble audio virtuel pour que les autres entendent tes sons.</li></ul><p><a href="/discord-telephone/">Micro Discord et soundboard en détail</a></p></article>
+      <article hidden><h3>Clicky hoche la tête quand ça joue</h3><p>Il lit ce que Windows sait déjà du morceau en cours. Spotify, YouTube ou un autre lecteur : aucun compte à relier.</p><ul><li><b>La barre de durée</b>Glisse-la pour avancer ou revenir en arrière.</li><li><b>Deux lecteurs à la fois</b>Tu choisis lequel il suit.</li><li><b>Les bonnes touches</b>Ce que le lecteur ne permet pas est grisé.</li></ul><p><a href="/alternative-stream-deck/">Clicky ou un Stream Deck ?</a></p></article>
+      <article hidden><h3>Clicky joue la partie avec toi</h3><p>Sur League of Legends, un seul écran suit tout : la champ select, la partie, puis le bilan. Il ne montre ni pseudo ni conseil.</p><ul><li><b>En champ select</b>Les bans, les choix ou le banc, selon le mode.</li><li><b>En jeu</b>Éliminations, sbires, or, vision et dernier événement.</li><li><b>Clip</b>Une touche lance ton logiciel de capture.</li></ul></article>
+      <article hidden><h3>Clicky se concentre avec toi</h3><p>25 minutes de travail, 5 de pause, et une pause longue après quatre séances. Il noue son bandeau et fronce les sourcils, puis sort sa tasse à la pause.</p><ul><li><b>Ajuster en route</b>5 minutes de plus, passer ou arrêter.</li><li><b>La durée</b>Glisse vers le haut ou le bas pour la régler à la minute.</li><li><b>La fin de séance</b>Clicky fait la fête.</li></ul></article>
+      <article hidden><h3>Clicky surveille la surchauffe</h3><p>Processeur, carte graphique, mémoire et ventilateurs, en direct. Si ça chauffe au point de ralentir, une alerte rouge passe par-dessus l’écran affiché.</p><ul><li><b>Les courbes</b>Sur la dernière minute ou les dix dernières.</li><li><b>L’enregistrement</b>Garde les mesures d’une session pour les analyser après.</li><li><b>À savoir</b>Windows réserve souvent la température du processeur aux administrateurs.</li></ul><p><a href="/temperature-pc-telephone/">Températures et alertes en détail</a></p></article>
+      <article hidden><h3>Clicky t’attend avec un café</h3><p>Quand il ne se passe rien de spécial, il revient ici : l’heure, la date et la météo.</p><ul><li><b>Deep work</b>Une touche lance directement une séance.</li><li><b>Veille</b>L’écran devient noir. Touche-le pour réveiller Clicky.</li><li><b>Pas encore là</b>L’agenda et les tâches montrés ici ne sont pas encore reliés à un vrai calendrier.</li></ul></article>
+    </div>
     <div><div class="screen"><div class="view"><iframe id="one" src="app/index.html#dev/perm" loading="lazy" title="L’écran du module choisi, avec des données d’exemple"></iframe></div></div>
       <div class="pick" id="pick"></div></div>
   </div>
@@ -220,9 +242,14 @@ cd ..</pre></div>
       <div><h3>Code ouvert à la lecture</h3><p>L’agent, l’application et les dessins de Clicky sont sur GitHub.</p></div>
     </div></div>
 </div></section>
+
+<section class="faq band" id="questions"><div class="in">
+  <h2>Questions fréquentes</h2>
+  <div class="qa"><div><h3>Clicky est-il gratuit ?</h3><p>Oui. Il n’y a ni abonnement, ni compte à créer.</p></div><div><h3>Faut-il installer une application sur le téléphone ?</h3><p>Rien à chercher dans un magasin d’applications. Tu ouvres l’adresse de ton PC dans le navigateur, puis tu ajoutes Clicky à l’écran d’accueil.</p></div><div><h3>Est-ce que ça marche sur Mac ?</h3><p>Non. L’agent lit la musique, les capteurs et les jeux d’un PC sous Windows 10 ou 11.</p></div><div><h3>Puis-je utiliser un vieux téléphone ?</h3><p>Oui, s’il a un navigateur récent et peut rester branché. Clicky est utilisé sur iPhone ; sur Android, c’est la même application, mais elle n’a pas encore été essayée.</p></div><div><h3>Clicky est-il lié à clicky.com ?</h3><p>Non. clicky.com est un service de statistiques pour sites web, sans rapport avec ce projet.</p></div></div>
+</div></section>
 </main>
 
-<footer><div class="in"><a href="https://github.com/OwenLB/Clicky">github.com/OwenLB/Clicky</a></div></footer>
+<footer><div class="in"><a href="/claude-code-telephone/">Claude Code</a><a href="/alternative-stream-deck/">Alternative au Stream Deck</a><a href="/discord-telephone/">Discord</a><a href="/temperature-pc-telephone/">Températures du PC</a><a href="https://github.com/OwenLB/Clicky">github.com/OwenLB/Clicky</a></div></footer>
 
 <script>
 {
@@ -241,25 +268,18 @@ addEventListener('message',e=>{if(e.source!==demo.contentWindow||!e.data?.clicky
   if(/^[a-z_]+$/.test(e.data.sprite)&&e.data.sprite!==outfit){outfit=e.data.sprite;if(!pressing){wear(outfit);wave()}}});
 
 // Un module à la fois : ce qu'il fait, et ses vrais écrans.
+// Leurs textes sont dans la page (#about), dans le même ordre.
 const MODS=[
- {l:'DEV',s:'dev',t:'Quand Claude attend, Clicky te prévient',p:'Il écarquille les yeux et passe devant tout le reste, avec la commande entière et son niveau de risque. Il n’accepte jamais rien à ta place : sans réponse, la question revient dans le terminal.',
-  f:[['La session en direct','L’action en cours, le contexte et les quotas de Claude Code.'],['Les fichiers modifiés','Avec les lignes ajoutées et retirées.'],['Silence','Une touche, et les demandes restent dans le terminal.']],v:[['dev/perm','Autorisation'],['dev/session','Session']],n:'Autorise ou refuse : une autre demande arrive ensuite.'},
- {l:'DISCORD',s:'discord',t:'Clicky te montre qui parle',p:'Chacun garde sa place, et son contour s’allume quand il parle. Clicky aussi suit ton micro : il se tait quand tu es muet et n’entend plus rien en sourdine.',
-  f:[['Micro et sourdine','Vert quand c’est ouvert, rouge quand c’est coupé.'],['Ta soundboard','Tes propres sons, par pages de quatre, sur n’importe quel serveur.'],['À prévoir','Une petite application Discord à ton nom, et un câble audio virtuel pour que les autres entendent tes sons.']],v:[['discord/voice','Vocal'],['discord/sounds','Soundboard']],n:'Coupe ton micro et regarde Clicky.'},
- {l:'MUSIQUE',s:'music',t:'Clicky hoche la tête quand ça joue',p:'Il lit ce que Windows sait déjà du morceau en cours. Spotify, YouTube ou un autre lecteur : aucun compte à relier.',
-  f:[['La barre de durée','Glisse-la pour avancer ou revenir en arrière.'],['Deux lecteurs à la fois','Tu choisis lequel il suit.'],['Les bonnes touches','Ce que le lecteur ne permet pas est grisé.']],v:[['music/now','Lecture']],n:'Mets en pause : il s’arrête aussi.'},
- {l:'JEU',s:'game',t:'Clicky joue la partie avec toi',p:'Sur League of Legends, un seul écran suit tout : la champ select, la partie, puis le bilan. Il ne montre ni pseudo ni conseil.',
-  f:[['En champ select','Les bans, les choix ou le banc, selon le mode.'],['En jeu','Éliminations, sbires, or, vision et dernier événement.'],['Clip','Une touche lance ton logiciel de capture.']],v:[['game/match','Partie']],n:'Ici, une partie inventée en cours.'},
- {l:'DEEP WORK',s:'deep',t:'Clicky se concentre avec toi',p:'25 minutes de travail, 5 de pause, et une pause longue après quatre séances. Il noue son bandeau et fronce les sourcils, puis sort sa tasse à la pause.',
-  f:[['Ajuster en route','5 minutes de plus, passer ou arrêter.'],['La durée','Glisse vers le haut ou le bas pour la régler à la minute.'],['La fin de séance','Clicky fait la fête.']],v:[['deep/timer','Minuteur']],n:'Appuie sur Passer pour voir sa tenue de pause.'},
- {l:'PC',s:'pc',t:'Clicky surveille la surchauffe',p:'Processeur, carte graphique, mémoire et ventilateurs, en direct. Si ça chauffe au point de ralentir, une alerte rouge passe par-dessus l’écran affiché.',
-  f:[['Les courbes','Sur la dernière minute ou les dix dernières.'],['L’enregistrement','Garde les mesures d’une session pour les analyser après.'],['À savoir','Windows réserve souvent la température du processeur aux administrateurs.']],v:[['pc/overview','Vue d’ensemble'],['pc/cooling','Refroidissement']],n:''},
- {l:'HOME',s:'home',t:'Clicky t’attend avec un café',p:'Quand il ne se passe rien de spécial, il revient ici : l’heure, la date et la météo.',
-  f:[['Deep work','Une touche lance directement une séance.'],['Veille','L’écran devient noir. Touche-le pour réveiller Clicky.'],['Pas encore là','L’agenda et les tâches montrés ici ne sont pas encore reliés à un vrai calendrier.']],v:[['home/main','Accueil'],['home/agenda','Agenda'],['home/tasks','Tâches']],n:''},
+ {"l": "DEV", "s": "dev", "v": [["dev/perm", "Autorisation"], ["dev/session", "Session"]], "n": "Autorise ou refuse : une autre demande arrive ensuite."},
+ {"l": "DISCORD", "s": "discord", "v": [["discord/voice", "Vocal"], ["discord/sounds", "Soundboard"]], "n": "Coupe ton micro et regarde Clicky."},
+ {"l": "MUSIQUE", "s": "music", "v": [["music/now", "Lecture"]], "n": "Mets en pause : il s’arrête aussi."},
+ {"l": "JEU", "s": "game", "v": [["game/match", "Partie"]], "n": "Ici, une partie inventée en cours."},
+ {"l": "DEEP WORK", "s": "deep", "v": [["deep/timer", "Minuteur"]], "n": "Appuie sur Passer pour voir sa tenue de pause."},
+ {"l": "PC", "s": "pc", "v": [["pc/overview", "Vue d’ensemble"], ["pc/cooling", "Refroidissement"]], "n": ""},
+ {"l": "HOME", "s": "home", "v": [["home/main", "Accueil"], ["home/agenda", "Agenda"], ["home/tasks", "Tâches"]], "n": ""},
 ];
 const one=$('one');let view='dev/perm';
 $('who').innerHTML=MODS.map((m,i)=>`<button data-i="${i}"><img class="c" src="clicky/mode_${m.s}.${still?'png':'svg'}" width="116" height="116" alt="">${m.l}</button>`).join('');
-$('about').innerHTML=MODS.map(m=>`<article hidden><h3>${m.t}</h3><p>${m.p}</p><ul>${m.f.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul></article>`).join('');
 const send=()=>one.contentWindow?.postMessage({clicky:view},'*');
 let cur=0,at=0,play=!still,held=false,shown=false;
 function pick(i,v){const m=MODS[i];view=v;cur=i;

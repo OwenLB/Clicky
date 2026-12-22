@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoriser Claude Code depuis son téléphone | Clicky</title>
+<meta name="description" content="Accepte ou refuse les demandes de Claude Code depuis ton téléphone posé près du clavier, avec la commande entière, son niveau de risque et tes quotas.">
+<link rel="canonical" href="https://clicky-companion.netlify.app/claude-code-telephone/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clicky">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Autoriser Claude Code depuis son téléphone | Clicky">
+<meta property="og:description" content="Accepte ou refuse les demandes de Claude Code depuis ton téléphone posé près du clavier, avec la commande entière, son niveau de risque et tes quotas.">
+<meta property="og:url" content="https://clicky-companion.netlify.app/claude-code-telephone/">
+<meta property="og:image" content="https://clicky-companion.netlify.app/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clicky, le compagnon de ton PC, sur ton téléphone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<script>
+{let t;try{t=localStorage.getItem('theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}
+</script>
+<link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Clicky", "item": "https://clicky-companion.netlify.app/"}, {"@type": "ListItem", "position": 2, "name": "Claude Code", "item": "https://clicky-companion.netlify.app/claude-code-telephone/"}]}</script>
+</head>
+<body>
+<nav aria-label="Principale"><a class="me" href="/"><img src="/clicky/mode_home.png" width="44" height="44" alt="">Clicky</a><a href="/#modules">Modules</a><a href="/#installer">Installer</a><a href="https://github.com/OwenLB/Clicky">GitHub</a></nav>
+<main>
+<header>
+<div><h1>Autorise Claude Code depuis ton téléphone</h1>
+<p class="lead">Claude Code attend souvent un simple oui, dans un terminal que tu ne regardes plus. Clicky affiche la demande sur le téléphone posé à côté de ton clavier : tu lis la commande, tu acceptes ou tu refuses.</p>
+<p class="go"><a class="btn o" href="/#installer">Installer Clicky</a><a class="btn" href="/">Essayer la démo</a></p></div>
+<img class="shot" src="/img/claude-code-autorisation.webp" width="1600" height="960" alt="Clicky affiche une demande d’autorisation de Claude Code sur un téléphone, avec les touches Autoriser et Refuser" fetchpriority="high">
+</header>
+<p class="note">Écran réel de l’application, avec des données d’exemple. Il faut un PC sous Windows 10 ou 11 et un téléphone sur le même réseau.</p>
+<section><h2>Ce que tu vois avant de répondre</h2><ul><li><b>La commande</b> : jusqu’à 2 000 caractères ; au-delà, la coupure est signalée.</li><li><b>Le niveau de risque</b> : faible, moyen ou élevé, avec la raison : lecture seule, accès au réseau, suppression possible… Ce que Clicky ne reconnaît pas est classé élevé.</li><li><b>Le projet concerné</b> : et le nombre de demandes qui attendent derrière.</li></ul></section>
+<section><h2>Rien n’est accepté à ta place</h2><p>Seul un appui sur Autoriser accepte. Sans réponse pendant 10 minutes, la demande revient dans le terminal. Si l’agent est éteint ou si aucun téléphone n’est connecté, Claude Code continue comme d’habitude.</p></section>
+<section><h2>Le suivi de ta session</h2><p>Entre deux demandes, l’écran Session montre l’action en cours, les fichiers modifiés, le contexte et les quotas de 5 heures et de la semaine, quand Claude Code les fournit.</p></section>
+<section><h2>Clicky ou Remote Control ?</h2><p>Clicky sert <b>quand tu es à ton bureau</b> : tout passe par ton réseau local. Pour piloter une session depuis l’extérieur, regarde plutôt <a href="https://code.claude.com/docs/fr/remote-control">Remote Control</a>, la fonction officielle de Claude Code.</p></section>
+<section><h2>Comment le brancher</h2><ol><li><a href="/#installer">Installe Clicky</a> sur ton PC Windows et appaire ton téléphone.</li><li>Depuis le dossier Clicky, lance <code>powershell -ExecutionPolicy Bypass -File hooks\install.ps1</code>. Le script sauvegarde tes réglages et garde tes hooks existants.</li><li>Rouvre tes terminaux, relance l’agent et démarre une nouvelle session Claude Code.</li></ol></section>
+<section><h2>Questions fréquentes</h2><h3>Est-ce un outil officiel d’Anthropic ?</h3><p>Non. Clicky est un projet indépendant qui utilise les hooks de Claude Code.</p><h3>Mes commandes passent-elles par un serveur ?</h3><p>Pas par un serveur de Clicky : il n’y en a pas. Elles vont de ton PC à ton téléphone, en HTTPS, sur ton réseau.</p><h3>Puis-je couper les demandes un moment ?</h3><p>Oui. La touche Silence les laisse dans le terminal.</p></section>
+<aside><h2>Clicky fait aussi</h2><ul><li><a href="/alternative-stream-deck/">Une alternative au Stream Deck, sur le téléphone que tu as déjà</a></li><li><a href="/discord-telephone/">Coupe ton micro Discord sans quitter ton jeu</a></li><li><a href="/temperature-pc-telephone/">Surveille la température de ton PC sur ton téléphone</a></li></ul></aside>
+</main>
+<footer><a href="/">Présentation de Clicky</a><a href="https://github.com/OwenLB/Clicky">Code sur GitHub</a></footer>
+</body>
+</html>

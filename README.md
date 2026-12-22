@@ -11,6 +11,8 @@
 
 **Un compagnon de bureau pour ton PC Windows, affiché sur ton téléphone.**
 
+[Voir la page de présentation et essayer la démo](https://clicky-companion.netlify.app/)
+
 </div>
 
 Pose ton téléphone à côté du clavier : Clicky montre ce qui compte en ce moment et te donne quatre touches pour agir. Tout tourne sur ton PC et ton réseau local, sans compte Clicky ni serveur externe.

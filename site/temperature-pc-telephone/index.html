@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voir la température de son PC sur son téléphone | Clicky</title>
+<meta name="description" content="Suis la charge et la température du processeur et de la carte graphique de ton PC Windows sur ton téléphone, avec une alerte rouge en cas de surchauffe.">
+<link rel="canonical" href="https://clicky-companion.netlify.app/temperature-pc-telephone/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clicky">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Voir la température de son PC sur son téléphone | Clicky">
+<meta property="og:description" content="Suis la charge et la température du processeur et de la carte graphique de ton PC Windows sur ton téléphone, avec une alerte rouge en cas de surchauffe.">
+<meta property="og:url" content="https://clicky-companion.netlify.app/temperature-pc-telephone/">
+<meta property="og:image" content="https://clicky-companion.netlify.app/img/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Clicky, le compagnon de ton PC, sur ton téléphone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
+<script>
+{let t;try{t=localStorage.getItem('theme')}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}
+</script>
+<link rel="stylesheet" href="/pages.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Clicky", "item": "https://clicky-companion.netlify.app/"}, {"@type": "ListItem", "position": 2, "name": "Températures du PC", "item": "https://clicky-companion.netlify.app/temperature-pc-telephone/"}]}</script>
+</head>
+<body>
+<nav aria-label="Principale"><a class="me" href="/"><img src="/clicky/mode_home.png" width="44" height="44" alt="">Clicky</a><a href="/#modules">Modules</a><a href="/#installer">Installer</a><a href="https://github.com/OwenLB/Clicky">GitHub</a></nav>
+<main>
+<header>
+<div><h1>Surveille la température de ton PC sur ton téléphone</h1>
+<p class="lead">Processeur, carte graphique, mémoire et ventilateurs restent visibles à côté de l’écran, même pendant un jeu en plein écran. Si un composant surchauffe, l’alerte passe devant tout le reste.</p>
+<p class="go"><a class="btn o" href="/#installer">Installer Clicky</a><a class="btn" href="/">Essayer la démo</a></p></div>
+<img class="shot" src="/img/temperature-pc-telephone.webp" width="1600" height="960" alt="Clicky affiche la charge, la température et les ventilateurs du PC sur un téléphone" fetchpriority="high">
+</header>
+<p class="note">Écran réel de l’application, avec des données d’exemple. Il faut un PC sous Windows 10 ou 11 et un téléphone sur le même réseau.</p>
+<section><h2>Ce que Clicky mesure</h2><ul><li><b>Processeur et carte graphique</b> : charge, température et courbe sur 1 ou 10 minutes.</li><li><b>Mémoire</b> : RAM et mémoire vidéo utilisées.</li><li><b>Ventilateurs</b> : leur vitesse en tours par minute, si la carte mère la donne.</li></ul></section>
+<section><h2>Quand l’alerte se déclenche</h2><div class="tbl"><table><thead><tr><th scope="col">Composant</th><th scope="col">Seuil</th></tr></thead><tbody><tr><th scope="row">Processeur</th><td>92 °C</td></tr><tr><th scope="row">Carte graphique</th><td>95 °C</td></tr><tr><th scope="row">Point chaud de la carte graphique</th><td>105 °C</td></tr><tr><th scope="row">Mémoire de la carte graphique</th><td>100 °C</td></tr><tr><th scope="row">SSD</th><td>75 °C</td></tr></tbody></table></div><p>Il faut 5 mesures de suite au-dessus du seuil, soit environ 5 secondes : un pic isolé ne déclenche rien. Ces seuils sont ceux choisis par Clicky ; la limite exacte dépend de ton matériel.</p></section>
+<section><h2>Garde une trace d’une session</h2><p>Une touche lance l’enregistrement : une ligne par seconde dans un fichier CSV, puis un résumé à l’arrêt. Pratique pour comprendre une baisse de performances après une partie.</p></section>
+<section><h2>Questions fréquentes</h2><h3>Pourquoi la température du processeur manque-t-elle ?</h3><p>Windows la réserve souvent aux administrateurs. Le reste fonctionne sans.</p><h3>Quel outil lit les capteurs ?</h3><p>L’agent utilise LibreHardwareMonitor, déjà inclus.</p><h3>Peut-on consulter les mesures hors de chez soi ?</h3><p>Non. Le téléphone et le PC doivent être sur le même réseau.</p></section>
+<aside><h2>Clicky fait aussi</h2><ul><li><a href="/claude-code-telephone/">Autorise Claude Code depuis ton téléphone</a></li><li><a href="/alternative-stream-deck/">Une alternative au Stream Deck, sur le téléphone que tu as déjà</a></li><li><a href="/discord-telephone/">Coupe ton micro Discord sans quitter ton jeu</a></li></ul></aside>
+</main>
+<footer><a href="/">Présentation de Clicky</a><a href="https://github.com/OwenLB/Clicky">Code sur GitHub</a></footer>
+</body>
+</html>

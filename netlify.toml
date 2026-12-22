@@ -1,3 +1,24 @@
 # Netlify sert la page de présentation, déjà construite dans site/ (démo : npm run demo dans web/).
 [build]
   publish = "site"
+
+# La démo est montrée dans la page : seule, elle n'a rien à faire dans les résultats de recherche.
+[[headers]]
+  for = "/app/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/clicky/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

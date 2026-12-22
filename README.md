@@ -134,6 +134,19 @@ Tourne le téléphone en paysage : c'est prêt. 🎉
 
 > Sur iPhone, le QR code de cette page appaire **Safari**, pas l'icône de l'écran d'accueil : iOS sépare leurs données. Utilise le code.
 
+### Lancer Clicky avec Windows (facultatif)
+
+Depuis le dossier `Clicky` :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File agent\scripts\autostart.ps1
+```
+
+L'agent se lance alors à chaque ouverture de session, sans fenêtre. S'il tourne déjà dans un terminal, il y reste jusqu'à ce que tu l'arrêtes.
+
+- **L'arrêter** : Gestionnaire des tâches → **Clicky.Agent** → **Fin de tâche**.
+- **Le retirer du démarrage** : la même commande, avec `-Remove` à la fin.
+
 ## Utilisation
 
 | Geste | Effet |
@@ -195,6 +208,13 @@ npm ci
 npm run build
 cd ..\agent
 dotnet run
+```
+
+Si Clicky se lance avec Windows, n'arrête rien et remplace les deux dernières lignes par :
+
+```powershell
+cd ..
+powershell -ExecutionPolicy Bypass -File agent\scripts\autostart.ps1
 ```
 
 Ferme ensuite Clicky sur le téléphone et rouvre-le. L'agent et l'application se mettent toujours à jour **ensemble**.

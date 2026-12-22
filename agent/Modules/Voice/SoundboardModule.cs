@@ -117,7 +117,7 @@ public sealed class SoundboardModule(
             // Fichier illisible ou périphérique disparu : on le dit, sans arrêter l'agent.
             log.LogWarning("Son {File} : {Message}", Path.GetFileName(file), ex.Message);
             _playingFile = null;
-            _error = "Impossible de lire " + Name(file);
+            _error = L.T("Impossible de lire ", "Can’t play ") + Name(file);
         }
     }
 

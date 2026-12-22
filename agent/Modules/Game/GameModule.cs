@@ -97,7 +97,7 @@ public sealed class GameModule(
     {
         if (view.Mode != Mode.Game || key.N != 1) return;
         clip.Send();
-        SetClipLabel("Clip envoyé");
+        SetClipLabel(L.T("Clip envoyé", "Clip sent"));
     }
 
     private void SetClipLabel(string? label)

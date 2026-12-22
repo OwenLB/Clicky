@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue'
 import { mmss } from '../format'
 import { model } from '../store'
+import { t } from '../i18n'
 
 const m = computed(() => model.snapshot!.media)
 const cover = computed(() => (model.cover?.data ? `data:image/png;base64,${model.cover.data}` : null))
@@ -52,7 +53,7 @@ watch(() => m.value?.title, () => !dragging && (drag.value = null))
       <div v-else class="none">♪</div>
     </div>
     <div class="infos">
-      <div class="lbl"><span>{{ m.playing ? 'En lecture' : 'En pause' }} · {{ m.src }}</span></div>
+      <div class="lbl"><span>{{ m.playing ? t('En lecture', 'Playing') : t('En pause', 'Paused') }} · {{ m.src }}</span></div>
       <div class="title">{{ m.title }}</div>
       <div class="mu one artist">{{ m.artist }}</div>
       <div v-if="m.album" class="dm one" style="font-size:13px;margin-top:4px">{{ m.album }}</div>
@@ -68,13 +69,13 @@ watch(() => m.value?.title, () => !dragging && (drag.value = null))
       <div class="row num" style="font-size:12.5px"><span class="mu">{{ mmss(pos) }}</span><span class="mu">{{ mmss(m.dur) }}</span></div>
     </div>
     <div v-if="(m.sources?.length ?? 0) > 1" class="sources" @pointerdown.stop @pointerup.stop>
-      <span class="dm">Lecteurs</span>
+      <span class="dm">{{ t('Lecteurs', 'Players') }}</span>
       <button v-for="(name, i) in m.sources!.slice(0, 4)" :key="i" :class="{ on: i === m.source }" @click="emit('source', i)">{{ name }}</button>
     </div>
   </template>
   <div v-else class="pc card" style="left:210px;top:60px;width:566px;height:340px">
-    <div class="mu" style="margin-top:140px;text-align:center">Aucune musique</div>
-    <div class="mu" style="font-size:12px;margin-top:8px;text-align:center">Lance un morceau sur le PC (Spotify, navigateur…).</div>
+    <div class="mu" style="margin-top:140px;text-align:center">{{ t('Aucune musique', 'No music') }}</div>
+    <div class="mu" style="font-size:12px;margin-top:8px;text-align:center">{{ t('Lance un morceau sur le PC (Spotify, navigateur…).', 'Play something on your PC (Spotify, browser…).') }}</div>
   </div>
 </template>
 

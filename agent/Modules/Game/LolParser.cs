@@ -73,14 +73,14 @@ public static class LolParser
         var byTeam = allies.Contains(killer);
         return Text(e, "EventName") switch
         {
-            "ChampionKill" when me.Contains(Text(e, "VictimName")) => "Tu es mort",
-            "ChampionKill" when byMe => "Tu as éliminé un adversaire",
-            "ChampionKill" when assisted => "Tu as participé à une élimination",
-            "Multikill" when byMe => Number(e, "KillStreak") switch { 2 => "Doublé !", 3 => "Triplé !", 4 => "Quadruplé !", _ => "Quintuplé !" },
-            "DragonKill" when byTeam => "Dragon pour ton équipe",
-            "BaronKill" when byTeam => "Baron pour ton équipe",
-            "HeraldKill" when byTeam => "Héraut pour ton équipe",
-            "TurretKilled" when byMe => "Tu as détruit une tourelle",
+            "ChampionKill" when me.Contains(Text(e, "VictimName")) => L.T("Tu es mort", "You died"),
+            "ChampionKill" when byMe => L.T("Tu as éliminé un adversaire", "You killed an enemy"),
+            "ChampionKill" when assisted => L.T("Tu as participé à une élimination", "You got an assist"),
+            "Multikill" when byMe => Number(e, "KillStreak") switch { 2 => L.T("Doublé !", "Double kill!"), 3 => L.T("Triplé !", "Triple kill!"), 4 => L.T("Quadruplé !", "Quadra kill!"), _ => L.T("Quintuplé !", "Penta kill!") },
+            "DragonKill" when byTeam => L.T("Dragon pour ton équipe", "Dragon for your team"),
+            "BaronKill" when byTeam => L.T("Baron pour ton équipe", "Baron for your team"),
+            "HeraldKill" when byTeam => L.T("Héraut pour ton équipe", "Herald for your team"),
+            "TurretKilled" when byMe => L.T("Tu as détruit une tourelle", "You destroyed a turret"),
             _ => null,
         };
     }

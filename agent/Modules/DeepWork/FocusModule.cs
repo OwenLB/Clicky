@@ -91,7 +91,7 @@ public sealed class FocusModule : BackgroundService
     {
         var snapshot = _pomodoro.Snapshot();
         // La touche 1 propose de démarrer, ou de reprendre quand on est en pause ou qu'une phase attend un appui.
-        var label = snapshot.Phase == FocusPhase.Off ? "► Démarrer" : snapshot.Paused ? "► Reprendre" : null;
+        var label = snapshot.Phase == FocusPhase.Off ? L.T("► Démarrer", "► Start") : snapshot.Paused ? L.T("► Reprendre", "► Resume") : null;
         _navigator.SetLabel(Mode.Deep, "timer", 0, label);
         if (snapshot == _last) return;
         _last = snapshot;

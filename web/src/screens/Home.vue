@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { clock, dateLabel, inLabel } from '../format'
 import { agentNow, model } from '../store'
 import { tick } from '../ticker'
+import { t } from '../i18n'
 
 const home = computed(() => model.snapshot!.home)
 const sel = computed(() => model.snapshot!.view.sel)
@@ -23,8 +24,8 @@ const w = computed(() => home.value.weather)
   </div>
 
   <div class="pc card" style="left:330px;top:60px;width:446px;height:98px">
-    <div class="lbl"><span>Agenda · aujourd'hui</span></div>
-    <div v-if="events.length === 0" class="row mu"><span>Rien de prévu</span></div>
+    <div class="lbl"><span>{{ t('Agenda · aujourd’hui', 'Calendar · today') }}</span></div>
+    <div v-if="events.length === 0" class="row mu"><span>{{ t('Rien de prévu', 'Nothing planned') }}</span></div>
     <div v-for="(e, i) in events" :key="e.start" class="row">
       <span>
         <span class="num" :class="i === 0 ? 'or' : 'mu'">{{ clock(e.start * 1000, model.tzOff) }}</span>&nbsp; {{ e.title }}
@@ -35,11 +36,11 @@ const w = computed(() => home.value.weather)
 
   <div class="pc card" style="left:330px;top:168px;width:446px;height:160px">
     <div class="lbl">
-      <span>Tâches · Rappels</span>
-      <span v-if="home.tasksOk" class="num">{{ remaining }} restante{{ remaining > 1 ? 's' : '' }}</span>
+      <span>{{ t('Tâches · Rappels', 'Tasks · Reminders') }}</span>
+      <span v-if="home.tasksOk" class="num">{{ remaining }} {{ t(remaining > 1 ? 'restantes' : 'restante', 'left') }}</span>
     </div>
-    <div v-if="!home.tasksOk" class="row mu"><span>Rappels indisponibles</span></div>
-    <div v-else-if="home.tasks.length === 0" class="row mu"><span>Rien à faire</span></div>
+    <div v-if="!home.tasksOk" class="row mu"><span>{{ t('Rappels indisponibles', 'Reminders unavailable') }}</span></div>
+    <div v-else-if="home.tasks.length === 0" class="row mu"><span>{{ t('Rien à faire', 'Nothing to do') }}</span></div>
     <div
       v-for="(t, i) in home.tasks.slice(0, 4)"
       :key="t.id"
@@ -52,12 +53,12 @@ const w = computed(() => home.value.weather)
 
   <div class="pc card" style="left:330px;top:338px;width:446px;height:62px">
     <div class="lbl" style="margin:0">
-      <span>Météo · Bruz</span>
+      <span>{{ t('Météo', 'Weather') }}<template v-if="w?.place"> · {{ w.place }}</template></span>
       <span v-if="w?.note" class="or">{{ w.note }}</span>
     </div>
     <div class="num" style="font-size:16px;margin-top:4px">
       <template v-if="w">{{ w.now }}° <span class="mu">↑{{ w.max }}° ↓{{ w.min }}°</span></template>
-      <span v-else class="mu">—</span>
+      <span v-else class="mu" style="font-size:13px">{{ t('Choisis ta ville sur le PC, dans Clicky', 'Choose your city on your PC, in Clicky') }}</span>
     </div>
   </div>
 </template>

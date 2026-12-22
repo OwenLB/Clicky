@@ -2,6 +2,7 @@
 // (la logique est dans l'agent), à une exception près : un changement d'écran demandé au doigt s'affiche tout de suite,
 // puis l'agent le confirme ou le corrige.
 import { reactive } from 'vue'
+import { setLang } from './i18n'
 import type { LinkStatus } from './link/AgentLink'
 import { SCREENS, type ClientMessage, type Keys, type Message, type Mode, type Snapshot, type View } from './protocol/messages'
 
@@ -136,6 +137,7 @@ export function receive(m: Message): void {
   }
   if (m.t === 'cover') model.cover = m.d
   if (m.t === 'snapshot') {
+    if (m.d.lang) setLang(m.d.lang)
     model.snapshot = m.d
   } else if (model.snapshot && show) {
     model.snapshot = applyMessage(model.snapshot, m)

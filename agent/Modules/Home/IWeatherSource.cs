@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Clicky.Agent.Contracts;
+using Clicky.Agent.Setup;
 
 namespace Clicky.Agent.Modules.Home;
 
@@ -14,15 +15,14 @@ public sealed class DemoWeatherSource : IWeatherSource
 {
     public string Name => "démo";
     public Task<Weather?> LoadAsync(CancellationToken ct) =>
-        Task.FromResult<Weather?>(new Weather(6, WeatherIcon.Cloud, 3, 9, "pluie vers 18 h"));
+        Task.FromResult<Weather?>(new Weather(6, WeatherIcon.Cloud, 3, 9, L.T("pluie vers 18 h", "rain around 6 pm")));
 }
 
-/// <summary>Météo de Bruz par Open-Meteo (sans clé, attribution CC BY 4.0).</summary>
-public sealed class OpenMeteoWeatherSource(HttpClient http, TimeProvider? clock = null) : IWeatherSource
+/// <summary>Météo de ta ville par Open-Meteo (sans clé, attribution CC BY 4.0). Pas de ville choisie : pas de météo.</summary>
+public sealed class OpenMeteoWeatherSource(HttpClient http, UserSettings settings, TimeProvider? clock = null) : IWeatherSource
 {
-    // Bruz (Ille-et-Vilaine).
-    private const string Url =
-        "https://api.open-meteo.com/v1/forecast?latitude=48.0236&longitude=-1.7466" +
+    private static string Url(City city) =>
+        $"https://api.open-meteo.com/v1/forecast?latitude={CitySearch.Number(city.Latitude)}&longitude={CitySearch.Number(city.Longitude)}" +
         "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min" +
         "&hourly=precipitation_probability&timezone=auto&forecast_days=2";
 
@@ -32,9 +32,10 @@ public sealed class OpenMeteoWeatherSource(HttpClient http, TimeProvider? clock 
 
     public async Task<Weather?> LoadAsync(CancellationToken ct)
     {
-        await using var stream = await http.GetStreamAsync(Url, ct);
+        if (settings.City is not { } city) return null;
+        await using var stream = await http.GetStreamAsync(Url(city), ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-        return OpenMeteoParser.Parse(doc.RootElement, _clock.GetLocalNow().DateTime);
+        return OpenMeteoParser.Parse(doc.RootElement, _clock.GetLocalNow().DateTime) is { } w ? w with { Place = city.Name } : null;
     }
 }
 
@@ -67,7 +68,7 @@ public static class OpenMeteoParser
             if (!DateTime.TryParse(times[i].GetString(), CultureInfo.InvariantCulture, DateTimeStyles.None, out var t)) continue;
             if (t <= localNow || t > localNow.AddHours(12)) continue;
             if (probs[i].ValueKind == JsonValueKind.Number && probs[i].GetInt32() >= RainThreshold)
-                return $"pluie vers {t.Hour} h";
+                return L.T($"pluie vers {t.Hour} h", $"rain around {(t.Hour + 11) % 12 + 1} {(t.Hour < 12 ? "am" : "pm")}");
         }
         return null;
     }
@@ -87,13 +88,13 @@ public static class OpenMeteoParser
 
     public static string Label(WeatherIcon icon) => icon switch
     {
-        WeatherIcon.Clear => "Dégagé",
-        WeatherIcon.Partly => "Éclaircies",
-        WeatherIcon.Cloud => "Nuageux",
-        WeatherIcon.Rain => "Pluie",
-        WeatherIcon.Snow => "Neige",
-        WeatherIcon.Storm => "Orage",
-        WeatherIcon.Fog => "Brouillard",
+        WeatherIcon.Clear => L.T("Dégagé", "Clear"),
+        WeatherIcon.Partly => L.T("Éclaircies", "Partly cloudy"),
+        WeatherIcon.Cloud => L.T("Nuageux", "Cloudy"),
+        WeatherIcon.Rain => L.T("Pluie", "Rain"),
+        WeatherIcon.Snow => L.T("Neige", "Snow"),
+        WeatherIcon.Storm => L.T("Orage", "Storm"),
+        WeatherIcon.Fog => L.T("Brouillard", "Fog"),
         _ => "",
     };
 }

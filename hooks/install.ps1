@@ -4,9 +4,31 @@
 # (rien n'est retire). Peut etre relance sans creer de doublons.
 param(
     [string]$Settings = "$env:USERPROFILE\.claude\settings.json",
-    [switch]$SkipToken
+    [switch]$SkipToken,
+    [switch]$Remove
 )
 $ErrorActionPreference = 'Stop'
+$fr = (Get-UICulture).TwoLetterISOLanguageName -eq 'fr'
+
+# -Remove : retire ce que Clicky a ajoute, et rien d'autre.
+if ($Remove) {
+    if (-not (Test-Path $Settings)) { exit 0 }
+    $current = Get-Content $Settings -Raw -Encoding UTF8 | ConvertFrom-Json
+    Copy-Item $Settings "$Settings.avant-clicky-$(Get-Date -Format yyyyMMdd-HHmmss)"
+    if ($current.hooks) {
+        foreach ($event in @($current.hooks.PSObject.Properties)) {
+            $kept = @($event.Value | Where-Object { -not ($_.hooks.url -like 'http://127.0.0.1:7891/*') })
+            if ($kept.Count) { $event.Value = $kept } else { $current.hooks.PSObject.Properties.Remove($event.Name) }
+        }
+    }
+    if ($current.statusLine.command -match "statusline-chain\.sh`"? '(.*)'$") {
+        $current.statusLine.command = $Matches[1] -replace "'\\''", "'"
+    } elseif ($current.statusLine.command -like "*$("$PSScriptRoot\statusline.ps1" -replace '\\', '/')*") {
+        $current.PSObject.Properties.Remove('statusLine')
+    }
+    [IO.File]::WriteAllText($Settings, ($current | ConvertTo-Json -Depth 30), (New-Object Text.UTF8Encoding $false))
+    exit 0
+}
 
 if (-not $SkipToken -and -not [Environment]::GetEnvironmentVariable('BUDDY_TOKEN', 'User')) {
     $token = -join ((48..57) + (97..102) | Get-Random -Count 16 | ForEach-Object { [char]$_ })
@@ -53,4 +75,5 @@ if (-not $current.statusLine) {
 
 [IO.File]::WriteAllText($Settings, ($current | ConvertTo-Json -Depth 30), (New-Object Text.UTF8Encoding $false))
 Write-Host "Reglages mis a jour : $Settings"
-Write-Host 'Ferme WebStorm et tes terminaux, rouvre-les, puis relance l''agent et une nouvelle session claude.'
+if ($fr) { Write-Host 'Ferme ton editeur et tes terminaux, rouvre-les, puis demarre une nouvelle session claude.' }
+else { Write-Host 'Close your editor and terminals, reopen them, then start a new claude session.' }

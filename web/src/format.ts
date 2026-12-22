@@ -1,6 +1,8 @@
 // Mise en forme de l'heure, de la date et des durées. Toutes les heures viennent de l'agent
 // (secondes depuis 1970 + décalage du fuseau en minutes) : l'écran n'a pas de fuseau à lui.
 
+import { num, t } from './i18n'
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Date « décalée » : ses getters UTC donnent l'heure murale du fuseau de l'agent. */
@@ -16,23 +18,23 @@ export function clock(ms: number, offMin: number): string {
 /** « LUNDI 21 DÉCEMBRE » */
 export function dateLabel(ms: number, offMin: number): string {
   return wall(ms, offMin)
-    .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .toLocaleDateString(t('fr-FR', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
     .toUpperCase()
 }
 
 /** « dans 2 h 38 », « dans 12 min », « maintenant » */
 export function inLabel(targetMs: number, nowMs: number): string {
   const min = Math.round((targetMs - nowMs) / 60_000)
-  if (min <= 0) return 'maintenant'
-  if (min < 60) return `dans ${min} min`
+  if (min <= 0) return t('maintenant', 'now')
+  if (min < 60) return `${t('dans', 'in')} ${min} min`
   const h = Math.floor(min / 60)
   const m = min % 60
-  return m === 0 ? `dans ${h} h` : `dans ${h} h ${pad(m)}`
+  return m === 0 ? `${t('dans', 'in')} ${h} h` : `${t('dans', 'in')} ${h} h ${pad(m)}`
 }
 
 /** 118500 → « 119 k », 1000000 → « 1 M » */
 export function tokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`
+  if (n >= 1_000_000) return `${num(n / 1_000_000)} M`
   return `${Math.round(n / 1000)} k`
 }
 

@@ -100,8 +100,8 @@ public sealed class PcModule(
 
     private void Label()
     {
-        navigator.SetLabel(Mode.Pc, "overview", 0, history.Minutes == 1 ? "Courbes 10 min" : "Courbes 1 min");
+        navigator.SetLabel(Mode.Pc, "overview", 0, history.Minutes == 1 ? L.T("Courbes 10 min", "10 min graph") : L.T("Courbes 1 min", "1 min graph"));
         foreach (var screen in new[] { "overview", "cooling" })
-            navigator.SetLabel(Mode.Pc, screen, 2, recorder.Recording ? "Arrêter" : "Enregistrer");
+            navigator.SetLabel(Mode.Pc, screen, 2, recorder.Recording ? L.T("Arrêter", "Stop") : L.T("Enregistrer", "Record"));
     }
 }

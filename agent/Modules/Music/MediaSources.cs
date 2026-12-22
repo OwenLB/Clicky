@@ -104,7 +104,7 @@ public sealed class WindowsMediaSource : IMediaSource
         if (app.Contains("Edge", StringComparison.OrdinalIgnoreCase)) return "Edge";
         var name = Path.GetFileNameWithoutExtension(app);
         // Certains navigateurs s'annoncent par un identifiant illisible (« 1A421BF0FA4F9914 »).
-        return name.Length >= 16 && name.All(char.IsAsciiHexDigit) ? "Navigateur" : name;
+        return name.Length >= 16 && name.All(char.IsAsciiHexDigit) ? L.T("Navigateur", "Browser") : name;
     }
 
     private static bool IsPlaying(Windows.Media.Control.GlobalSystemMediaTransportControlsSession session) =>

@@ -3,17 +3,17 @@
 import { computed } from 'vue'
 import { mmss } from '../format'
 import { model } from '../store'
+import { num, t } from '../i18n'
 
 const g = computed(() => (model.snapshot!.game?.over ? model.snapshot!.game : null))
-const fr = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
-const title = computed(() => (g.value?.result === 'win' ? 'Victoire' : g.value?.result === 'lose' ? 'Défaite' : 'Partie terminée'))
+const title = computed(() => (g.value?.result === 'win' ? t('Victoire', 'Victory') : g.value?.result === 'lose' ? t('Défaite', 'Defeat') : t('Partie terminée', 'Game over')))
 const color = computed(() => (g.value?.result === 'win' ? '#48DC80' : g.value?.result === 'lose' ? '#F84848' : '#F0E8D8'))
 const stats = computed(() => {
   const s = g.value!
   return [
-    { label: 'KDA', value: fr(((s.kills ?? 0) + (s.assists ?? 0)) / Math.max(1, s.deaths ?? 0)) },
-    { label: 'Participation', value: s.participation != null ? s.participation + ' %' : '—' },
-    { label: 'Sbires / min', value: s.time ? fr((s.cs ?? 0) / (s.time / 60)) : '—' },
+    { label: 'KDA', value: num(((s.kills ?? 0) + (s.assists ?? 0)) / Math.max(1, s.deaths ?? 0)) },
+    { label: t('Participation', 'Kill share'), value: s.participation != null ? s.participation + ' %' : '—' },
+    { label: t('Sbires / min', 'CS / min'), value: s.time ? num((s.cs ?? 0) / (s.time / 60)) : '—' },
     { label: 'Vision', value: s.vision ?? 0 },
   ]
 })
@@ -34,6 +34,6 @@ const stats = computed(() => {
     </div>
   </template>
   <div v-else class="pc card" style="left:210px;top:56px;width:566px;height:344px">
-    <div class="mu" style="margin-top:150px;text-align:center">Pas encore de partie terminée</div>
+    <div class="mu" style="margin-top:150px;text-align:center">{{ t('Pas encore de partie terminée', 'No finished game yet') }}</div>
   </div>
 </template>

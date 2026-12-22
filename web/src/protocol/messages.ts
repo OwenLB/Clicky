@@ -61,7 +61,7 @@ export const Home = z.strictObject({
       icon: z.enum(['clear', 'partly', 'cloud', 'rain', 'snow', 'storm', 'fog']),
       min: int,
       max: int,
-      note: opt(z.string()),
+      place: opt(z.string()), note: opt(z.string()),
     }),
   ),
   events: z.array(z.strictObject({ start: int, title: z.string() })),
@@ -245,6 +245,7 @@ export const Snapshot = z.strictObject({
   sounds: Sounds,
   dev: Dev,
   perm: Perm.nullable(),
+  lang: opt(z.enum(['fr', 'en'])),
 })
 
 export const Err = z.strictObject({ code: z.enum(['auth', 'proto']), msg: opt(z.string()) })

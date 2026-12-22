@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { clock, mmss, ringDash } from '../format'
 import { agentNow, model } from '../store'
 import { tick } from '../ticker'
+import { t } from '../i18n'
 
 const f = computed(() => model.snapshot!.focus)
 const now = computed(() => (tick.value, agentNow()))
@@ -13,14 +14,14 @@ const elapsed = computed(() => (f.value.total > 0 ? 1 - f.value.left / f.value.t
 const filled = computed(() => Math.round(elapsed.value * 20))
 
 const label = computed(() => {
-  if (off.value) return 'PRÊT'
-  if (f.value.phase === 'break') return f.value.total >= 15 * 60 ? 'PAUSE LONGUE' : 'PAUSE'
+  if (off.value) return t('PRÊT', 'READY')
+  if (f.value.phase === 'break') return f.value.total >= 15 * 60 ? t('PAUSE LONGUE', 'LONG BREAK') : t('PAUSE', 'BREAK')
   return `FOCUS ${f.value.cycle} / ${f.value.cycles}`
 })
 const status = computed(() => {
-  if (off.value) return 'appuie sur Démarrer'
-  if (f.value.paused) return 'en pause'
-  return `${f.value.phase === 'work' ? 'pause' : 'reprise'} à ${clock(now.value + f.value.left * 1000, model.tzOff)}`
+  if (off.value) return t('appuie sur Démarrer', 'press Start')
+  if (f.value.paused) return t('en pause', 'paused')
+  return `${f.value.phase === 'work' ? t('pause à', 'break at') : t('reprise à', 'back at')} ${clock(now.value + f.value.left * 1000, model.tzOff)}`
 })
 const RING_BG = Array.from({ length: 20 }, () => '3.75 1.25').join(' ')
 </script>
@@ -38,7 +39,7 @@ const RING_BG = Array.from({ length: 20 }, () => '3.75 1.25').join(' ')
     <div class="num" style="font-size:54px;font-weight:700;line-height:1" :class="{ mu: off }">
       {{ off ? '25:00' : mmss(f.left) }}
     </div>
-    <div class="mu" style="font-size:12px">{{ off ? 'une séance' : `sur ${mmss(f.total)}` }}</div>
+    <div class="mu" style="font-size:12px">{{ off ? t('une séance', 'one session') : `${t('sur', 'of')} ${mmss(f.total)}` }}</div>
     <div style="display:flex;gap:5px">
       <span
         v-for="i in f.cycles" :key="i"
@@ -49,9 +50,9 @@ const RING_BG = Array.from({ length: 20 }, () => '3.75 1.25').join(' ')
   </div>
 
   <div class="pc card" style="left:590px;top:60px;width:186px;height:150px">
-    <div class="lbl"><span>Tâche</span></div>
+    <div class="lbl"><span>{{ t('Tâche', 'Task') }}</span></div>
     <div v-if="f.task" style="font-size:15px;line-height:1.45;font-weight:600">{{ f.task }}</div>
-    <div v-else class="mu" style="font-size:15px;line-height:1.45">Aucune tâche</div>
+    <div v-else class="mu" style="font-size:15px;line-height:1.45">{{ t('Aucune tâche', 'No task') }}</div>
     <div class="mu" style="font-size:12px;margin-top:10px">{{ status }}</div>
   </div>
 

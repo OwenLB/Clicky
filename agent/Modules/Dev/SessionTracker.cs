@@ -63,7 +63,7 @@ public sealed class SessionTracker(TimeProvider clock)
                 s.Tool = s.Action = null;
                 s.Since = clock.GetUtcNow().ToUnixTimeSeconds();
                 s.Actions = 0;
-                Log(s, "Nouvelle demande");
+                Log(s, L.T("Nouvelle demande", "New request"));
                 break;
             case "PreToolUse":
                 var tool = input.Get("tool_name").Str() ?? "?";
@@ -85,12 +85,12 @@ public sealed class SessionTracker(TimeProvider clock)
             case "Stop":
                 s.State = SessionState.Done;
                 s.Tool = null;
-                Log(s, "Terminé");
+                Log(s, L.T("Terminé", "Done"));
                 return true;
             case "StopFailure":
                 s.State = SessionState.Error;
                 s.Tool = null;
-                Log(s, "Erreur : " + Json.Cut(input.Get("error").Str() ?? "inconnue", 60));
+                Log(s, L.T("Erreur : ", "Error: ") + Json.Cut(input.Get("error").Str() ?? L.T("inconnue", "unknown"), 60));
                 break;
         }
         return false;
@@ -171,12 +171,12 @@ public sealed class SessionTracker(TimeProvider clock)
         var file = input.Get("file_path").Str() is { } p ? Json.ProjectName(p) : null;
         return Json.Cut(tool switch
         {
-            "Edit" or "MultiEdit" or "Write" => $"Modifie {file}",
-            "Read" => $"Lit {file}",
+            "Edit" or "MultiEdit" or "Write" => L.T($"Modifie {file}", $"Editing {file}"),
+            "Read" => L.T($"Lit {file}", $"Reading {file}"),
             "Bash" or "PowerShell" => (input.Get("description").Str() ?? input.Get("command").Str() ?? tool).ReplaceLineEndings(" "),
-            "Grep" or "Glob" => "Cherche dans le code",
-            "WebFetch" or "WebSearch" => "Cherche sur le web",
-            "TodoWrite" => "Met à jour le plan",
+            "Grep" or "Glob" => L.T("Cherche dans le code", "Searching the code"),
+            "WebFetch" or "WebSearch" => L.T("Cherche sur le web", "Searching the web"),
+            "TodoWrite" => L.T("Met à jour le plan", "Updating the plan"),
             _ => tool,
         }, 80);
     }

@@ -7,6 +7,7 @@
     <RootNamespace>Clicky.Agent</RootNamespace>
     <AssemblyName>Clicky.Agent</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationIcon>..\installer\clicky.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!--

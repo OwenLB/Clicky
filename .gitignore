@@ -25,3 +25,7 @@ appsettings.Local.json
 # Divers
 .DS_Store
 Thumbs.db
+
+# Installateur
+installer/app/
+installer/output/

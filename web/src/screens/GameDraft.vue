@@ -2,21 +2,22 @@
 // Champ select : phase et temps, puis seulement ce que ce mode propose (adversaires, bans, banc). Aucun pseudo, aucun conseil.
 import { computed } from 'vue'
 import { model } from '../store'
+import { t } from '../i18n'
 
 const d = computed(() => model.snapshot!.game!.draft!)
 const title = computed(() => {
-  if (d.value.yourTurn) return d.value.phase === 'ban' ? 'À toi de bannir' : 'À toi de choisir'
-  return { plan: 'Préparation', ban: 'Bans', pick: 'Choix', final: 'Finalisation', load: 'Chargement…' }[d.value.phase]
+  if (d.value.yourTurn) return d.value.phase === 'ban' ? t('À toi de bannir', 'Your turn to ban') : t('À toi de choisir', 'Your turn to pick')
+  return { plan: t('Préparation', 'Planning'), ban: 'Bans', pick: t('Choix', 'Picks'), final: t('Finalisation', 'Finalising'), load: t('Chargement…', 'Loading…') }[d.value.phase]
 })
 const slots = <T,>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list[i])
 const teams = computed(() => [
-  { label: 'Ton équipe', list: d.value.allies },
-  ...(d.value.enemies.length ? [{ label: 'En face', list: d.value.enemies }] : []),
+  { label: t('Ton équipe', 'Your team'), list: d.value.allies },
+  ...(d.value.enemies.length ? [{ label: t('En face', 'Enemy team'), list: d.value.enemies }] : []),
 ])
 const bans = computed(() =>
   [
-    { label: 'Vos bans', list: d.value.bans, n: d.value.banSlots ?? 0 },
-    { label: 'Leurs bans', list: d.value.enemyBans, n: d.value.enemyBanSlots ?? 0 },
+    { label: t('Vos bans', 'Your bans'), list: d.value.bans, n: d.value.banSlots ?? 0 },
+    { label: t('Leurs bans', 'Their bans'), list: d.value.enemyBans, n: d.value.enemyBanSlots ?? 0 },
   ].filter((b) => b.n > 0),
 )
 const icon = (id: number) => '/lol/champion/' + id + '.png'
@@ -26,7 +27,7 @@ const icon = (id: number) => '/lol/champion/' + id + '.png'
   <div class="pc card" :class="{ o: d.yourTurn }" style="left:210px;top:56px;width:566px;height:58px;display:flex;align-items:center;justify-content:space-between">
     <div>
       <div style="font-size:22px;font-weight:800" :class="{ or: d.yourTurn }">{{ title }}</div>
-      <div v-if="d.position" class="mu" style="font-size:12px">Ton poste : {{ d.position }}</div>
+      <div v-if="d.position" class="mu" style="font-size:12px">{{ t('Ton poste :', 'Your role:') }} {{ d.position }}</div>
     </div>
     <div v-if="d.phase !== 'load'" class="num" style="font-size:34px;font-weight:700">{{ d.left }}</div>
   </div>
@@ -52,13 +53,13 @@ const icon = (id: number) => '/lol/champion/' + id + '.png'
   </div>
   <div v-if="d.bench" class="bans">
     <div class="row">
-      <span class="mu">Banc</span>
+      <span class="mu">{{ t('Banc', 'Bench') }}</span>
       <div v-for="c in d.bench.slice(0, 10)" :key="c.id" class="face ban color" :title="c.name">
         <span>{{ c.name.slice(0, 3) }}</span><img :src="icon(c.id)" alt="" @error="($event.target as HTMLImageElement).style.display = 'none'" />
       </div>
-      <span v-if="!d.bench.length" class="dm">vide</span>
+      <span v-if="!d.bench.length" class="dm">{{ t('vide', 'empty') }}</span>
     </div>
-    <div v-if="d.rerolls != null" class="row"><span class="mu">Relances</span><b class="num">{{ d.rerolls }}</b></div>
+    <div v-if="d.rerolls != null" class="row"><span class="mu">{{ t('Relances', 'Rerolls') }}</span><b class="num">{{ d.rerolls }}</b></div>
   </div>
 </template>
 

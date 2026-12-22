@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { SWIPE_MIN_PX } from '../input/swipe'
 import { model } from '../store'
+import { t } from '../i18n'
 
 const s = computed(() => model.snapshot!.sounds)
 const members = computed(() => model.snapshot!.discord?.members ?? [])
@@ -19,17 +20,17 @@ function up(n: number, e: PointerEvent) {
 
 <template>
   <div class="top">
-    <span class="mu">En vocal</span>
+    <span class="mu">{{ t('En vocal', 'In voice') }}</span>
     <template v-for="m in members.slice(0, 12)" :key="m.name">
       <img v-if="m.avatar" class="av mini" :class="{ talk: m.speaking }" :src="m.avatar" alt="" referrerpolicy="no-referrer" />
       <div v-else class="av mini" :class="{ talk: m.speaking }">{{ m.name.charAt(0).toUpperCase() }}</div>
     </template>
-    <span v-if="!members.length" class="mu">personne</span>
+    <span v-if="!members.length" class="mu">{{ t('personne', 'nobody') }}</span>
   </div>
 
   <div v-if="empty" class="pc card" style="left:210px;top:100px;width:566px;height:262px">
-    <div style="margin-top:80px;text-align:center">Aucun son</div>
-    <div class="mu" style="font-size:12.5px;margin-top:8px;text-align:center">Mets des fichiers mp3 ou wav dans %LOCALAPPDATA%\Clicky\sons</div>
+    <div style="margin-top:80px;text-align:center">{{ t('Aucun son', 'No sounds') }}</div>
+    <div class="mu" style="font-size:12.5px;margin-top:8px;text-align:center">{{ t('Mets des fichiers mp3 ou wav dans', 'Put mp3 or wav files in') }} %LOCALAPPDATA%\Clicky\sons</div>
   </div>
   <div v-else class="grid">
     <div
@@ -37,15 +38,15 @@ function up(n: number, e: PointerEvent) {
       @pointerdown="down" @pointerup="name && up(i + 1, $event)"
     >
       <div :class="name && name === s.playing ? 'or' : 'dm'" style="font-size:11px;font-weight:600">
-        Touche {{ i + 1 }}<template v-if="name && name === s.playing"> · en cours</template>
+        {{ t('Touche', 'Key') }} {{ i + 1 }}<template v-if="name && name === s.playing"> · {{ t('en cours', 'playing') }}</template>
       </div>
       <div class="label" :class="{ dm: !name }">{{ name || '—' }}</div>
     </div>
   </div>
 
   <div class="foot">
-    <span class="mu">Page <span class="num">{{ s.page + 1 }}</span> / <span class="num">{{ s.pages }}</span> · glisse ▲▼</span>
-    <span :class="s.note ? 'or' : 'mu'">{{ s.note ?? 'Envoyé dans le vocal' }}</span>
+    <span class="mu">Page <span class="num">{{ s.page + 1 }}</span> / <span class="num">{{ s.pages }}</span> · {{ t('glisse', 'swipe') }} ▲▼</span>
+    <span :class="s.note ? 'or' : 'mu'">{{ s.note ?? t('Envoyé dans le vocal', 'Sent to voice chat') }}</span>
   </div>
 </template>
 

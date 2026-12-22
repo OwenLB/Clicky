@@ -170,8 +170,8 @@ public sealed class DevModule : IHostedService
         var command = args.Get("command").Str() ?? args.Get("file_path").Str() ?? args.Get("url").Str()
             ?? (args is { } raw ? raw.GetRawText() : null);
         var summary = args.Get("description").Str() ?? (args.Get("file_path").Str() is { } f
-            ? $"{(tool == "Read" ? "Lire" : "Modifier")} {Json.ProjectName(f)}"
-            : $"Utiliser {tool}");
+            ? $"{(tool == "Read" ? L.T("Lire", "Read") : L.T("Modifier", "Edit"))} {Json.ProjectName(f)}"
+            : L.T($"Utiliser {tool}", $"Use {tool}"));
         return new Pending
         {
             Id = $"p{++_nextId}-{Guid.NewGuid().ToString("N")[..8]}",
@@ -242,7 +242,7 @@ public sealed class DevModule : IHostedService
         _scroll = card is null ? 1 : ScrollSteps(card);
         _state.SetPerm(card);
         _state.SetDev(_sessions.Snapshot(_silent));
-        _navigator.SetLabel(Mode.Dev, "session", 2, _silent ? "Réactiver" : null);
+        _navigator.SetLabel(Mode.Dev, "session", 2, _silent ? L.T("Réactiver", "Unmute") : null);
         UpdateMascot();
     }
 
@@ -261,7 +261,7 @@ public sealed class DevModule : IHostedService
             .Select(a => new Accepted(a.Key.Command, a.Value)).TakeLast(3).ToList();
         var full = p.Command is null ? null
             : p.Command.Length <= FullMax ? p.Command
-            : p.Command[..FullMax] + $"\n… TRONQUÉ ({p.Command.Length - FullMax} caractères de plus : voir le terminal)";
+            : p.Command[..FullMax] + L.T($"\n… TRONQUÉ ({p.Command.Length - FullMax} caractères de plus : voir le terminal)", $"\n… CUT ({p.Command.Length - FullMax} more characters: see the terminal)");
         return new Perm(p.Id, p.Project, p.Tool, p.Summary, p.Expires, p.Risk.Risk, p.Risk.Impact,
             full, _queue.Count, accepted, p.Open ? true : null);
     }

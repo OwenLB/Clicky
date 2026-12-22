@@ -1,4 +1,5 @@
 // L'application Clicky, telle quelle, branchée sur l'agent joué par AgentLink.ts.
+import './lang'
 import '../src/styles/theme.css'
 import '../src/styles/maquette.css'
 import './demo.css'

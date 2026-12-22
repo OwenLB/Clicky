@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { agentNow, model } from '../store'
 import { tick } from '../ticker'
 import { gaugeColor, tokens } from '../format'
+import { t } from '../i18n'
 
 const dev = computed(() => model.snapshot!.dev)
 const c = computed(() => dev.value.current)
@@ -11,32 +12,35 @@ const now = computed(() => (tick.value, agentNow()))
 const minutes = computed(() => (c.value ? Math.max(0, Math.round((now.value / 1000 - c.value.since) / 60)) : 0))
 
 // En direct : l'action en cours, ou la dernière faite pendant que Claude réfléchit.
-const STATES = { idle: 'en attente', thinking: 'réfléchit', tool: 'en cours', waiting: 'attend ton accord', done: 'terminé', error: 'erreur' }
-const actions = computed(() => (c.value?.history ?? []).filter((h) => h.text !== 'Nouvelle demande' && h.text !== 'Terminé'))
+const STATES = computed(() => ({
+  idle: t('en attente', 'idle'), thinking: t('réfléchit', 'thinking'), tool: t('en cours', 'working'),
+  waiting: t('attend ton accord', 'needs your OK'), done: t('terminé', 'done'), error: t('erreur', 'error'),
+}))
+const actions = computed(() => (c.value?.history ?? []).filter((h) => h.text !== t('Nouvelle demande', 'New request') && h.text !== t('Terminé', 'Done')))
 // « Nouvelle demande » avant toute action : rien à montrer de la demande précédente.
-const fresh = computed(() => c.value?.history[0]?.text === 'Nouvelle demande')
-const headline = computed(() => (fresh.value ? 'Réfléchit…' : (actions.value[0]?.text ?? c.value?.action ?? '—')))
+const fresh = computed(() => c.value?.history[0]?.text === t('Nouvelle demande', 'New request'))
+const headline = computed(() => (fresh.value ? t('Réfléchit…', 'Thinking…') : (actions.value[0]?.text ?? c.value?.action ?? '—')))
 const recent = computed(() => actions.value.slice(fresh.value ? 0 : 1).slice(0, 3))
 
 function resetIn(ts: number): string {
   const min = Math.max(0, Math.round((ts - now.value / 1000) / 60))
-  if (min >= 1440) return `reset dans ${Math.round(min / 1440)} j`
-  return min >= 60 ? `reset dans ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `reset dans ${min} min`
+  if (min >= 1440) return t(`reset dans ${Math.round(min / 1440)} j`, `resets in ${Math.round(min / 1440)} d`)
+  return min >= 60 ? `${t('reset dans', 'resets in')} ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${t('reset dans', 'resets in')} ${min} min`
 }
 const used = (left?: number | null) => (left == null ? undefined : 100 - left)
 const quotas = computed(() => [
-  { x: 210, title: 'Session 5 h utilisée', color: '#48DC80', value: used(dev.value.r5?.left), note: dev.value.r5 ? resetIn(dev.value.r5.reset) : '' },
-  { x: 498, title: 'Semaine utilisée', color: '#B58CFF', value: used(dev.value.r7?.left), note: dev.value.r7 ? resetIn(dev.value.r7.reset) : '' },
+  { x: 210, title: t('Session 5 h utilisée', '5 h session used'), color: '#48DC80', value: used(dev.value.r5?.left), note: dev.value.r5 ? resetIn(dev.value.r5.reset) : '' },
+  { x: 498, title: t('Semaine utilisée', 'Week used'), color: '#B58CFF', value: used(dev.value.r7?.left), note: dev.value.r7 ? resetIn(dev.value.r7.reset) : '' },
 ])
 
 const context = computed(() => {
   const { ctx, ctxTok, ctxMax, ctxRead, cacheUntil } = dev.value
   const min = cacheUntil != null ? Math.round((cacheUntil - now.value / 1000) / 60) : null
   const lines: string[] = []
-  if (ctxTok != null && ctxMax != null) lines.push(`${tokens(ctxTok)} / ${tokens(ctxMax)} · ${tokens(ctxMax - ctxTok)} libres`)
+  if (ctxTok != null && ctxMax != null) lines.push(`${tokens(ctxTok)} / ${tokens(ctxMax)} · ${tokens(ctxMax - ctxTok)} ${t('libres', 'free')}`)
   const cache: string[] = []
-  if (ctxRead != null) cache.push(`${tokens(ctxRead)} relus du cache`)
-  if (min != null) cache.push(min > 0 ? `gardé ${min} min` : 'cache expiré')
+  if (ctxRead != null) cache.push(`${tokens(ctxRead)} ${t('relus du cache', 'from cache')}`)
+  if (min != null) cache.push(min > 0 ? `${t('gardé', 'kept')} ${min} min` : t('cache expiré', 'cache expired'))
   if (cache.length) lines.push(cache.join(' · '))
   return { value: used(ctx), lines }
 })
@@ -51,7 +55,7 @@ const filesFrom = computed(() => Math.min(model.snapshot!.view.sel, Math.max(0, 
       <div class="live">{{ headline }}</div>
       <div v-for="h in recent" :key="h.ts + h.text" class="mu past one">✓ {{ h.text }}</div>
     </template>
-    <div v-else class="mu" style="margin-top:50px">Aucune session Claude Code. Les hooks sont-ils installés ? (hooks/README.md)</div>
+    <div v-else class="mu" style="margin-top:50px">{{ t('Aucune session Claude Code. Menu Démarrer : « Connecter Claude Code » (ou hooks/README.md).', 'No Claude Code session. Start menu: “Connect Claude Code” (or hooks/README.md).') }}</div>
   </div>
 
   <div v-for="g in quotas" :key="g.title" class="pc card" :style="{ left: g.x + 'px', top: '228px', width: '278px', height: '88px', padding: '8px 13px' }">
@@ -61,17 +65,17 @@ const filesFrom = computed(() => Math.min(model.snapshot!.view.sel, Math.max(0, 
   </div>
 
   <div class="pc card" style="left:210px;top:322px;width:278px;height:80px;padding:8px 13px">
-    <div class="lbl"><span>Contexte utilisé</span><b class="num" :style="{ color: gaugeColor(context.value, '#4CC9F0') }">{{ context.value != null ? context.value + ' %' : '—' }}</b></div>
+    <div class="lbl"><span>{{ t('Contexte utilisé', 'Context used') }}</span><b class="num" :style="{ color: gaugeColor(context.value, '#4CC9F0') }">{{ context.value != null ? context.value + ' %' : '—' }}</b></div>
     <div class="seg small" :style="{ '--c': gaugeColor(context.value, '#4CC9F0') }"><div v-for="i in 12" :key="i" :class="{ on: i <= Math.round(((context.value ?? 0) / 100) * 12) }"></div></div>
     <div v-for="line in context.lines" :key="line" class="mu tiny one">{{ line }}</div>
   </div>
 
   <div class="pc card" style="left:498px;top:322px;width:278px;height:80px;padding:8px 13px">
-    <div class="lbl"><span>Fichiers modifiés</span><span v-if="dev.add != null" class="num">+{{ dev.add }} −{{ dev.del ?? 0 }}</span></div>
+    <div class="lbl"><span>{{ t('Fichiers modifiés', 'Files changed') }}</span><span v-if="dev.add != null" class="num">+{{ dev.add }} −{{ dev.del ?? 0 }}</span></div>
     <div v-for="(f, i) in (c?.files ?? []).slice(filesFrom, filesFrom + 3)" :key="i" class="kv">
       <span class="one">{{ f.name }}</span><span><span class="or">+{{ f.add }}</span> <span class="mu">−{{ f.del }}</span></span>
     </div>
-    <div v-if="!c?.files.length" class="mu kv">Aucun depuis le démarrage de l'agent</div>
+    <div v-if="!c?.files.length" class="mu kv">{{ t('Aucun depuis le démarrage de l’agent', 'None since Clicky started') }}</div>
   </div>
 </template>
 

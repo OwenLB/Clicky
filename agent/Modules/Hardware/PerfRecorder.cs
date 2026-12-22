@@ -12,7 +12,7 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
 {
     private static readonly string[] Columns =
     [
-        "cpu_%", "cpu_°C", "gpu_%", "gpu_°C", "gpu_point_chaud_°C", "gpu_memoire_°C", "gpu_MHz", "vram_Mo", "ram_Mo", "ventilateur_tr_min",
+        "cpu_%", "cpu_°C", "gpu_%", "gpu_°C", L.T("gpu_point_chaud_°C", "gpu_hot_spot_°C"), L.T("gpu_memoire_°C", "gpu_memory_°C"), "gpu_MHz", L.T("vram_Mo", "vram_MB"), L.T("ram_Mo", "ram_MB"), L.T("ventilateur_tr_min", "fan_rpm"),
     ];
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -40,7 +40,7 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
             _started = _clock.GetLocalNow();
             _path = Path.Combine(folder, $"perf-{_started:yyyy-MM-dd_HH-mm-ss}.csv");
             _writer = new StreamWriter(_path, false, new UTF8Encoding(true)) { AutoFlush = true };
-            _writer.WriteLine("heure;" + string.Join(';', Columns));
+            _writer.WriteLine(L.T("heure;", "time;") + string.Join(';', Columns));
             Array.Clear(_sum);
             Array.Clear(_count);
             Array.Clear(_max);
@@ -71,7 +71,7 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
                     try { _writer.Dispose(); }
                     catch (IOException) { }
                     _writer = null;
-                    _last = "Enregistrement interrompu (disque ?)";
+                    _last = L.T("Enregistrement interrompu (disque ?)", "Recording stopped (disk?)");
                 }
             }
             return hw with
@@ -108,15 +108,15 @@ public sealed class PerfRecorder(string folder, TimeProvider? clock = null, ILog
         _writer = null;
         var duration = _clock.GetLocalNow() - _started;
         var text = new StringBuilder()
-            .AppendLine($"Enregistrement du {_started:dd/MM/yyyy HH:mm} · durée {duration:hh\\:mm\\:ss} · {_alerts} alerte(s) de température")
-            .AppendLine("mesure : moyenne / maximum");
+            .AppendLine(L.T($"Enregistrement du {_started:dd/MM/yyyy HH:mm} · durée {duration:hh\\:mm\\:ss} · {_alerts} alerte(s) de température", $"Recorded {_started:yyyy-MM-dd HH:mm} · length {duration:hh\\:mm\\:ss} · {_alerts} temperature alert(s)"))
+            .AppendLine(L.T("mesure : moyenne / maximum", "measure: average / maximum"));
         for (var i = 0; i < Columns.Length; i++)
-            text.AppendLine($"{Columns[i]} : " + (_count[i] == 0 ? "illisible" : $"{_sum[i] / _count[i]} / {_max[i]}"));
+            text.AppendLine($"{Columns[i]} : " + (_count[i] == 0 ? L.T("illisible", "unreadable") : $"{_sum[i] / _count[i]} / {_max[i]}"));
         File.WriteAllText(Path.ChangeExtension(_path, ".txt"), text.ToString(), new UTF8Encoding(true));
 
         // Résumé court pour l'écran.
         string Peak(int i, string unit) => _count[i] == 0 ? "—" : _max[i] + unit;
-        _last = $"{duration:hh\\:mm\\:ss} · CPU max {Peak(0, " %")} · GPU max {Peak(2, " %")}, {Peak(3, "°")} · {_alerts} alerte(s)";
+        _last = $"{duration:hh\\:mm\\:ss} · CPU max {Peak(0, " %")} · GPU max {Peak(2, " %")}, {Peak(3, "°")} · {_alerts} {L.T("alerte(s)", "alert(s)")}";
     }
 
     public void Dispose()

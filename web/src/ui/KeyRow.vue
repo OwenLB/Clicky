@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import type { Keys } from '../protocol/messages'
 import KeyIcon, { type IconName } from './KeyIcon.vue'
 import type { Tone } from './tone'
+import { t } from '../i18n'
 
 // `strict` : les premières touches (Autoriser, Refuser) ne pardonnent pas un doigt qui glisse.
 // `tones` colore une touche selon l'état qu'elle bascule (micro ouvert ou coupé, par exemple).
@@ -53,7 +54,7 @@ function onCancel() {
       <i>{{ i + 1 }}</i><KeyIcon v-if="props.icons?.[i]" :name="props.icons[i]!" /><span style="text-transform: uppercase">{{ label }}</span>
     </div>
     <div class="k m">
-      <i>GLISSER ▲▼</i><span style="text-transform: uppercase">{{ props.keys.hold ?? '' }}</span>
+      <i>{{ t('GLISSER ▲▼', 'SWIPE ▲▼') }}</i><span style="text-transform: uppercase">{{ props.keys.hold ?? '' }}</span>
     </div>
   </div>
 </template>

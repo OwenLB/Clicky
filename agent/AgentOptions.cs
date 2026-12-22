@@ -14,11 +14,14 @@ public sealed class AgentOptions
     /// <summary>Application web et WebSocket, réseau local en HTTPS.</summary>
     public int HttpsPort { get; set; } = 7893;
 
-    /// <summary>Certificat mkcert (PEM). Sans certificat, le port HTTPS reste fermé.</summary>
+    /// <summary>Page qui guide le téléphone vers le certificat (HTTP), ouverte un quart d'heure à la fois.</summary>
+    public int SetupPort { get; set; } = 7894;
+
+    /// <summary>Certificat à toi (PEM, mkcert par exemple). Vide : Clicky fabrique le sien, sous Windows.</summary>
     public string? CertFile { get; set; }
     public string? KeyFile { get; set; }
 
-    /// <summary>Dossier de l'application web construite. Par défaut : web/dist à côté de agent/, s'il existe.</summary>
+    /// <summary>Dossier de l'application web construite. Par défaut : web/ à côté du programme installé, sinon web/dist à côté de agent/.</summary>
     public string? WebRoot { get; set; }
 
     /// <summary>Adresse ou nom du PC tel que le téléphone le joint (dans le QR code). Détecté si vide.</summary>

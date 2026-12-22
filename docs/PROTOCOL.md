@@ -53,10 +53,11 @@ Le jeton de session est gardé par le téléphone, envoyé dans `hello.token`, e
 L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, avec les mêmes noms de champs :
 
 ```
-{ proto, time, view, keys, mascot, power, home, focus, hw, media, game, discord, sounds, dev, perm }
+{ proto, time, view, keys, mascot, power, home, focus, hw, media, game, discord, sounds, dev, perm, lang }
 ```
 
-`media`, `game`, `discord` et `perm` valent `null` quand il n'y a rien à afficher.
+`media`, `game`, `discord` et `perm` valent `null` quand il n'y a rien à afficher. `lang` (`fr` ou `en`, optionnel) donne la langue des textes ; l'écran suit.
+Les sondes de `hw.temps` gardent leur nom français, qui sert d'identifiant : l'écran les traduit.
 
 ### `time`
 

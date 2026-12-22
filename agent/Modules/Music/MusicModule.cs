@@ -106,7 +106,7 @@ public sealed class MusicModule(
             Sources = track.Sources, Source = track.SourceIndex,
         };
 
-        navigator.SetLabel(Mode.Music, "now", 1, track is null ? null : track.Playing ? "Pause" : "Lecture");
+        navigator.SetLabel(Mode.Music, "now", 1, track is null ? null : track.Playing ? "Pause" : L.T("Lecture", "Play"));
         if (!Same(media, _last))
         {
             _last = media;

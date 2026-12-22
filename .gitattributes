@@ -1,2 +1,2 @@
-# Les scripts bash doivent rester en fins de ligne Unix, même sous Windows.
+# Lancé par bash sous Windows : des fins de ligne CRLF le casseraient.
 *.sh text eol=lf

@@ -46,8 +46,8 @@ public sealed class ChipsModule : IHostedService
     private static IReadOnlyList<Chip> DevChips(Snapshot s)
     {
         var chips = new List<Chip>();
-        if (s.Perm is not null) chips.Add(new Chip("Claude attend ton OK", Accent: true, Pulse: true));
-        else if (s.Dev.Current?.State is SessionState.Thinking or SessionState.Tool) chips.Add(new Chip("Claude travaille", Pulse: true));
+        if (s.Perm is not null) chips.Add(new Chip(L.T("Claude attend ton OK", "Claude needs your OK"), Accent: true, Pulse: true));
+        else if (s.Dev.Current?.State is SessionState.Thinking or SessionState.Tool) chips.Add(new Chip(L.T("Claude travaille", "Claude is working"), Pulse: true));
         if (s.Dev.Model is { } model) chips.Add(new Chip(model));
         return chips;
     }

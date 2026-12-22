@@ -16,6 +16,7 @@ import NavRail from './ui/NavRail.vue'
 import Pairing from './ui/Pairing.vue'
 import { useGrace } from './useGrace'
 import { useWakeLock } from './useWakeLock'
+import { t } from './i18n'
 
 const FIRMWARE = 'web-0.1.0'
 
@@ -41,7 +42,7 @@ function connect(token: string) {
       if (s === 'rejected') {
         tokenStorage.clear() // jeton révoqué ou agent réinstallé : il faut réappairer
         model.status = 'pairing'
-        pairingError.value = 'Ce téléphone n\'est plus reconnu : saisis un nouveau code.'
+        pairingError.value = t('Ce téléphone n\'est plus reconnu : saisis un nouveau code.', 'This phone is no longer recognised: type a new code.')
       }
     },
   })
@@ -60,9 +61,9 @@ async function pair(secret: { otp: string } | { code: string }) {
   }
   model.status = 'pairing'
   pairingError.value = {
-    refused: 'Code refusé ou expiré.',
-    locked: 'Trop d\'essais : attends quelques minutes.',
-    network: 'Agent injoignable.',
+    refused: t('Code refusé ou expiré.', 'Code refused or expired.'),
+    locked: t('Trop d\'essais : attends quelques minutes.', 'Too many attempts: wait a few minutes.'),
+    network: t('Agent injoignable.', 'Can’t reach your PC.'),
   }[r.reason]
 }
 
@@ -105,7 +106,7 @@ const tones = computed(() => {
   const d = model.snapshot?.discord
   // PC : une touche sans action est grisée.
   // Pendant un enregistrement, la touche 3 (Arrêter) est rouge.
-  if (view.value?.mode === 'pc' || view.value?.mode === 'game') return model.snapshot?.keys.labels.map((l) => (l === '—' ? ('off' as const) : l === 'Arrêter' ? ('cut' as const) : undefined))
+  if (view.value?.mode === 'pc' || view.value?.mode === 'game') return model.snapshot?.keys.labels.map((l) => (l === '—' ? ('off' as const) : l === t('Arrêter', 'Stop') ? ('cut' as const) : undefined))
   // MUSIQUE : ce que le lecteur n'accepte pas est grisé ; aléatoire actif, la touche 4 passe au vert.
   if (view.value?.mode === 'music') {
     const m = model.snapshot?.media

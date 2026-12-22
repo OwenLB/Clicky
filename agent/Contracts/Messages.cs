@@ -38,7 +38,7 @@ public sealed record Mascot(Anim Anim, Bar Bar);
 
 public sealed record Power(bool On);
 
-public sealed record Weather(int Now, WeatherIcon Icon, int Min, int Max, string? Note = null);
+public sealed record Weather(int Now, WeatherIcon Icon, int Min, int Max, string? Note = null, string? Place = null);
 public sealed record CalendarEvent(long Start, string Title);
 public sealed record TaskItem(string Id, string Title, bool Done);
 public sealed record Home(
@@ -174,7 +174,8 @@ public sealed record Snapshot(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Game? Game,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Discord? Discord,
     Sounds Sounds, Dev Dev,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Perm? Perm);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Perm? Perm,
+    string? Lang = null);
 
 // ── Écran → agent ───────────────────────────────────────────────────────────
 

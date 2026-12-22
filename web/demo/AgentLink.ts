@@ -3,42 +3,43 @@
 // Le ► de l'agent devient ▶, son allure sur l'iPhone (la police de Windows le déforme).
 // Libellés, puces et règles de Clicky : repris de agent/State/ScreenCatalog.cs et des modules.
 import { SCREENS, type ClientMessage, type Message, type Mode, type Perm, type Snapshot } from '../src/protocol/messages'
+import { lang, t } from '../src/i18n'
 import { outfitFor, spriteFor } from '../src/sprites'
 import type { LinkOptions, LinkStatus } from '../src/link/AgentLink'
 export type { LinkStatus }
 
 type ScreenId = `${Mode}/${string}`
-const NAMES: Record<Mode, string> = { home: 'HOME', deep: 'DEEP WORK', dev: 'DEV', discord: 'DISCORD', game: 'JEU', music: 'MUSIQUE', pc: 'PC' }
-const HOME = ['✓ Fait', '▼ Suivante', '▶︎ Deep work', '☾ Veille']
+const NAMES: Record<Mode, string> = { home: 'HOME', deep: 'DEEP WORK', dev: 'DEV', discord: 'DISCORD', game: t('JEU', 'GAME'), music: t('MUSIQUE', 'MUSIC'), pc: 'PC' }
+const HOME = [t('✓ Fait', '✓ Done'), t('▼ Suivante', '▼ Next'), '▶︎ Deep work', t('☾ Veille', '☾ Sleep')]
 const CATALOG: Record<ScreenId, [title: string, keys: string[], primary: number, hold: string]> = {
-  'home/main': ['Accueil', HOME, 1, 'Tâche ▲▼'],
-  'home/agenda': ['Agenda', HOME, 1, 'Défiler ▲▼'],
-  'home/tasks': ['Tâches', HOME, 1, 'Défiler ▲▼'],
-  'deep/timer': ['Minuteur', ['▌▌ Pause', '+5 min', '▶︎▶︎ Passer', '■ Stop'], 1, 'Durée ± 1 min'],
-  'dev/session': ['Session', ['—', '—', 'Silence', '—'], 0, 'Fichier ▲▼'],
-  'dev/perm': ['Autorisation', ['✓ Autoriser', '✕ Refuser', 'Détail', '↗ Terminal'], 1, 'Commande ▲▼'],
-  'discord/voice': ['Vocal', ['Micro', 'Sourdine', 'Rejoindre', 'Quitter'], 0, 'Défiler ▲▼'],
-  'discord/sounds': ['Soundboard', ['Son 1', 'Son 2', 'Son 3', 'Son 4'], 0, 'Page ▲▼'],
-  'game/match': ['Partie', ['Clip', '—', '—', '—'], 1, '—'],
-  'music/now': ['Lecture', ['Préc.', 'Lecture', 'Suiv.', 'Aléatoire'], 2, '—'],
-  'pc/overview': ["Vue d'ensemble", ['Courbes 10 min', 'Gestionnaire', 'Enregistrer', '—'], 0, '—'],
-  'pc/cooling': ['Refroidissement', ['—', 'Gestionnaire', 'Enregistrer', '—'], 0, '—'],
+  'home/main': [t('Accueil', 'Home'), HOME, 1, t('Tâche ▲▼', 'Task ▲▼')],
+  'home/agenda': ['Agenda', HOME, 1, t('Défiler ▲▼', 'Scroll ▲▼')],
+  'home/tasks': [t('Tâches', 'Tasks'), HOME, 1, t('Défiler ▲▼', 'Scroll ▲▼')],
+  'deep/timer': [t('Minuteur', 'Timer'), ['▌▌ Pause', '+5 min', t('▶︎▶︎ Passer', '▶︎▶︎ Skip'), '■ Stop'], 1, t('Durée ± 1 min', 'Length ± 1 min')],
+  'dev/session': ['Session', ['—', '—', t('Silence', 'Mute'), '—'], 0, t('Fichier ▲▼', 'File ▲▼')],
+  'dev/perm': [t('Autorisation', 'Permission'), [t('✓ Autoriser', '✓ Allow'), t('✕ Refuser', '✕ Deny'), t('Détail', 'Details'), '↗ Terminal'], 1, t('Commande ▲▼', 'Command ▲▼')],
+  'discord/voice': [t('Vocal', 'Voice'), [t('Micro', 'Mic'), t('Sourdine', 'Deafen'), t('Rejoindre', 'Rejoin'), t('Quitter', 'Leave')], 0, t('Défiler ▲▼', 'Scroll ▲▼')],
+  'discord/sounds': ['Soundboard', [t('Son 1', 'Sound 1'), t('Son 2', 'Sound 2'), t('Son 3', 'Sound 3'), t('Son 4', 'Sound 4')], 0, 'Page ▲▼'],
+  'game/match': [t('Partie', 'Match'), ['Clip', '—', '—', '—'], 1, '—'],
+  'music/now': [t('Lecture', 'Play'), [t('Préc.', 'Prev'), t('Lecture', 'Play'), t('Suiv.', 'Next'), t('Aléatoire', 'Shuffle')], 2, '—'],
+  'pc/overview': [t("Vue d'ensemble", 'Overview'), [t('Courbes 10 min', '10 min graph'), t('Gestionnaire', 'Task Manager'), t('Enregistrer', 'Record'), '—'], 0, '—'],
+  'pc/cooling': [t('Refroidissement', 'Cooling'), ['—', t('Gestionnaire', 'Task Manager'), t('Enregistrer', 'Record'), '—'], 0, '—'],
 }
 const ALL = (Object.keys(SCREENS) as Mode[]).flatMap((m) => SCREENS[m].map((s): ScreenId => `${m}/${s}`))
 /** Ce que montre l'AUTO de la démo, tour à tour. */
 const TOUR: ScreenId[] = ['home/main', 'dev/session', 'dev/perm', 'discord/voice', 'music/now', 'game/match', 'deep/timer', 'pc/overview']
 const TOUR_S = 7, HANDS_OFF_S = 30
 
-const SOUNDS = ['Applaudissements', 'Trombone triste', 'Klaxon', 'Roulement', 'Buzzer', 'Grillons', 'Tada', 'Oh non']
+const SOUNDS = [t('Applaudissements', 'Applause'), t('Trombone triste', 'Sad trombone'), t('Klaxon', 'Horn'), t('Roulement', 'Drum roll'), 'Buzzer', t('Grillons', 'Crickets'), 'Tada', t('Oh non', 'Oh no')]
 const TRACKS = [
-  { src: 'Spotify', title: 'Nuit mécanique', artist: 'Les Keycaps', album: 'Rangée du milieu', dur: 222, hue: 0 },
-  { src: 'Spotify', title: 'Pluie sur le clavier', artist: 'Studio Pixel', album: 'Rangée du milieu', dur: 187, hue: 1 },
-  { src: 'YouTube', title: 'Deux heures de lo-fi pour coder', artist: 'Chaîne du Soir', album: null, dur: 7200, hue: 2 },
+  { src: 'Spotify', title: t('Nuit mécanique', 'Mechanical Night'), artist: t('Les Keycaps', 'The Keycaps'), album: t('Rangée du milieu', 'Home Row'), dur: 222, hue: 0 },
+  { src: 'Spotify', title: t('Pluie sur le clavier', 'Rain on the Keyboard'), artist: 'Studio Pixel', album: t('Rangée du milieu', 'Home Row'), dur: 187, hue: 1 },
+  { src: 'YouTube', title: t('Deux heures de lo-fi pour coder', 'Two hours of lo-fi to code to'), artist: t('Chaîne du Soir', 'Evening Channel'), album: null, dur: 7200, hue: 2 },
 ]
 const ASKS = [
-  { tool: 'Bash', summary: 'Lancer les tests du projet', risk: 'low', impact: ['Build ou tests du projet'], cmd: 'npm test' },
-  { tool: 'Bash', summary: 'Installer la validation des messages', risk: 'mid', impact: ['Installe des paquets (réseau)'], cmd: 'npm install zod' },
-  { tool: 'Bash', summary: 'Supprimer l\'ancien build', risk: 'high', impact: ['Peut supprimer des fichiers'], cmd: 'rm -rf dist' },
+  { tool: 'Bash', summary: t('Lancer les tests du projet', 'Run the project tests'), risk: 'low', impact: [t('Build ou tests du projet', 'Project build or tests')], cmd: 'npm test' },
+  { tool: 'Bash', summary: t('Installer la validation des messages', 'Install message validation'), risk: 'mid', impact: [t('Installe des paquets (réseau)', 'Installs packages (network)')], cmd: 'npm install zod' },
+  { tool: 'Bash', summary: t('Supprimer l\'ancien build', 'Delete the old build'), risk: 'high', impact: [t('Peut supprimer des fichiers', 'May delete files')], cmd: 'rm -rf dist' },
 ] as const
 
 /** Une pochette en gros pixels, dessinée sur place. */
@@ -230,7 +231,7 @@ export class AgentLink {
       case 'pc':
         if (n === 1 && this.at === 'pc/overview') s.hw.range = s.hw.range === 1 ? 10 : 1
         if (n === 3) {
-          if (s.hw.rec != null) { s.hw.lastRecord = `${s.hw.rec} s enregistrées`; s.hw.rec = null } else s.hw.rec = 0
+          if (s.hw.rec != null) { s.hw.lastRecord = `${s.hw.rec} s ${t('enregistrées', 'recorded')}`; s.hw.rec = null } else s.hw.rec = 0
         }
     }
   }
@@ -262,7 +263,7 @@ export class AgentLink {
   // ── Claude Code ──────────────────────────────────────────────────────────
   private ask(): void {
     const a = ASKS[this.asked % ASKS.length]!
-    this.s.perm = { id: `p${++this.asked}`, project: 'mon-projet', ...a, impact: [...a.impact], expires: secs() + 600, q: 1, accepted: this.accepted.slice(-3) } as Perm
+    this.s.perm = { id: `p${++this.asked}`, project: t('mon-projet', 'my-project'), ...a, impact: [...a.impact], expires: secs() + 600, q: 1, accepted: this.accepted.slice(-3) } as Perm
     this.s.dev.current!.state = 'waiting'
     this.s.dev.sessions[0]!.state = 'waiting'
     this.nextAsk = Infinity
@@ -325,7 +326,7 @@ export class AgentLink {
 
     this.sample(600 + this.beat)
     if (s.hw.rec != null) s.hw.rec++
-    if (!s.perm && this.beat % 9 === 0) this.act(['Lire store.ts', 'Modifier Header.vue', 'npm run typecheck', 'Chercher « swipe »'][(this.beat / 9) % 4]!)
+    if (!s.perm && this.beat % 9 === 0) this.act([t('Lire store.ts', 'Read store.ts'), t('Modifier Header.vue', 'Edit Header.vue'), 'npm run typecheck', t('Chercher « swipe »', 'Search “swipe”')][(this.beat / 9) % 4]!)
 
     if (this.only) { if (!s.perm && now >= this.nextAsk) { this.ask(); this.show('dev/perm') } }
     else if (!this.locked && !this.still && s.power.on && now - this.touched > HANDS_OFF_S && now - this.shownAt >= TOUR_S) {
@@ -353,30 +354,30 @@ export class AgentLink {
     const labels = [...keys]
     const chips: Snapshot['view']['chips'] = this.locked || this.only ? [] : [{ text: 'Auto' }]
     const f = s.focus
-    if (mode === 'home') chips.push({ text: '9° Nuageux' })
+    if (mode === 'home') chips.push({ text: t('9° Nuageux', '9° Cloudy') })
     if (mode === 'deep') {
-      if (f.phase === 'off') labels[0] = '▶︎ Démarrer'
+      if (f.phase === 'off') labels[0] = t('▶︎ Démarrer', '▶︎ Start')
       else {
-        if (f.paused) labels[0] = '▶︎ Reprendre'
+        if (f.paused) labels[0] = t('▶︎ Reprendre', '▶︎ Resume')
         const two = (n: number) => String(n).padStart(2, '0')
         chips.push({ text: `${two(Math.floor(f.left / 60))}:${two(f.left % 60)}`, accent: f.phase === 'break' ? true : null })
       }
     }
     if (mode === 'dev') {
-      chips.push(s.perm ? { text: 'Claude attend ton OK', accent: true, pulse: true } : { text: 'Claude travaille', pulse: true }, { text: 'Opus' })
-      if (screen === 'session' && this.silent) labels[2] = 'Réactiver'
+      chips.push(s.perm ? { text: t('Claude attend ton OK', 'Claude needs your OK'), accent: true, pulse: true } : { text: t('Claude travaille', 'Claude is working'), pulse: true }, { text: 'Opus' })
+      if (screen === 'session' && this.silent) labels[2] = t('Réactiver', 'Unmute')
       s.dev.silent = this.silent
     }
     if (this.at === 'discord/voice') {
-      if (s.discord!.mute) labels[0] = 'Réactiver micro'
-      if (s.discord!.deaf) labels[1] = 'Réactiver son'
+      if (s.discord!.mute) labels[0] = t('Réactiver micro', 'Unmute mic')
+      if (s.discord!.deaf) labels[1] = t('Réactiver son', 'Undeafen')
     }
     if (this.at === 'discord/sounds') s.sounds.names.forEach((n, i) => (labels[i] = !n ? '—' : n.length > 14 ? n.slice(0, 13) + '…' : n))
-    if (mode === 'music') labels[1] = s.media!.playing ? 'Pause' : 'Lecture'
-    if (mode === 'game' && now < this.clip) labels[0] = 'Clip envoyé'
+    if (mode === 'music') labels[1] = s.media!.playing ? 'Pause' : t('Lecture', 'Play')
+    if (mode === 'game' && now < this.clip) labels[0] = t('Clip envoyé', 'Clip sent')
     if (mode === 'pc') {
-      if (s.hw.range === 10 && screen === 'overview') labels[0] = 'Courbes 1 min'
-      if (s.hw.rec != null) labels[2] = 'Arrêter'
+      if (s.hw.range === 10 && screen === 'overview') labels[0] = t('Courbes 1 min', '1 min graph')
+      if (s.hw.rec != null) labels[2] = t('Arrêter', 'Stop')
     }
 
     const last = <T,>(a: T[], n: number) => a.slice(-n)
@@ -412,19 +413,19 @@ export class AgentLink {
       view: null!, keys: null!, mascot: null!, // posés par refresh()
       power: { on: true },
       home: {
-        weather: { now: 9, icon: 'cloud', min: 4, max: 11, note: 'pluie vers 18 h' },
-        events: [{ start: now + 9480, title: 'Sport' }, { start: now + 18300, title: 'Appel famille' }],
-        tasks: [{ id: 't1', title: 'Répondre à Léa', done: false }, { id: 't2', title: 'Relire la maquette', done: false }, { id: 't3', title: 'Ranger le bureau', done: true }],
+        weather: { now: 9, icon: 'cloud', min: 4, max: 11, place: 'Paris', note: t('pluie vers 18 h', 'rain around 6 pm') },
+        events: [{ start: now + 9480, title: 'Sport' }, { start: now + 18300, title: t('Appel famille', 'Family call') }],
+        tasks: [{ id: 't1', title: t('Répondre à Léa', 'Reply to Lea'), done: false }, { id: 't2', title: t('Relire la maquette', 'Review the mockup'), done: false }, { id: 't3', title: t('Ranger le bureau', 'Tidy the desk'), done: true }],
         tasksOk: true,
       },
-      focus: { phase: 'work', left: 1104, total: 1500, count: 1, cycle: 2, cycles: 4, paused: false, task: 'Relire la maquette' },
+      focus: { phase: 'work', left: 1104, total: 1500, count: 1, cycle: 2, cycles: 4, paused: false, task: t('Relire la maquette', 'Review the mockup') },
       hw: {
         cpu: { load: 0, temp: 54 },
         gpu: { load: 0, temp: 63, hot: 78, vram: 6144, vramMax: 12288, clk: 2400 },
         ram: { used: 14336, max: 32768 },
         fans: [
-          { id: 'cpu', name: 'Carte mère · CPU Fan', rpm: 1180, pct: 46 },
-          { id: 'case', name: 'Carte mère · Boîtier', rpm: 820, pct: 38 },
+          { id: 'cpu', name: t('Carte mère · CPU Fan', 'Motherboard · CPU Fan'), rpm: 1180, pct: 46 },
+          { id: 'case', name: t('Carte mère · Boîtier', 'Motherboard · Case'), rpm: 820, pct: 38 },
           { id: 'gpu', name: 'GeForce · GPU Fan', rpm: 1420, pct: 41 },
         ],
         temps: [{ name: 'CPU', c: 54 }, { name: 'GPU', c: 63 }, { name: 'GPU point chaud', c: 78, limit: 105 }, { name: 'SSD', c: 41, limit: 70 }, { name: 'Carte mère', c: 38 }],
@@ -433,22 +434,23 @@ export class AgentLink {
       media: { ...(({ hue: _, ...t }) => t)(TRACKS[0]!), playing: true, pos: 74, shuffle: false, canPrev: true, canNext: true, canShuffle: true, canSeek: true, sources: ['Spotify', 'YouTube'], source: 0 },
       game: {
         name: 'League of Legends', since: now - 1453, champion: 'Ahri', position: 'Mid', level: 14, kills: 6, deaths: 2, assists: 9,
-        participation: 68, teamKills: 22, enemyKills: 15, cs: 182, gold: 1240, vision: 21, time: 1453, event: 'Dragon pour ton équipe', eventAt: 1391,
+        participation: 68, teamKills: 22, enemyKills: 15, cs: 182, gold: 1240, vision: 21, time: 1453, event: t('Dragon pour ton équipe', 'Dragon for your team'), eventAt: 1391,
       },
       discord: voice(),
       sounds: { page: 0, pages: SOUNDS.length / 4, names: SOUNDS.slice(0, 4) },
       dev: {
-        sessions: [{ id: 's1', project: 'mon-projet', state: 'tool', tool: 'Bash' }],
+        sessions: [{ id: 's1', project: t('mon-projet', 'my-project'), state: 'tool', tool: 'Bash' }],
         ctx: 66, r5: { left: 58, reset: now + 7920 }, r7: { left: 69, reset: now + 260000 }, model: 'Opus', add: 214, del: 38,
         ctxTok: 68400, ctxMax: 200000, ctxRead: 61200, cacheUntil: now + 3300,
         current: {
-          project: 'mon-projet', state: 'tool', since: now - 840, actions: 27, action: 'Modifier Header.vue',
-          history: [{ ts: now - 4, text: 'Modifier Header.vue' }, { ts: now - 21, text: 'Lire theme.css' }, { ts: now - 38, text: 'npm run typecheck' }, { ts: now - 60, text: 'Lire store.ts' }],
+          project: t('mon-projet', 'my-project'), state: 'tool', since: now - 840, actions: 27, action: t('Modifier Header.vue', 'Edit Header.vue'),
+          history: [{ ts: now - 4, text: t('Modifier Header.vue', 'Edit Header.vue') }, { ts: now - 21, text: t('Lire theme.css', 'Read theme.css') }, { ts: now - 38, text: 'npm run typecheck' }, { ts: now - 60, text: t('Lire store.ts', 'Read store.ts') }],
           files: [{ name: 'Header.vue', add: 96, del: 12 }, { name: 'store.ts', add: 74, del: 20 }, { name: 'theme.css', add: 44, del: 6 }],
           plan: [],
         },
       },
       perm: null,
+      lang: lang.value,
     }
   }
 }
@@ -459,5 +461,5 @@ function clockNow() {
 
 function voice(): NonNullable<Snapshot['discord']> {
   const p = (name: string, o: { mute?: boolean; deaf?: boolean } = {}) => ({ name, speaking: false, mute: false, deaf: false, ...o })
-  return { mute: false, deaf: false, channel: 'Général', server: 'Les Keycaps', members: [p('Toi'), p('Léa'), p('Milo'), p('Nox'), p('Sam', { mute: true }), p('Zoé')] }
+  return { mute: false, deaf: false, channel: t('Général', 'General'), server: t('Les Keycaps', 'The Keycaps'), members: [p(t('Toi', 'You')), p(t('Léa', 'Lea')), p('Milo'), p('Nox'), p('Sam', { mute: true }), p(t('Zoé', 'Zoe'))] }
 }

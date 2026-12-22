@@ -12,6 +12,7 @@ using Clicky.Agent.Modules.Voice;
 using Clicky.Agent.Modules.Hardware;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
+using Clicky.Agent.Setup;
 using Clicky.Agent.State;
 using Clicky.Agent.Web;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -23,15 +24,38 @@ if (args.FirstOrDefault() == "probes") return Probes.Run(args.Skip(1).ToArray())
 // dotnet run -- discord-login : enregistre l'application Discord dans le coffre Windows puis quitte.
 if (args.FirstOrDefault() == "discord-login") return DiscordLogin.Run(new WindowsCredentialStore());
 
-var builder = WebApplication.CreateBuilder(args);
+// Redémarré par la page de réglages : attendre que l'ancien ait rendu ses ports.
+if (args.FirstOrDefault() == "wait") { Windowless.WaitFor(args.ElementAtOrDefault(1)); args = args.Skip(2).ToArray(); }
+// Raccourci du menu Démarrer : montrer la page du PC, en lançant l'agent s'il ne tourne pas encore.
+var open = args.FirstOrDefault() == "open";
+if (open) args = args.Skip(1).ToArray();
+
+// Installé par Clicky-Setup.exe : l'application web est à côté du programme.
+var installed = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "web"));
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = installed ? AppContext.BaseDirectory : null });
 // Réglages propres à la machine (certificat, adresse…) : ignorés par git.
+var defaultData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clicky");
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+// Programme installé : ses réglages avancés vivent hors du dossier remplacé à chaque mise à jour.
+if (installed) builder.Configuration.AddJsonFile(Path.Combine(defaultData, "appsettings.json"), optional: true, reloadOnChange: false);
 var options = builder.Configuration.GetSection(AgentOptions.Section).Get<AgentOptions>() ?? new AgentOptions();
 builder.Services.Configure<AgentOptions>(builder.Configuration.GetSection(AgentOptions.Section));
 
-var dataDir = options.DataDir
-    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clicky");
+var pcPage = $"http://127.0.0.1:{options.HooksPort}/pair";
+if (await Windowless.IsRunningAsync(options.HooksPort))
+{
+    if (open) Windowless.Browse(pcPage);
+    else Console.Error.WriteLine("Clicky tourne déjà.");
+    return open ? 0 : 1;
+}
 
+var dataDir = options.DataDir ?? defaultData;
+var settings = UserSettings.Load(dataDir);
+L.Choose(settings.Lang);
+
+builder.Services.AddSingleton(settings);
+builder.Services.AddSingleton<SetupGate>();
+builder.Services.AddSingleton(new PcPage(dataDir));
 builder.Services.AddSingleton(_ => BuddyToken.FromEnvironment());
 builder.Services.AddSingleton(_ => new SessionTokenStore(Path.Combine(dataDir, "sessions.json")));
 builder.Services.AddSingleton<PairingService>();
@@ -95,55 +119,73 @@ builder.Services.AddHostedService(sp => ActivatorUtilities.CreateInstance<Soundb
 builder.Services.AddHostedService<TcpLinkServer>();
 
 // ── Écoute ──────────────────────────────────────────────────────────────────
-// 7891 : hooks, 127.0.0.1 seulement. 7893 : téléphone, réseau local, HTTPS obligatoire.
-var httpsEnabled = false;
+// 7891 : hooks et page du PC, 127.0.0.1 seulement. 7893 : téléphone, réseau local, HTTPS obligatoire.
+// 7894 : guide d'installation du téléphone, réseau local, fermé tant que la page du PC n'a pas été ouverte.
+var cert = LoadCertificate(options);
+LocalAuthority? authority = null;
+if (cert is null && string.IsNullOrWhiteSpace(options.CertFile) && OperatingSystem.IsWindows())
+    authority = LocalAuthority.Open(new WindowsCredentialStore(), Dns.GetHostName(), () => options.PublicHost ?? NetworkInfo.GuessLanAddress());
+if (authority is not null) builder.Services.AddSingleton(authority);
+var httpsEnabled = cert is not null || authority is not null;
 builder.WebHost.ConfigureKestrel(kestrel =>
 {
     kestrel.AddServerHeader = false;
     kestrel.Listen(IPAddress.Loopback, options.HooksPort);
-
-    var cert = LoadCertificate(options);
-    if (cert is null) return;
-    httpsEnabled = true;
+    if (!httpsEnabled) return;
     kestrel.Listen(IPAddress.Any, options.HttpsPort, listen =>
     {
         listen.Protocols = HttpProtocols.Http1AndHttp2;
-        listen.UseHttps(cert);
+        if (cert is not null) listen.UseHttps(cert);
+        else listen.UseHttps(https => https.ServerCertificateSelector = (_, _) => authority!.Server());
     });
+    if (authority is not null) kestrel.Listen(IPAddress.Any, options.SetupPort);
 });
 
 var app = builder.Build();
 var log = app.Logger;
 
 if (!app.Services.GetRequiredService<BuddyToken>().IsConfigured)
-    log.LogError("La variable d'environnement {Var} est absente ou trop courte (16 caractères au moins) : hooks et simulateur sont refusés.", BuddyToken.EnvironmentVariable);
+    log.LogWarning("La variable d'environnement {Var} est absente ou trop courte (16 caractères au moins) : hooks Claude Code et simulateur sont refusés.", BuddyToken.EnvironmentVariable);
 if (!httpsEnabled)
-    log.LogWarning("Pas de certificat (Agent:CertFile / Agent:KeyFile) : le port {Port} pour le téléphone reste fermé. Voir README.md, étape 3.", options.HttpsPort);
+    log.LogWarning("Pas de certificat : le port {Port} pour le téléphone reste fermé.", options.HttpsPort);
 
 // Chaque port n'expose que ses propres routes.
 app.Use(async (ctx, next) =>
 {
     var port = ctx.Connection.LocalPort;
-    var path = ctx.Request.Path;
-    var onHooks = port == options.HooksPort;
-    var isHookPath = path.StartsWithSegments("/hooks");
-    if (onHooks != isHookPath) { ctx.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+    if (port == options.SetupPort && authority is not null) { await PcPage.ServePhoneSetupAsync(ctx, authority, options); return; }
+    if ((port == options.HooksPort) != PcPage.IsLocalPath(ctx.Request.Path) && !(port == options.HttpsPort && ctx.Request.Path.StartsWithSegments("/pair")))
+    {
+        ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
     await next();
 });
 
 app.UseWebSockets();
 app.MapHooks();
+app.MapPcPage();
 if (httpsEnabled) app.MapPhone();
 // Icônes des champions, relayées depuis le client League (images publiques du jeu).
 app.MapGet("/lol/champion/{id:int}.png", async (int id, ILolClient lol, CancellationToken ct) =>
     await lol.IconAsync(id, ct) is { } png ? Results.Bytes(png, "image/png") : Results.NotFound());
 
 app.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStarted.Register(() =>
+{
     log.LogInformation("Agent Clicky prêt. Hooks : http://127.0.0.1:{Hooks} · simulateur : tcp 127.0.0.1:{Tcp}{Https}",
         options.HooksPort, options.TcpPort,
-        httpsEnabled ? $" · téléphone : https://*:{options.HttpsPort} (appairage : https://127.0.0.1:{options.HttpsPort}/pair)" : ""));
+        httpsEnabled ? $" · téléphone : https://*:{options.HttpsPort} (relier un téléphone : {pcPage})" : "");
+    if (open) Windowless.Browse(pcPage);
+});
 
-app.Run();
+try { app.Run(); }
+catch (Exception ex) when (Windowless.Is)
+{
+    // Sans fenêtre, l'erreur serait perdue.
+    Directory.CreateDirectory(dataDir);
+    File.WriteAllText(Path.Combine(dataDir, "erreur.txt"), $"{DateTime.Now:s}\n{ex}");
+    return 1;
+}
 return 0;
 
 static X509Certificate2? LoadCertificate(AgentOptions o)

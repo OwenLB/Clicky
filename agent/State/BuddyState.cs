@@ -64,7 +64,7 @@ public sealed class BuddyState
         lock (_gate)
             return new Snapshot(
                 Protocol.Version, Now(), _view, _keys, _mascot, _power, _home, _focus, _hw,
-                _media, _game, _discord, _sounds, _dev, _perm);
+                _media, _game, _discord, _sounds, _dev, _perm, L.Code);
     }
 
     public void PublishTime() => Set(() => { }, Envelope.Of(Now()));

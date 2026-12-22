@@ -13,11 +13,11 @@ public static partial class RiskClassifier
 
     public static Assessment Assess(string tool, string? command) => tool switch
     {
-        "Read" or "Glob" or "Grep" => new(Risk.Low, ["Lecture seule"]),
-        "Edit" or "Write" or "MultiEdit" or "NotebookEdit" => new(Risk.Mid, ["Modifie un fichier"]),
-        "WebFetch" or "WebSearch" => new(Risk.High, ["Accède au réseau"]),
+        "Read" or "Glob" or "Grep" => new(Risk.Low, [L.T("Lecture seule", "Read only")]),
+        "Edit" or "Write" or "MultiEdit" or "NotebookEdit" => new(Risk.Mid, [L.T("Modifie un fichier", "Edits a file")]),
+        "WebFetch" or "WebSearch" => new(Risk.High, [L.T("Accède au réseau", "Uses the network")]),
         "Bash" or "PowerShell" => Shell(command ?? ""),
-        _ => new(Risk.High, ["Outil non reconnu"]),
+        _ => new(Risk.High, [L.T("Outil non reconnu", "Unknown tool")]),
     };
 
     private static Assessment Shell(string command)
@@ -26,7 +26,7 @@ public static partial class RiskClassifier
         // <(…) et >(…) en bash ; en PowerShell, de simples parenthèses suffisent (hors texte entre guillemets).
         if (command.Contains("$(") || command.Contains('`') || command.Contains("<(") || command.Contains(">(")
             || Quoted().Replace(command, "").Contains('('))
-            return new(Risk.High, ["Contient une commande imbriquée"]);
+            return new(Risk.High, [L.T("Contient une commande imbriquée", "Contains a nested command")]);
 
         var risk = Risk.Low;
         var impact = new List<string>();
@@ -37,19 +37,19 @@ public static partial class RiskClassifier
         }
 
         var segments = Separators().Split(command).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
-        if (segments.Count == 0) return new(Risk.High, ["Commande vide ou illisible"]);
+        if (segments.Count == 0) return new(Risk.High, [L.T("Commande vide ou illisible", "Empty or unreadable command")]);
 
         foreach (var s in segments)
         {
-            if (Deletes().IsMatch(s)) Raise(Risk.High, "Peut supprimer des fichiers");
-            else if (Network().IsMatch(s)) Raise(Risk.High, "Accède au réseau");
-            else if (Installs().IsMatch(s)) Raise(Risk.Mid, "Installe des paquets (réseau)");
-            else if (Writes().IsMatch(s)) Raise(Risk.Mid, "Modifie des fichiers ou le dépôt");
-            else if (ReadOnly().IsMatch(s)) Raise(Risk.Low, "Lecture seule");
-            else if (BuildOrTest().IsMatch(s)) Raise(Risk.Low, "Build ou tests du projet");
-            else Raise(Risk.High, "Commande non reconnue");
+            if (Deletes().IsMatch(s)) Raise(Risk.High, L.T("Peut supprimer des fichiers", "May delete files"));
+            else if (Network().IsMatch(s)) Raise(Risk.High, L.T("Accède au réseau", "Uses the network"));
+            else if (Installs().IsMatch(s)) Raise(Risk.Mid, L.T("Installe des paquets (réseau)", "Installs packages (network)"));
+            else if (Writes().IsMatch(s)) Raise(Risk.Mid, L.T("Modifie des fichiers ou le dépôt", "Changes files or the repo"));
+            else if (ReadOnly().IsMatch(s)) Raise(Risk.Low, L.T("Lecture seule", "Read only"));
+            else if (BuildOrTest().IsMatch(s)) Raise(Risk.Low, L.T("Build ou tests du projet", "Project build or tests"));
+            else Raise(Risk.High, L.T("Commande non reconnue", "Unknown command"));
         }
-        if (command.Contains('>')) Raise(Risk.Mid, "Écrit dans un fichier");
+        if (command.Contains('>')) Raise(Risk.Mid, L.T("Écrit dans un fichier", "Writes to a file"));
         return new(risk, impact);
     }
 

@@ -10,7 +10,6 @@ using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
 using Clicky.Agent.State;
 using Microsoft.Extensions.Options;
-using QRCoder;
 
 namespace Clicky.Agent.Web;
 
@@ -43,7 +42,7 @@ public static class Endpoints
             await dev.RequestPermissionAsync(body, http.RequestAborted) switch
             {
                 Decision.Allow => Results.Json(PermissionOutput(new { behavior = "allow" })),
-                Decision.Deny => Results.Json(PermissionOutput(new { behavior = "deny", message = "Refusé depuis Clicky." })),
+                Decision.Deny => Results.Json(PermissionOutput(new { behavior = "deny", message = L.T("Refusé depuis Clicky.", "Denied from Clicky.") })),
                 _ => Results.Ok(),
             });
 
@@ -58,27 +57,6 @@ public static class Endpoints
     public static void MapPhone(this WebApplication app)
     {
         var options = app.Services.GetRequiredService<IOptions<AgentOptions>>().Value;
-
-        // Page d'appairage : uniquement depuis le PC lui-même.
-        app.MapGet("/pair", (HttpContext http, PairingService pairing, SessionTokenStore phones) =>
-        {
-            if (!IsLoopback(http)) return Results.NotFound();
-
-            var offer = pairing.Begin();
-            var host = options.PublicHost ?? NetworkInfo.GuessLanAddress() ?? "localhost";
-            var url = $"https://{host}:{options.HttpsPort}/?otp={offer.Otp}";
-            return Results.Content(PairPage(url, offer, phones.Count), "text/html; charset=utf-8");
-        });
-
-        // Téléphone perdu : oublie tous les appairages. Depuis le PC, et seulement depuis la page ci-dessus (pas un autre site).
-        app.MapPost("/pair/forget", (HttpContext http, SessionTokenStore phones) =>
-        {
-            if (!IsLoopback(http)) return Results.NotFound();
-            if (http.Request.Headers.Origin != $"{http.Request.Scheme}://{http.Request.Host}") return Results.StatusCode(StatusCodes.Status403Forbidden);
-            phones.RevokeAll();
-            http.Response.Headers.Location = "/pair";
-            return Results.StatusCode(StatusCodes.Status303SeeOther);
-        });
 
         // Le téléphone échange le jeton du QR code (otp) ou le code à 6 chiffres contre un jeton de session.
         app.MapPost("/api/pair", (PairRequest body, HttpContext http, PairingService pairing) =>
@@ -103,7 +81,9 @@ public static class Endpoints
 
         var root = options.WebRoot is { Length: > 0 } configured
             ? configured
-            : Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "web", "dist"));
+            : Path.Combine(AppContext.BaseDirectory, "web") is var beside && Directory.Exists(beside)
+                ? beside
+                : Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "web", "dist"));
         if (Directory.Exists(root))
         {
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(Path.GetFullPath(root)) });
@@ -121,38 +101,11 @@ public static class Endpoints
         }
     }
 
-    private static bool IsLoopback(HttpContext http) =>
-        http.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
-
     private static string DeviceLabel(HttpContext http)
     {
         var ua = http.Request.Headers.UserAgent.ToString();
         var label = ua.Contains("iPhone", StringComparison.OrdinalIgnoreCase) ? "iPhone" : ua.Contains("Android", StringComparison.OrdinalIgnoreCase) ? "Android" : "appareil";
         return $"{label} ({http.Connection.RemoteIpAddress})";
-    }
-
-    private static string PairPage(string url, PairingOffer offer, int phones)
-    {
-        using var generator = new QRCodeGenerator();
-        using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
-        var svg = new SvgQRCode(data).GetGraphic(8);
-        var sb = new StringBuilder();
-        sb.Append("<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Appairage Clicky</title><link rel=\"icon\" href=\"/favicon.png\">");
-        sb.Append("<meta http-equiv=\"refresh\" content=\"110\">");
-        sb.Append("<body style=\"background:#000;color:#F0E8D8;font-family:system-ui;text-align:center;padding:32px\">");
-        sb.Append("<h1>Appairer un téléphone</h1>");
-        sb.Append("<p>Scanne ce QR code avec l'appareil photo du téléphone.</p>");
-        sb.Append($"<div style=\"background:#fff;display:inline-block;padding:16px;width:320px\">{svg}</div>");
-        sb.Append($"<p>Ou saisis le code : <b style=\"font-size:2em;letter-spacing:.2em;color:#F87830\">{offer.Code}</b></p>");
-        sb.Append("<p style=\"color:#A0A0A0\">Valable 2 minutes, une seule fois. La page se renouvelle toute seule.</p>");
-        sb.Append($"<p style=\"color:#484848;font-size:12px\">{System.Net.WebUtility.HtmlEncode(url)}</p>");
-        if (phones > 0)
-        {
-            sb.Append($"<form method=\"post\" action=\"/pair/forget\"><p>Téléphones appairés : {phones} ");
-            sb.Append("<button style=\"margin-left:12px;padding:8px 14px\">Oublier tous les téléphones</button></p></form>");
-        }
-        sb.Append("</body></html>");
-        return sb.ToString();
     }
 
     public sealed record PairRequest(

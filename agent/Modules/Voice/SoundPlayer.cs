@@ -22,14 +22,14 @@ public sealed class WasapiSoundPlayer(string device) : ISoundPlayer
     {
         get
         {
-            if (!OperatingSystem.IsWindows()) return "Lecture des sons : Windows seulement";
+            if (!OperatingSystem.IsWindows()) return L.T("Lecture des sons : Windows seulement", "Sounds only play on Windows");
             try
             {
                 using var cable = FindCable();
-                return cable is null ? $"« {device} » introuvable : toi seul entends les sons" : null;
+                return cable is null ? L.T($"« {device} » introuvable : toi seul entends les sons", $"“{device}” not found: only you can hear the sounds") : null;
             }
             // Service audio arrêté ou périphérique en cours de changement.
-            catch (System.Runtime.InteropServices.COMException) { return "Audio de Windows indisponible"; }
+            catch (System.Runtime.InteropServices.COMException) { return L.T("Audio de Windows indisponible", "Windows audio is unavailable"); }
         }
     }
 

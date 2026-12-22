@@ -18,7 +18,7 @@ public static class NetworkInfo
             .Select(a => a.ToString())
             .FirstOrDefault();
 
-    private static bool IsPrivate(IPAddress a)
+    public static bool IsPrivate(IPAddress a)
     {
         var b = a.GetAddressBytes();
         return b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168);

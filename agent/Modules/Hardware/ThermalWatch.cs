@@ -25,6 +25,12 @@ public sealed class ThermalWatch
         _ => 90,
     };
 
+    // Les noms français servent d'identifiants (seuils, enregistrement) : on ne traduit qu'à l'affichage.
+    private static string English(string name) => name switch
+    {
+        "GPU point chaud" => "GPU hot spot", "Mémoire GPU" => "GPU memory", "Carte mère" => "Motherboard", _ => name,
+    };
+
     public Hw Check(Hw hw)
     {
         if (hw.Temps is null) return hw;
@@ -43,7 +49,7 @@ public sealed class ThermalWatch
                 if ((_over[t.Name] = _over.GetValueOrDefault(t.Name) + 1) >= Samples) _alerting.Add(t.Name);
             }
             else _over.Remove(t.Name);
-            if (alert is null && _alerting.Contains(t.Name)) alert = $"{t.Name} à {c}° : risque de bridage";
+            if (alert is null && _alerting.Contains(t.Name)) alert = L.T($"{t.Name} à {c}° : risque de bridage", $"{English(t.Name)} at {c}°: may throttle");
         }
         return hw with { Alert = alert, Temps = hw.Temps.Select(t => t with { Limit = Limit(t.Name) }).ToList() };
     }

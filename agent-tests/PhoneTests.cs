@@ -5,6 +5,7 @@ using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
+using Clicky.Agent.Setup;
 using Clicky.Agent.State;
 using Clicky.Agent.Web;
 using Microsoft.AspNetCore.Builder;
@@ -34,9 +35,12 @@ public class PhoneTests
         builder.Services.AddSingleton<BuddyState>();
         builder.Services.AddSingleton<MascotController>();
         builder.Services.AddSingleton<InputRouter>();
+        builder.Services.AddSingleton(new PcPage(Path.GetTempPath()));
+        builder.Services.AddHttpClient();
         await using var app = builder.Build();
         app.UseWebSockets();
         app.MapPhone();
+        app.MapPcPage();
         await app.StartAsync(ct);
         var address = app.Urls.Single();
         var token = store.Issue("iPhone", DateTimeOffset.UtcNow);
@@ -49,6 +53,10 @@ public class PhoneTests
 
         using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri(address) };
         Assert.Contains("Oublier tous les téléphones", await http.GetStringAsync("/pair", ct));
+
+        // Un site qui se ferait résoudre en 127.0.0.1 ne lit pas le code.
+        using var rebound = new HttpRequestMessage(HttpMethod.Get, "/pair") { Headers = { Host = "ailleurs.example" } };
+        Assert.Equal(HttpStatusCode.NotFound, (await http.SendAsync(rebound, ct)).StatusCode);
 
         async Task<HttpStatusCode> Forget(string? origin)
         {

@@ -308,7 +308,7 @@ public sealed class DiscordModule(
 
     private void Labels(bool mute, bool deaf)
     {
-        navigator.SetLabel(Mode.Discord, "voice", 0, mute ? "Réactiver micro" : null);
-        navigator.SetLabel(Mode.Discord, "voice", 1, deaf ? "Réactiver son" : null);
+        navigator.SetLabel(Mode.Discord, "voice", 0, mute ? L.T("Réactiver micro", "Unmute mic") : null);
+        navigator.SetLabel(Mode.Discord, "voice", 1, deaf ? L.T("Réactiver son", "Undeafen") : null);
     }
 }

@@ -14,6 +14,7 @@ import KeyRow from './ui/KeyRow.vue'
 import Offline from './ui/Offline.vue'
 import NavRail from './ui/NavRail.vue'
 import Pairing from './ui/Pairing.vue'
+import { useGrace } from './useGrace'
 import { useWakeLock } from './useWakeLock'
 
 const FIRMWARE = 'web-0.1.0'
@@ -95,7 +96,9 @@ onBeforeUnmount(() => {
 const view = computed(() => model.snapshot?.view)
 const screen = computed(() => (view.value ? screenFor(view.value) : null))
 const mascotAt = computed(() => (screen.value ? mascotPosition(screen.value.column) : { left: 0, top: 0 }))
-const online = computed(() => model.status === 'online' && model.snapshot !== null)
+const linked = computed(() => model.status === 'online' && model.snapshot !== null)
+const held = useGrace(linked)
+const online = computed(() => model.status !== 'pairing' && model.snapshot !== null && (linked.value || held.value))
 const outfit = computed(() => (model.snapshot ? outfitFor(model.snapshot) : 'home'))
 // DISCORD · Vocal : les touches Micro et Sourdine prennent la couleur de leur état.
 const tones = computed(() => {
@@ -113,7 +116,7 @@ const tones = computed(() => {
   return [d.mute ? 'cut' : 'ok', d.deaf ? 'cut' : 'ok'] as const
 })
 // Une fois connecté, les dessins de Clicky se chargent en fond : plus rien à télécharger au moment d'un geste.
-watch(online, (on) => on && void warmSprites())
+watch(linked, (on) => on && void warmSprites())
 const asleep = computed(() => online.value && model.snapshot!.power.on === false)
 
 function wake() {
@@ -195,7 +198,7 @@ function swipeUp(e: PointerEvent) {
 </script>
 
 <template>
-  <div class="app" :style="safeStyle">
+  <div class="app" :class="{ waiting: online && !linked }" :style="safeStyle">
     <div ref="box" class="stagebox">
       <div
         class="stagewrap"
@@ -219,7 +222,7 @@ function swipeUp(e: PointerEvent) {
               :left="mascotAt.left"
               :top="mascotAt.top"
             />
-            <KeyRow :keys="model.snapshot.keys" :tones="tones ? [...tones] : undefined" :icons="icons" @down="press" @press="(n, long) => key(n, long)" />
+            <KeyRow :keys="model.snapshot.keys" :tones="tones ? [...tones] : undefined" :icons="icons" :strict="view.screen === 'perm' ? 2 : 0" @down="press" @press="(n, long) => key(n, long)" />
           </template>
           <Offline v-else-if="model.status !== 'pairing'" :status="model.status === 'online' ? 'connecting' : model.status" />
         </div>

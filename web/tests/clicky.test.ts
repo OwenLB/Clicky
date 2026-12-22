@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import Clicky from '../src/ui/Clicky.vue'
 
 describe('Clicky change de tenue', () => {
@@ -19,5 +20,21 @@ describe('Clicky change de tenue', () => {
     expect(visible()).toEqual(['mode_deaf'])
     expect(w.findAll('img')).toHaveLength(1)
     w.unmount()
+  })
+
+  it("l'appui se joue en entier, même si la tenue change au milieu", async () => {
+    vi.useFakeTimers()
+    const w = mount(Clicky, { props: { anim: 'mode', mode: 'discord', pressSeq: 0, left: 0, top: 0 } })
+    const last = () => w.findAll('img').at(-1)!
+    await w.setProps({ pressSeq: 1 })
+    const pressing = last().element
+    expect(last().attributes('src')).toContain('press_discord')
+    await w.setProps({ mode: 'mute' })
+    expect(last().element).toBe(pressing) // ni remplacé, ni relancé
+    vi.advanceTimersByTime(800)
+    await nextTick()
+    expect(last().attributes('src')).toContain('mode_mute')
+    w.unmount()
+    vi.useRealTimers()
   })
 })

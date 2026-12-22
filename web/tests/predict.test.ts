@@ -86,10 +86,14 @@ describe('balayage pendant le geste', () => {
     expect(s.up(150, 202, 120)).toBeNull()
   })
 
-  it('vertical : attend la fin, pour compter les crans', () => {
+  it('vertical : un cran après l’autre, même lentement, et le doigt peut revenir', () => {
     const s = new SwipeGesture()
-    s.down(300, 200, 0)
-    expect(s.move(300, 100, 60)).toBeNull()
-    expect(s.up(300, 20, 120)).toEqual({ delta: 3, hold: true })
+    s.down(300, 300, 0)
+    expect(s.move(300, 270, 30)).toBeNull()
+    expect(s.move(300, 255, 60)).toEqual({ delta: 1, hold: true })
+    expect(s.move(300, 240, 90)).toBeNull()
+    expect(s.move(330, 180, 1500)).toEqual({ delta: 1, hold: true })
+    expect(s.move(330, 240, 1800)).toEqual({ delta: -1, hold: true })
+    expect(s.up(330, 240, 1900)).toBeNull()
   })
 })

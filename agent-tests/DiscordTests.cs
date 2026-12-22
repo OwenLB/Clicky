@@ -92,6 +92,27 @@ public class DiscordTests
         Assert.Equal(["AUTHENTICATE"], commands);
     }
 
+    [Fact]
+    public async Task Discord_ferme_on_reessaie_vite_mais_pas_apres_une_vraie_connexion()
+    {
+        var store = new Store();
+        store.Set(DiscordSecrets.App, new DiscordApp("123", "secret"));
+        var nav = new Navigator();
+        var state = new BuddyState(nav);
+        var input = new InputRouter(nav, new MascotController(state), NullLogger<InputRouter>.Instance);
+        var tries = 0;
+        var module = new DiscordModule(state, nav, input, store, new Offline(), _ =>
+            // Fermé deux fois, puis ouvert : la liaison (vide) se coupe aussitôt.
+            ++tries < 3 ? throw new IOException("Discord n'est pas ouvert") : Task.FromResult<Stream>(new MemoryStream()),
+            NullLogger<DiscordModule>.Instance) { RetryClosed = TimeSpan.FromMilliseconds(20) };
+        await module.StartAsync(CancellationToken.None);
+
+        await Until(() => tries == 3);
+        await Task.Delay(300);
+        Assert.Equal(3, tries); // Discord limite les connexions : là, on attend 35 s
+        await module.StopAsync(CancellationToken.None);
+    }
+
     private static object Member(string id, string name, bool selfMute = false) =>
         new { nick = name, user = new { id }, voice_state = new { self_mute = selfMute } };
 

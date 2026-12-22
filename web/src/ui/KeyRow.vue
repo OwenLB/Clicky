@@ -5,8 +5,9 @@ import type { Keys } from '../protocol/messages'
 import KeyIcon, { type IconName } from './KeyIcon.vue'
 import type { Tone } from './tone'
 
+// `strict` : les premières touches (Autoriser, Refuser) ne pardonnent pas un doigt qui glisse.
 // `tones` colore une touche selon l'état qu'elle bascule (micro ouvert ou coupé, par exemple).
-const props = defineProps<{ keys: Keys; tones?: (Tone | undefined)[]; icons?: IconName[] }>()
+const props = defineProps<{ keys: Keys; tones?: (Tone | undefined)[]; icons?: IconName[]; strict?: number }>()
 const emit = defineEmits<{ down: [n: number]; press: [n: number, long: boolean] }>()
 
 const LONG_MS = 600
@@ -26,8 +27,11 @@ function onDown(n: number, e: PointerEvent) {
 function onUp(n: number, e: PointerEvent) {
   if (down.value !== n) return
   down.value = null
-  const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y) > MOVE_MAX
-  if (!moved) emit('press', n, performance.now() - start.t >= LONG_MS)
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const kept = n <= (props.strict ?? 0)
+    ? Math.hypot(e.clientX - start.x, e.clientY - start.y) <= MOVE_MAX
+    : e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+  if (kept) emit('press', n, performance.now() - start.t >= LONG_MS)
 }
 
 function onCancel() {

@@ -12,20 +12,23 @@ const nonce = ref(0)
 let timer: ReturnType<typeof setTimeout> | undefined
 
 const base = computed(() => spriteFor(props.anim, props.mode))
-const current = computed(() => (pressing.value ? pressSprite(props.mode) : base.value))
+// L'appui se joue en entier dans la tenue du départ : la réponse de l'agent arrive en plein milieu.
+const pressed = ref<Outfit>(props.mode)
+const current = computed(() => (pressing.value ? pressSprite(pressed.value) : base.value))
 
 // Une animation sans boucle (fête, appui) doit repartir du début à chaque fois : on recrée l'<img>.
-watch(base, () => nonce.value++)
+watch(base, () => pressing.value || nonce.value++)
 watch(
   () => props.pressSeq,
   () => {
     pressing.value = true
+    pressed.value = props.mode
     nonce.value++
     clearTimeout(timer)
     timer = setTimeout(() => {
       pressing.value = false
       nonce.value++
-    }, durationMs(pressSprite(props.mode)))
+    }, durationMs(pressSprite(pressed.value)))
   },
 )
 

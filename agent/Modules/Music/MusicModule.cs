@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading.Channels;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
@@ -15,9 +16,14 @@ public sealed class MusicModule(
 {
     private readonly Channel<Func<Task>> _inbox = Channel.CreateUnbounded<Func<Task>>();
     private const int CoverTries = 10;
+    // Après une touche, Windows met un instant à annoncer le nouvel état : on relit de près, puis chaque seconde.
+    private static readonly int[] AfterAction = [60, 100, 150, 250, 400];
+    // Au changement de morceau, la pochette précédente patiente un peu plutôt que de céder la place à ♪.
+    private static readonly TimeSpan CoverGrace = TimeSpan.FromSeconds(1.5);
 
     private string? _coverOf, _coverTried, _error;
     private int _tries;
+    private long _coverSince;
     private Media? _last;
 
     public override Task StartAsync(CancellationToken cancellationToken)
@@ -55,11 +61,16 @@ public sealed class MusicModule(
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await Task.Yield();
+        var step = AfterAction.Length;
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                while (_inbox.Reader.TryRead(out var action)) await action();
+                while (_inbox.Reader.TryRead(out var action))
+                {
+                    step = 0;
+                    await action();
+                }
                 await PublishAsync();
                 _error = null;
             }
@@ -71,7 +82,7 @@ public sealed class MusicModule(
             }
 
             using var wait = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-            wait.CancelAfter(TimeSpan.FromSeconds(1));
+            wait.CancelAfter(step < AfterAction.Length ? AfterAction[step++] : 1000);
             try { await _inbox.Reader.WaitToReadAsync(wait.Token); }
             catch (OperationCanceledException) { }
         }
@@ -104,7 +115,7 @@ public sealed class MusicModule(
 
         var id = track is null ? "" : $"{track.Source}|{track.Title}|{track.Artist}|{track.Album}";
         if (id == _coverOf) return;
-        if (id != _coverTried) (_coverTried, _tries) = (id, 0);
+        if (id != _coverTried) (_coverTried, _tries, _coverSince) = (id, 0, Stopwatch.GetTimestamp());
         string? data = "";
         if (track is not null)
         {
@@ -117,6 +128,7 @@ public sealed class MusicModule(
         }
         // La pochette arrive parfois après le titre : sans elle, on retente quelques secondes.
         if (data is not null || ++_tries >= CoverTries) _coverOf = id;
+        else if (Stopwatch.GetElapsedTime(_coverSince) < CoverGrace) return;
         // Même absente, on l'envoie : sinon celle du morceau précédent resterait affichée.
         var cover = new Cover(id, data ?? "");
         if (cover != state.Cover) state.SetCover(cover);

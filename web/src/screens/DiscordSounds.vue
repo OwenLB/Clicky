@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // DISCORD · Soundboard : les 4 sons de la page (touches 1 à 4), celui en cours, et qui est en vocal.
 import { computed } from 'vue'
+import { SWIPE_MIN_PX } from '../input/swipe'
 import { model } from '../store'
 
 const s = computed(() => model.snapshot!.sounds)
@@ -12,7 +13,7 @@ const emit = defineEmits<{ key: [n: number] }>()
 let start = { x: 0, y: 0 }
 const down = (e: PointerEvent) => (start = { x: e.clientX, y: e.clientY })
 function up(n: number, e: PointerEvent) {
-  if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 12) emit('key', n)
+  if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < SWIPE_MIN_PX) emit('key', n)
 }
 </script>
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -25,6 +26,10 @@ public sealed class DiscordModule(
     private static readonly string[] ChannelEvents = ["VOICE_STATE_CREATE", "VOICE_STATE_UPDATE", "VOICE_STATE_DELETE", "SPEAKING_START", "SPEAKING_STOP"];
     // Discord limite les connexions à 2 par minute.
     private static readonly TimeSpan Retry = TimeSpan.FromSeconds(35);
+
+    /// <summary>Discord fermé : rien n'a été demandé à Discord, on peut regarder souvent s'il s'ouvre.</summary>
+    public TimeSpan RetryClosed { get; init; } = TimeSpan.FromSeconds(4);
+    private long? _connectedAt;
 
     private abstract record Item;
     private sealed record Event(string Name, JsonElement Data) : Item;
@@ -57,12 +62,13 @@ public sealed class DiscordModule(
 
     public static async Task<Stream> ConnectPipeAsync(CancellationToken ct)
     {
+        // Un tube qui existe répond aussitôt : 20 ms suffisent, et l'essai revient toutes les 4 s.
         for (var i = 0; i < 10; i++)
         {
             var pipe = new NamedPipeClientStream(".", $"discord-ipc-{i}", PipeDirection.InOut, PipeOptions.Asynchronous);
             try
             {
-                await pipe.ConnectAsync(200, ct);
+                await pipe.ConnectAsync(20, ct);
                 return pipe;
             }
             catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
@@ -100,10 +106,11 @@ public sealed class DiscordModule(
                 _inbox = null;
                 _members.Clear();
                 _channelId = _channelName = _server = _icon = null;
-                state.SetDiscord(null);
+                if (state.GetSnapshot().Discord is not null) state.SetDiscord(null);
                 Labels(false, false);
             }
-            if (!_refused) await Task.Delay(Retry, stoppingToken).ContinueWith(_ => { }, CancellationToken.None);
+            var wait = _connectedAt is { } at ? Retry - Stopwatch.GetElapsedTime(at) : RetryClosed;
+            if (!_refused) await Task.Delay(wait > RetryClosed ? wait : RetryClosed, stoppingToken).ContinueWith(_ => { }, CancellationToken.None);
         }
     }
 
@@ -111,7 +118,9 @@ public sealed class DiscordModule(
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         var ct = cts.Token;
-        await using var rpc = new DiscordRpc(await connect(ct));
+        var pipe = await connect(ct);
+        _connectedAt = Stopwatch.GetTimestamp();
+        await using var rpc = new DiscordRpc(pipe);
         await rpc.HandshakeAsync(app.ClientId, ct);
 
         var inbox = Channel.CreateUnbounded<Item>();

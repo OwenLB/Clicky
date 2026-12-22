@@ -15,6 +15,8 @@ public class MusicTests
         public bool Playing = true;
         public int Sought;
         public string Title = "Titre";
+        /// <summary>Comme Windows : le nouvel état n'est lisible qu'un peu après la commande.</summary>
+        public int Lag;
         public Func<Task<string?>> Cover = () => Task.FromResult<string?>("AAEC");
 
         public Task SeekAsync(int seconds)
@@ -29,7 +31,7 @@ public class MusicTests
         public Task SendAsync(MediaCommand command)
         {
             lock (Sent) Sent.Add(command);
-            if (command == MediaCommand.Toggle) Playing = !Playing;
+            if (command == MediaCommand.Toggle) _ = Task.Delay(Lag).ContinueWith(_ => Playing = !Playing);
             return Task.CompletedTask;
         }
 
@@ -67,6 +69,26 @@ public class MusicTests
         player.Title = "Autre";
         await Until(() => state.Cover is { Data: "" } c && c.Id.Contains("Autre"));
 
+        await module.StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Apres_une_touche_l_etat_est_relu_sans_attendre_une_seconde()
+    {
+        var nav = new Navigator();
+        var state = new BuddyState(nav);
+        var input = new InputRouter(nav, new MascotController(state), NullLogger<InputRouter>.Instance);
+        var player = new Player { Lag = 80 };
+        var module = new MusicModule(state, nav, input, player, NullLogger<MusicModule>.Instance);
+        await module.StartAsync(CancellationToken.None);
+        await Until(() => state.GetSnapshot().Media is { Playing: true });
+        nav.Show(Mode.Music, "now");
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        input.Handle(Envelope.Of(new Key(2)));
+        await Until(() => state.GetSnapshot().Media is { Playing: false });
+
+        Assert.InRange(watch.ElapsedMilliseconds, 0, 800);
         await module.StopAsync(CancellationToken.None);
     }
 

@@ -58,7 +58,7 @@ const w = computed(() => home.value.weather)
     </div>
     <div class="num" style="font-size:16px;margin-top:4px">
       <template v-if="w">{{ w.now }}° <span class="mu">↑{{ w.max }}° ↓{{ w.min }}°</span></template>
-      <span v-else class="mu" style="font-size:13px">{{ t('Choisis ta ville sur le PC, dans Clicky', 'Choose your city on your PC, in Clicky') }}</span>
+      <span v-else class="mu" style="font-size:13px">{{ t('Position inconnue : ouvre Clicky sur le PC', 'Location unknown: open Clicky on your PC') }}</span>
     </div>
   </div>
 </template>

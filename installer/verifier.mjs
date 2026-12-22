@@ -52,6 +52,7 @@ await step(`l'application en HTTPS de confiance, sur ${host}`, async () => asser
 await step('un autre nom est refusé', () => assert.rejects(phone(ca, 'example.com', '/')))
 await step('la page du PC reste invisible du téléphone', async () => assert.equal((await phone(ca, host, '/settings')).status, 404))
 await step('le code relie le téléphone', async () => assert.ok(JSON.parse((await phone(ca, host, '/api/pair', { method: 'POST', body: JSON.stringify({ code }) })).body).token))
+await step('sans ville choisie, elle suit la position du PC', async () => assert.match(page, /placeholder="(Automatic|Automatique)"/))
 await step('un formulaire venu d\'ailleurs est refusé', async () => assert.equal((await text(PC + '/settings', { method: 'POST', body: new URLSearchParams({ lang: 'fr' }), headers: { origin: 'https://ailleurs.example' } })).status, 403))
 await step('la ville et la langue, puis le redémarrage', async () => {
   const r = await text(PC + '/settings', { method: 'POST', body: new URLSearchParams({ city: 'Lyon', lang: 'fr' }), headers: { origin: PC } })

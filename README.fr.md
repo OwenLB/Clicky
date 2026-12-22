@@ -43,7 +43,7 @@ Tourne le téléphone en paysage : c'est prêt. 🎉
 
 > « Windows a protégé votre ordinateur » : le programme n'est pas signé, car une signature est payante. **Informations complémentaires → Exécuter quand même**. Chaque version est construite par [GitHub Actions](.github/workflows/tests.yml) à partir de ce code.
 
-Clicky démarre ensuite avec Windows, en arrière-plan. Ouvre-le depuis le menu Démarrer pour relier un autre téléphone, choisir ta ville et ta langue, ou le quitter.
+Clicky démarre ensuite avec Windows, en arrière-plan. Ouvre-le depuis le menu Démarrer pour relier un autre téléphone, changer la langue ou la ville, ou le quitter. La météo suit la position du PC, si la localisation de Windows est activée.
 
 **Mettre à jour** : relance la dernière version de Clicky-Setup.exe. Tes réglages et tes téléphones sont gardés.
 **Désinstaller** : Paramètres → Applications. Les hooks Claude Code et la règle du pare-feu sont retirés aussi.
@@ -107,7 +107,7 @@ En cas de refus, ajoute ton compte dans **App Testers** sur le portail, puis rel
 - **Certificat** : il est propre à ton PC et ne vaut que pour les noms en `.local` et les adresses privées. Compare son empreinte sur les deux écrans avant de l'installer.
 - **Secrets** : la clé du certificat et les identifiants Discord sont dans le Gestionnaire d'identifiants Windows.
 - **Téléphone perdu** : ouvre Clicky sur le PC et clique sur **Oublier tous les téléphones**.
-- **Services contactés** : Open-Meteo pour la météo de ta ville, et Discord si tu l'actives.
+- **Services contactés** : Open-Meteo pour la météo, avec ta ville ou une position arrondie à un kilomètre environ, et Discord si tu l'actives.
 
 ## Développement
 

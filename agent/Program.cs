@@ -62,6 +62,7 @@ L.Choose(settings.Lang);
 
 builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton<SetupGate>();
+builder.Services.AddSingleton<IPcPosition>(sp => new PcPosition(sp.GetRequiredService<TimeProvider>(), PcPosition.FromWindowsAsync));
 builder.Services.AddSingleton(new PcPage(dataDir));
 builder.Services.AddSingleton(_ => BuddyToken.FromEnvironment());
 builder.Services.AddSingleton(_ => new SessionTokenStore(Path.Combine(dataDir, "sessions.json")));

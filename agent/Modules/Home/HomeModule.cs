@@ -57,7 +57,8 @@ public sealed class HomeModule : BackgroundService
                 if (DateTime.UtcNow >= nextWeather)
                 {
                     await TryAsync("météo", async () => _weatherNow = await _weather.LoadAsync(stoppingToken));
-                    nextWeather = DateTime.UtcNow + WeatherInterval;
+                    // Rien trouvé (réseau pas encore là, localisation coupée) : on réessaie au prochain passage.
+                    if (_weatherNow is not null) nextWeather = DateTime.UtcNow + WeatherInterval;
                 }
                 await TryAsync("agenda et tâches", async () =>
                 {

@@ -43,7 +43,7 @@ Turn the phone sideways: you're ready. 🎉
 
 > "Windows protected your PC": the program is not signed, because signing costs money. **More info → Run anyway**. Every release is built by [GitHub Actions](.github/workflows/tests.yml) from this code.
 
-Clicky then starts with Windows, in the background. Open it from the Start menu to connect another phone, choose your city and language, or quit.
+Clicky then starts with Windows, in the background. Open it from the Start menu to connect another phone, change the language or city, or quit. The weather follows your PC's location, if location is turned on in Windows.
 
 **Update**: run the latest Clicky-Setup.exe. Your settings and phones are kept.
 **Uninstall**: Settings → Apps. The Claude Code hooks and the firewall rule are removed too.
@@ -105,7 +105,7 @@ If it is refused, add your account under **App Testers** on the portal, then res
 - **Certificate**: it belongs to your PC and only covers `.local` names and private addresses. Compare its fingerprint on both screens before installing it.
 - **Secrets**: the certificate key and Discord credentials live in Windows Credential Manager.
 - **Lost phone**: open Clicky on the PC and click **Forget all phones**.
-- **Services contacted**: Open-Meteo for your city's weather, and Discord if you turn it on.
+- **Services contacted**: Open-Meteo for the weather, with your city or a location rounded to about a kilometre, and Discord if you turn it on.
 
 ## Development
 

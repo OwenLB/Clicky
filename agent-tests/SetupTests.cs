@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Clicky.Agent.Modules.Voice;
+using Clicky.Agent.Modules.Home;
 using Clicky.Agent.Setup;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
@@ -114,6 +115,54 @@ public class UserSettingsTests
             Assert.Equal(new UserSettings(), UserSettings.Load(dir));
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public async Task La_position_du_PC_est_arrondie_gardee_et_reprise()
+    {
+        var clock = new FakeTimeProvider();
+        (double, double)? windows = null;
+        var asked = 0;
+        var position = new PcPosition(clock, _ => { asked++; return Task.FromResult(windows); });
+        Assert.Null(await position.FindAsync(default));
+        Assert.True(position.Missing);
+
+        windows = (45.748461, 4.846711);
+        var here = new City("", 45.75, 4.85);
+        Assert.Equal(here, await position.FindAsync(default));
+        Assert.False(position.Missing);
+        await position.FindAsync(default);
+        Assert.Equal(2, asked);
+
+        clock.Advance(PcPosition.Fresh);
+        windows = null;
+        Assert.Equal(here, await position.FindAsync(default));
+        Assert.Equal(3, asked);
+        Assert.False(position.Missing);
+    }
+
+    [Theory]
+    [InlineData(null, "latitude=45.75&longitude=4.85", null)]
+    [InlineData("Brest", "latitude=48.39&longitude=-4.49", "Brest")]
+    public async Task La_ville_choisie_passe_avant_la_position(string? chosen, string expected, string? place)
+    {
+        var web = new FakeWeb("""{"current":{"temperature_2m":9.2,"weather_code":3},"daily":{"temperature_2m_max":[11],"temperature_2m_min":[4]}}""");
+        var settings = new UserSettings(null, chosen is null ? null : new City(chosen, 48.39, -4.49));
+        var position = new PcPosition(TimeProvider.System, _ => Task.FromResult<(double, double)?>((45.75, 4.85)));
+        var weather = await new OpenMeteoWeatherSource(new HttpClient(web), settings, position).LoadAsync(default);
+        Assert.Contains(expected, web.Asked);
+        Assert.Equal(9, weather!.Now);
+        Assert.Equal(place, weather.Place);
+    }
+
+    private sealed class FakeWeb(string json) : HttpMessageHandler
+    {
+        public string Asked = "";
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Asked = request.RequestUri!.ToString();
+            return Task.FromResult(new HttpResponseMessage { Content = new StringContent(json) });
+        }
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Net;
+using Clicky.Agent.Modules.Home;
 using Clicky.Agent.Pairing;
 using Clicky.Agent.Security;
 using Clicky.Agent.Web;
@@ -57,7 +58,7 @@ public sealed class PcPage(string dataDir)
         var qr = authority is not null ? $"http://{host}:{options.SetupPort}/" : $"https://{host}:{options.HttpsPort}/?otp={offer.Otp}";
         http.Response.Headers.CacheControl = "no-store";
         return Html(Pages.Pc(qr, authority is not null, offer, s.GetRequiredService<SessionTokenStore>().Count, UserSettings.Load(dataDir),
-            authority?.Fingerprint, http.Connection.LocalPort == options.HooksPort, note));
+            authority?.Fingerprint, http.Connection.LocalPort == options.HooksPort, s.GetService<IPcPosition>()?.Missing == true, note));
     }
 
     internal async Task<IResult> SaveAsync(HttpContext http, IHttpClientFactory clients)

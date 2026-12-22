@@ -18,8 +18,8 @@ public sealed class DemoWeatherSource : IWeatherSource
         Task.FromResult<Weather?>(new Weather(6, WeatherIcon.Cloud, 3, 9, L.T("pluie vers 18 h", "rain around 6 pm")));
 }
 
-/// <summary>Météo de ta ville par Open-Meteo (sans clé, attribution CC BY 4.0). Pas de ville choisie : pas de météo.</summary>
-public sealed class OpenMeteoWeatherSource(HttpClient http, UserSettings settings, TimeProvider? clock = null) : IWeatherSource
+/// <summary>Météo de ta ville par Open-Meteo (sans clé, attribution CC BY 4.0). Pas de ville choisie : la position du PC.</summary>
+public sealed class OpenMeteoWeatherSource(HttpClient http, UserSettings settings, IPcPosition position, TimeProvider? clock = null) : IWeatherSource
 {
     private static string Url(City city) =>
         $"https://api.open-meteo.com/v1/forecast?latitude={CitySearch.Number(city.Latitude)}&longitude={CitySearch.Number(city.Longitude)}" +
@@ -32,10 +32,10 @@ public sealed class OpenMeteoWeatherSource(HttpClient http, UserSettings setting
 
     public async Task<Weather?> LoadAsync(CancellationToken ct)
     {
-        if (settings.City is not { } city) return null;
+        if ((settings.City ?? await position.FindAsync(ct)) is not { } city) return null;
         await using var stream = await http.GetStreamAsync(Url(city), ct);
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-        return OpenMeteoParser.Parse(doc.RootElement, _clock.GetLocalNow().DateTime) is { } w ? w with { Place = city.Name } : null;
+        return OpenMeteoParser.Parse(doc.RootElement, _clock.GetLocalNow().DateTime) is { } w ? w with { Place = city.Name.Length > 0 ? city.Name : null } : null;
     }
 }
 

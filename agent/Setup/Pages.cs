@@ -31,7 +31,7 @@ public static class Pages
 
     /// <summary>La page du PC.</summary>
     /// <param name="qr">Ce que montre le QR code : la page d'installation, ou l'appairage direct avec un certificat fourni (mkcert).</param>
-    public static string Pc(string qr, bool guided, PairingOffer offer, int phones, UserSettings settings, string? fingerprint, bool canSet, string? note)
+    public static string Pc(string qr, bool guided, PairingOffer offer, int phones, UserSettings settings, string? fingerprint, bool canSet, bool lost, string? note)
     {
         var first = guided
             ? $"""
@@ -47,9 +47,14 @@ public static class Pages
             <button>{L.T("Oublier tous les téléphones", "Forget all phones")}</button></form>
             """;
         string Option(string value, string text) => $"<option value=\"{value}\"{((settings.Lang ?? "") == value ? " selected" : "")}>{text}</option>";
+        var where = settings.City is not null
+            ? L.T("Efface-la pour suivre la position du PC.", "Clear it to follow the PC’s location.")
+            : !lost
+            ? L.T("Laisse vide : Clicky suit la position du PC.", "Leave it empty: Clicky follows the PC’s location.")
+            : $"{L.T("Windows ne donne pas la position du PC. Écris ta ville, ou", "Windows isn’t sharing the PC’s location. Type your city, or")} <a href=\"ms-settings:privacy-location\">{L.T("active la localisation", "turn on location")}</a>{L.T(", y compris pour les applications de bureau.", ", including for desktop apps.")}";
         var set = !canSet ? "" : $"""
             <div class="card"><h2>{L.T("Réglages", "Settings")}</h2><form method="post" action="/settings">
-            <label for="city">{L.T("Ta ville, pour la météo", "Your city, for the weather")}</label><input id="city" name="city" value="{E(settings.City?.Name)}" maxlength="80" autocomplete="off">
+            <label for="city">{L.T("Ta ville, pour la météo", "Your city, for the weather")}</label><input id="city" name="city" value="{E(settings.City?.Name)}" maxlength="80" autocomplete="off" placeholder="{L.T("Automatique", "Automatic")}" aria-describedby="where"><p class="mu" id="where">{where}</p>
             <label for="lang">{L.T("Langue", "Language")}</label><select id="lang" name="lang">{Option("", L.T("Comme Windows", "Same as Windows"))}{Option("fr", "Français")}{Option("en", "English")}</select><br>
             <button>{L.T("Enregistrer", "Save")}</button></form></div>
             """;

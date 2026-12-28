@@ -41,3 +41,12 @@ describe('référencement', () => {
     expect(read('robots.txt')).toContain(`Sitemap: ${urls[0]!.origin}/sitemap.xml`)
   })
 })
+
+describe('installation', () => {
+  it('les commandes de la page sont celles du README', () => {
+    const readme = readFileSync(resolve(site, '../README.md'), 'utf8').replaceAll('\r\n', '\n')
+    const blocks = [...page('/').querySelectorAll('.path pre')].map((e) => e.textContent!)
+    expect(blocks.length).toBeGreaterThan(0)
+    for (const b of blocks) expect(readme).toContain('```powershell\n' + b.replaceAll('\r\n', '\n') + '\n```')
+  })
+})

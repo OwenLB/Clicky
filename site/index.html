@@ -96,7 +96,19 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
 .desk{border-top:1px solid var(--bd);padding-bottom:0}[data-theme=light] .nuit,[data-theme=dark] .jour{display:none!important}
 .desk .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px clamp(28px,5vw,80px);align-items:end}
 .desk .lead,.moment .lead,.auto .lead{font-size:18px;color:var(--soft)}
-.desk img{display:block;width:100%;height:auto;margin-top:clamp(24px,3vw,44px);clip-path:var(--px)}
+.scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:2000/1080;margin-top:clamp(24px,3vw,44px);clip-path:var(--px);background:#1b1917}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:95% 50%}
+/* les écrans, éteints dans l'image, s'allument ici : le script les projette dans la perspective, leur lumière s'ajoute au rendu */
+.glow{position:absolute;left:0;top:0;width:2000px;height:1080px;transform-origin:0 0;mix-blend-mode:screen;pointer-events:none}
+.glow>*{position:absolute;left:0;top:0;transform-origin:0 0;border:0}
+#mini{width:852px;height:393px;border-radius:55px;background:#000;opacity:0;transition:opacity .7s}.on #mini{opacity:1;pointer-events:auto}
+#face{image-rendering:pixelated;border-radius:8px;opacity:0;transition:opacity .3s .5s}.on #face{opacity:1}
+.caret{width:5px;height:6px;background:#FF7A2F;filter:blur(1.1px);animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}
+.glow .steam{left:1846px;top:648px;width:20px;height:110px;border-radius:50%;background:#FFF1E0;filter:blur(11px);opacity:0;animation:steam 5.4s linear infinite}
+.glow .steam:nth-of-type(3){left:1862px;animation-delay:-1.8s}.glow .steam:nth-of-type(4){left:1853px;animation-delay:-3.6s}
+@keyframes steam{0%{transform:translate(0,34px) scale(.6,.4)}30%{opacity:.26}60%{transform:translate(16px,-40px) scale(1,1)}100%{opacity:0;transform:translate(24px,-120px) scale(1.7,1.2)}}
+.scene:not(.on) i{animation-play-state:paused}
+#toy{position:absolute;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
 
 /* les grands moments : un extrait de l'application à taille lisible, et Clicky debout dessus */
 .moments .in{display:grid;gap:clamp(72px,10vw,136px)}
@@ -181,14 +193,14 @@ nav{gap:0 18px}nav .sm{display:none}
 .hero .phone{margin-inline:-8px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
 .big{display:flex;margin-top:14px}
-.desk img{aspect-ratio:1.2;object-fit:cover;object-position:95% 50%}
+.scene{aspect-ratio:1.2}
 .steps li{width:calc(100% - var(--i)*2.5%)}.home .in{grid-template-columns:minmax(0,1fr)}
 /* les écrans entiers gardent une taille lisible : on les fait glisser */
 .shots{grid-auto-flow:column;grid-auto-columns:620px;overflow-x:auto;margin-inline:-16px;padding:0 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px}.shots figure{scroll-snap-align:start}
 .swipe{display:block;font-size:15px;font-weight:600}
 .path details>div{padding-left:0}.term pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;padding-inline:16px}.term header{padding-left:16px}
 .end .in{justify-content:flex-start}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.key:active{transform:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.key:active{transform:none}.caret,.glow .steam{animation:none}}
 </style>
 </head>
 <body>
@@ -219,8 +231,12 @@ nav{gap:0 18px}nav .sm{display:none}
 
 <section class="desk band"><div class="in">
   <div class="top"><h2>Pose-le à côté du clavier</h2><p class="lead">Ton téléphone garde sous tes yeux ce que ton écran te cache&nbsp;: une demande de Claude, un salon vocal, une carte graphique qui chauffe.</p></div>
-  <img class="nuit" src="img/bureau-nuit.webp" width="2000" height="1080" loading="lazy" alt="Un téléphone sur un support orange, entre un clavier et une petite figurine de Clicky qui tient une tasse. Il affiche une demande de Claude Code ; l’écran du PC est flou derrière.">
-  <img class="jour" src="img/bureau-jour.webp" width="2000" height="1080" loading="lazy" alt="Un téléphone sur un support orange, entre un clavier et une petite figurine de Clicky qui tient une tasse. Il affiche une demande de Claude Code ; l’écran du PC est flou derrière.">
+  <div class="scene" id="scene">
+    <img class="nuit" src="img/bureau-nuit.webp" width="2000" height="1080" loading="lazy" alt="Un téléphone sur un support orange, entre un clavier et une petite figurine de Clicky qui tient une tasse. L’application y tourne ; l’écran du PC est flou derrière.">
+    <img class="jour" src="img/bureau-jour.webp" width="2000" height="1080" loading="lazy" alt="Un téléphone sur un support orange, entre un clavier et une petite figurine de Clicky qui tient une tasse. L’application y tourne ; l’écran du PC est flou derrière.">
+    <div class="glow" id="glow"><i class="caret"></i><i class="steam"></i><i class="steam"></i><i class="steam"></i><canvas id="face" width="61" height="44"></canvas><iframe id="mini" title="L’application Clicky sur le téléphone de la scène, avec des données d’exemple"></iframe></div>
+    <button id="toy" aria-label="Dire bonjour à la figurine Clicky"></button>
+  </div>
 </div></section>
 
 <section class="moments band" id="moments"><div class="in">
@@ -370,6 +386,32 @@ addEventListener('message',e=>{if(e.source!==demo.contentWindow||!e.data?.clicky
 for(const a of document.querySelectorAll('[data-demo]'))a.addEventListener('click',e=>{e.preventDefault();
   demo.contentWindow.postMessage({clicky:a.dataset.demo},'*');
   document.querySelector('.phone').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})});
+// La scène 3D : l'application tourne sur le téléphone, et la figurine fait la tête de Clicky.
+// Coins des écrans dans l'image (tools/rendu/scene.py), puis visages image par image (tools/rendu/visages.py).
+const REPERES={"telephone":[[775.4,274.7],[1526.5,327.6],[1491.5,687.7],[736.9,621.3]],"visage":[[1529.9,566.0],[1761.7,591.6],[1753.9,752.7],[1524.5,725.0]],"ecran":[[-735.8,-1426.1],[2140.2,-1447.0],[2034.0,204.1],[-583.5,126.7]]};
+const VISAGES={"idle":[[0,340],[1,170],[2,170],[1,170],[0,170],[3,170],[0,170]],"think":[[4,260],[5,520],[4,780]],"alert":[[6,90],[7,90],[8,90],[9,90],[10,90],[11,90],[6,360]],"celebrate":[[12,85],[13,85],[14,85],[15,85],[16,85],[17,85],[18,85],[19,85],[20,85],[21,85],[22,85],[23,85]],"sleep":[[24,480],[25,480],[26,480],[25,480]],"mode_home":[[27,340],[28,170],[29,170],[28,170],[27,170],[30,170],[27,170]],"mode_deep":[[31,130],[32,130],[31,130],[32,130],[31,130],[32,130]],"mode_break":[[33,340],[34,170],[35,170],[34,170],[33,170],[36,170],[33,170]],"mode_ready":[[37,340],[38,170],[39,170],[38,170],[37,170],[40,170],[37,170]],"mode_dev":[[41,220],[42,220],[43,220],[44,220],[41,220],[42,220],[43,220],[44,220]],"mode_discord":[[45,110],[46,110],[45,110],[46,110],[3,110],[47,110],[48,110],[49,110]],"mode_mute":[[49,440],[3,110],[49,330]],"mode_deaf":[[49,400],[50,600],[49,200],[3,200],[49,200]],"mode_game":[[51,120],[52,240],[51,120],[53,240],[51,240]],"mode_music":[[54,170],[55,170],[56,170],[55,170],[54,170],[55,170],[56,170],[55,170]],"mode_chill":[[49,400],[50,600],[49,200],[3,200],[49,200]],"mode_pc":[[57,680]]};
+// Projette un rectangle w × h sur quatre coins.
+function project(w,h,[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]){
+  const dx=x0-x1+x2-x3,dy=y0-y1+y2-y3,a=x1-x2,b=x3-x2,c=y1-y2,d=y3-y2,n=a*d-b*c,g=(dx*d-b*dy)/n,k=(a*dy-dx*c)/n;
+  return `matrix3d(${[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+k*x3)/h,(y3-y0+k*y3)/h,0,k/h,0,0,1,0,x0,y0,0,1].join()})`}
+const set=$('scene'),mini=$('mini'),ink=$('face').getContext('2d'),faces=new Image();
+mini.style.transform=project(852,393,REPERES.telephone);$('face').style.transform=project(61,44,REPERES.visage);
+document.querySelector('.caret').style.transform=project(480,270,REPERES.ecran)+' translate(312px,264px)';
+new ResizeObserver(()=>{const w=set.clientWidth,h=set.clientHeight,k=Math.max(w/2000,h/1080),x=(w-2000*k)*.95;
+  $('glow').style.transform=`translate(${x}px,0) scale(${k})`;
+  Object.assign($('toy').style,{left:x+1505*k+'px',top:470*k+'px',width:390*k+'px',height:480*k+'px'})}).observe(set);
+let mood='mode_home',party=0,tick=0,step=0,awake=false;
+function look(){clearTimeout(tick);const name=party?'celebrate':mood,f=VISAGES[name]||VISAGES.mode_home;
+  if(step>=f.length){step=0;if(party)party--;if(!party&&name==='celebrate')return look()}
+  const [n,ms]=f[step];ink.drawImage(faces,n*61,0,61,44,0,0,61,44);
+  // Entre deux clignements, la figurine se tient tranquille ; celles qui jouent ou parlent ne s'arrêtent pas.
+  const rest=step===0&&/home|break|ready|idle|mute|deaf|chill|pc/.test(name)?1200+Math.random()*2600:0;
+  step++;if(awake&&!still)tick=setTimeout(look,ms+rest)}
+function feel(n){if(VISAGES[n]&&n!==mood){mood=n;if(!party){step=0;look()}}}
+$('toy').addEventListener('click',()=>{party=still?0:2;step=0;look()});
+addEventListener('message',e=>{if(e.source===mini.contentWindow&&e.data?.clicky)feel(e.data.sprite)});
+new IntersectionObserver((l,o)=>{if(l.some(e=>e.isIntersecting)){o.disconnect();mini.src='app/index.html';faces.onload=()=>{step=0;look()};faces.src='img/visages.png'}},{rootMargin:'150px 0px'}).observe(set);
+new IntersectionObserver(l=>{awake=l[0].isIntersecting;set.classList.toggle('on',awake);clearTimeout(tick);if(awake&&faces.complete&&faces.naturalWidth)look()},{threshold:.35}).observe(set);
 // AUTO : chaque ligne a sa tenue.
 const steps=[...document.querySelectorAll('.steps button')];
 for(const b of steps)b.addEventListener('click',()=>{for(const x of steps){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)}

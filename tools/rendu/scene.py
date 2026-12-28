@@ -1,25 +1,28 @@
 """La scène 3D de la page de présentation : le téléphone sur son support, le clavier, l'écran du PC et la figurine Clicky.
 
-    python scene.py ecran.png sortie.png [nuit|jour] [largeur] [échantillons]
+    python scene.py sortie.png [nuit|jour] [largeur] [échantillons]
 
-ecran.png : capture de l'application en 852 × 393 (voir README.md).
+L'écran du téléphone et le visage de la figurine sont éteints : la page les allume en HTML, projetés
+dans la perspective. Leurs coins, en pixels de l'image, sont écrits dans reperes.json, à côté de la sortie.
 Une unité = un centimètre, et tout est aux vraies dimensions : c'est la caméra qui se rapproche.
 """
+import json
 import math
 import sys
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 import numpy as np
 from fontTools.ttLib import TTFont
 from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-SCREEN, OUT = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
-THEME = sys.argv[3] if len(sys.argv) > 3 else 'nuit'
-WIDTH = int(sys.argv[4]) if len(sys.argv) > 4 else 2000
-SAMPLES = int(sys.argv[5]) if len(sys.argv) > 5 else 48
+OUT = Path(sys.argv[1]).resolve()
+THEME = sys.argv[2] if len(sys.argv) > 2 else 'nuit'
+WIDTH = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
+SAMPLES = int(sys.argv[4]) if len(sys.argv) > 4 else 48
 RATIO = 0.54
 ORANGE, CREAM = '#FF7A2F', '#F0E8D8'
 C = {
@@ -51,14 +54,13 @@ def mat(color, rough=0.5, metal=0.0, coat=0.0):
     return _mats[key]
 
 
-def lit(path, strength, pixels=False):
+def lit(path, strength):
     """Un écran allumé, sous un verre."""
     m = bpy.data.materials.new(Path(path).name)
     m.use_nodes = True
     n, b = m.node_tree.nodes, m.node_tree.nodes['Principled BSDF']
     t = n.new('ShaderNodeTexImage')
     t.image = bpy.data.images.load(str(path))
-    t.interpolation = 'Closest' if pixels else 'Cubic'
     b.inputs['Base Color'].default_value = (0, 0, 0, 1)
     b.inputs['Roughness'].default_value = 0.22
     b.inputs['Specular IOR Level'].default_value = 0.25
@@ -255,18 +257,13 @@ mid = corner + up * (T / 2 + (PH + 0.5) / 2 + 0.02) + out * (T / 2 + DEPTH + 0.0
 tel = base @ Matrix.Translation((0, *mid)) @ Matrix.Rotation(TH, 4, 'X')
 prism('chassis', rounded(PW + 0.5, PH + 0.5, R + 0.25, 16), -DEPTH, 0, [mat('#6E6A65', 0.28, 0.9)], tel, 0.14, 5)
 panel('verre', PW + 0.26, PH + 0.26, R + 0.13, mat('#000000', 0.12), tel, 0.006)
-panel('app', PW, PH, R, lit(SCREEN, 1.05), tel, 0.012)
+panel('app', PW, PH, R, mat('#000000', 0.22), tel, 0.012)
 k = PW / 852
 panel('ile', 24 * k, 24 * k, 11.99 * k, mat('#101317', 0.15), tel @ Matrix.Translation(((29 - 426) * k, 0, 0)), 0.018)
 for x, w in ((-2.6, 1.0), (-1.2, 1.0)):
     prism('bouton', rounded(w, 0.09, 0.04), -0.52, -0.26, [mat('#6E6A65', 0.28, 0.9)], tel @ Matrix.Translation((x, (PH + 0.5) / 2 + 0.03, 0)))
 
-# ── Clicky, en figurine de 7 cm : son visage est un vrai écran à pixels ───
-px = np.array(Image.open(ROOT / 'firmware/assets/sprites/png/frames/mode_home_0.png').convert('RGBA'))
-face = px[27:71, 34:95, :3].copy()
-face[(face == 64).all(axis=2)] = 0
-face_png = OUT.with_name('visage.png')
-Image.fromarray(face).resize((61 * 12, 44 * 12), 0).save(face_png)
+# ── Clicky, en figurine de 7 cm : son visage est un écran à pixels ────────
 toy = place(15.0, -1.8, 0, -13) @ Matrix.Scale(0.066, 4)  # une unité = un pixel du dessin
 
 
@@ -281,7 +278,7 @@ SHELL, SKIRT = CREAM, '#2B2826'
 box('tete', 78, 58, 50, 15, SHELL, 0, 0, 76, depth_r=7)
 box('cadre', 68, 49, 4, 11, '#4A4642', 0, -24.6, 76, depth_r=1.6)
 visage = toy @ Matrix.Translation((0, -26.9, 76.5)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
-panel('vitre', 61, 44, 8, lit(face_png, 1.0, True), visage)
+panel('vitre', 61, 44, 8, mat('#000000', 0.22), visage)
 jupe = []
 for z, w, d, r in ((17, 90, 56, 12), (18, 94, 60, 14), (21, 95, 61, 14.5), (34, 86, 53, 14), (48, 74, 44, 13)):
     jupe.append([(x, y, z) for x, y in rounded(w, d, r, 10)])
@@ -350,11 +347,29 @@ cam.dof.use_dof = True
 cam.dof.focus_distance = (tel.translation - eye.location).length
 cam.dof.aperture_fstop = 0.05
 
+
+
+def corners(m, w, h, z=0.0):
+    """Haut gauche, haut droite, bas droite, bas gauche, en pixels."""
+    pts = []
+    for x, y in ((-w / 2, h / 2), (w / 2, h / 2), (w / 2, -h / 2), (-w / 2, -h / 2)):
+        q = world_to_camera_view(scene, eye, m @ Vector((x, y, z)))
+        pts.append([round(q.x * WIDTH, 1), round((1 - q.y) * round(WIDTH * RATIO), 1)])
+    return pts
+
+
 r = scene.render
 r.engine = 'CYCLES'
 r.resolution_x, r.resolution_y = WIDTH, round(WIDTH * RATIO)
 r.image_settings.file_format, r.image_settings.color_mode = 'PNG', 'RGB'
 r.filepath = str(OUT)
+bpy.context.view_layer.update()
+OUT.with_name('reperes.json').write_text(json.dumps({
+    'telephone': corners(tel, PW, PH, 0.012),
+    'visage': corners(visage, 61, 44),
+    'tasse': corners(tasse @ Matrix.Translation((0, 0, 19.4)), 18, 18),
+    'ecran': corners(mon @ Matrix.Translation((0, 0.3, 0)), 60, 33.8, 0.02),
+}))
 scene.view_settings.view_transform = 'Standard'
 scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.device = SAMPLES, True, 'CPU'
 scene.cycles.max_bounces = 6

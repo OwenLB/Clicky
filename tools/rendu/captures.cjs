@@ -55,12 +55,5 @@ const PARTS = {
     await p.locator('.scr').screenshot({ path: `${out}/extrait-${id.split('/')[0]}.png` })
     await p.close()
   }))
-  // L'écran du téléphone, dans la scène 3D.
-  const p = await b.newPage({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 2.5 })
-  await p.goto(`${base}/app/index.html`)
-  await p.waitForTimeout(800)
-  await p.evaluate(() => postMessage({ clicky: 'dev/perm' }, '*'))
-  await p.waitForTimeout(1200)
-  await p.screenshot({ path: `${out}/telephone.png` })
   await b.close()
 })()

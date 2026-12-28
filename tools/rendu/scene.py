@@ -275,7 +275,7 @@ def box(name, w, h, d, r, color, x, y, z, rough=0.4, depth_r=None):
 
 
 SHELL, SKIRT = CREAM, '#2B2826'
-box('tete', 78, 58, 50, 15, SHELL, 0, 0, 76, depth_r=7)
+box('tete', 78, 58, 50, 15, SKIRT, 0, 0, 76, 0.55, depth_r=7)
 box('cadre', 68, 49, 4, 11, '#4A4642', 0, -24.6, 76, depth_r=1.6)
 visage = toy @ Matrix.Translation((0, -26.9, 76.5)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
 panel('vitre', 61, 44, 8, mat('#000000', 0.22), visage)

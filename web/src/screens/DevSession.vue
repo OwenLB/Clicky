@@ -13,6 +13,13 @@ const minutes = computed(() => (c.value ? Math.max(0, Math.round((now.value / 10
 // En direct : l'action en cours, ou la dernière faite pendant que Claude réfléchit.
 const STATES = { idle: 'en attente', thinking: 'réfléchit', tool: 'en cours', waiting: 'attend ton accord', done: 'terminé', error: 'erreur' }
 const actions = computed(() => (c.value?.history ?? []).filter((h) => h.text !== 'Nouvelle demande' && h.text !== 'Terminé'))
+// Réponses pas encore vues : la plus récente prend la place de l'action en cours.
+const done = computed(() => dev.value.done?.[0])
+const others = computed(() => (dev.value.done ?? []).slice(1).map((d) => d.project))
+const ago = computed(() => {
+  const min = Math.floor((now.value / 1000 - (done.value?.at ?? 0)) / 60)
+  return min < 1 ? "à l'instant" : min < 60 ? `il y a ${min} min` : `il y a ${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`
+})
 // « Nouvelle demande » avant toute action : rien à montrer de la demande précédente.
 const fresh = computed(() => c.value?.history[0]?.text === 'Nouvelle demande')
 const headline = computed(() => (fresh.value ? 'Réfléchit…' : (actions.value[0]?.text ?? c.value?.action ?? '—')))
@@ -46,8 +53,13 @@ const filesFrom = computed(() => Math.min(model.snapshot!.view.sel, Math.max(0, 
 
 <template>
   <div class="pc card" style="left:210px;top:60px;width:566px;height:162px">
-    <template v-if="c">
-      <div class="lbl"><span>{{ c.project }} · <span class="or">{{ STATES[c.state] }}</span></span><span class="num">{{ minutes }} min · {{ c.actions }} actions</span></div>
+    <template v-if="done">
+      <div class="lbl"><span class="one">{{ done.project }} · <span class="or">{{ done.error ? "s'est arrêté sur une erreur" : 'a fini' }}</span></span><span class="num">{{ ago }}</span></div>
+      <div class="reply" :class="{ short: others.length }">{{ done.text ?? 'Réponse prête dans le terminal.' }}</div>
+      <div v-if="others.length" class="mu past one">A fini aussi : {{ others.join(', ') }}</div>
+    </template>
+    <template v-else-if="c">
+      <div class="lbl"><span>{{ c.project }} · <span class="or">{{ c.state === 'waiting' && model.snapshot!.ask ? 'attend ta réponse' : STATES[c.state] }}</span></span><span class="num">{{ minutes }} min · {{ c.actions }} actions</span></div>
       <div class="live">{{ headline }}</div>
       <div v-for="h in recent" :key="h.ts + h.text" class="mu past one">✓ {{ h.text }}</div>
     </template>
@@ -78,6 +90,8 @@ const filesFrom = computed(() => Math.min(model.snapshot!.view.sel, Math.max(0, 
 <style scoped>
 .seg div.on { background: var(--c); box-shadow: 0 0 6px var(--c); }
 .live { font-size: 28px; font-weight: 700; line-height: 32px; margin: 2px 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.reply { font-size: 17px; font-weight: 500; line-height: 23px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.reply.short { -webkit-line-clamp: 4; margin-bottom: 3px; }
 .past { font-size: 12.5px; line-height: 17px; }
 .kv { display: flex; justify-content: space-between; font-size: 12px; line-height: 15px; gap: 8px; }
 .seg.small div { height: 6px; }

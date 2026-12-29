@@ -40,12 +40,19 @@ public static class Endpoints
         });
         // Bloquant : la réponse part quand l'écran a tranché. Corps vide = aucune décision, le terminal reprend la main.
         hooks.MapPost("/permission", async (JsonElement body, DevModule dev, HttpContext http) =>
-            await dev.RequestPermissionAsync(body, http.RequestAborted) switch
+        {
+            // Claude Code fait passer les questions de Claude par le même hook : on y répond, on ne les « autorise » pas.
+            if (body.Get("tool_name").Str() == Question.ToolName)
+                return await dev.AskAsync(body, http.RequestAborted) is { } updatedInput
+                    ? Results.Json(PermissionOutput(new { behavior = "allow", updatedInput }))
+                    : Results.Ok();
+            return await dev.RequestPermissionAsync(body, http.RequestAborted) switch
             {
                 Decision.Allow => Results.Json(PermissionOutput(new { behavior = "allow" })),
                 Decision.Deny => Results.Json(PermissionOutput(new { behavior = "deny", message = "Refusé depuis Clicky." })),
                 _ => Results.Ok(),
-            });
+            };
+        });
 
         // Vérifie le jeton et la connexion.
         hooks.MapMethods("/ping", ["GET", "POST"], () => Results.Json(new { ok = true }));

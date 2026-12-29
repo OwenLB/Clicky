@@ -16,6 +16,7 @@ public sealed class Navigator
     private int _sel;
     private IReadOnlyList<Chip> _chips = [];
     private readonly Dictionary<(Mode, string, int), string> _labels = new();
+    private readonly HashSet<(Mode, string)> _cards = [];
 
     /// <summary>Appelé après chaque changement, avec la vue et les touches à jour.</summary>
     public event Action<View, Keys>? Changed;
@@ -34,6 +35,13 @@ public sealed class Navigator
             if (_chips.SequenceEqual(chips)) return;
         Apply(() => _chips = chips);
     }
+
+    /// <summary>Une demande arrive ou disparaît : sa carte entre dans le carrousel ou en sort.</summary>
+    public void SetCard(Mode mode, string screen, bool present) => Apply(() =>
+    {
+        if (present) _cards.Add((mode, screen));
+        else _cards.Remove((mode, screen));
+    });
 
     /// <summary>Remplace le libellé d'une touche sur un écran (« Pause » devient « Reprendre »). Null rétablit le libellé d'origine.</summary>
     public void SetLabel(Mode mode, string screen, int keyIndex, string? label)
@@ -62,7 +70,9 @@ public sealed class Navigator
                 return;
             }
             var n = ScreenCatalog.All.Count;
-            _index = ((_index + delta) % n + n) % n;
+            for (var left = Math.Abs(delta); left > 0; left--)
+                do _index = (_index + Math.Sign(delta) + n) % n;
+                while (!Reachable(ScreenCatalog.All[_index]));
             _sel = 0;
         });
     }
@@ -83,6 +93,8 @@ public sealed class Navigator
             _sel = 0;
         });
     }
+
+    private bool Reachable(ScreenDef s) => !s.Card || _cards.Contains((s.Mode, s.Id));
 
     private int ClampSel(int sel)
     {
@@ -114,9 +126,10 @@ public sealed class Navigator
     {
         var s = ScreenCatalog.All[_index];
         var chips = _auto && !_locked ? [new Chip("Auto"), .. _chips] : _chips;
+        var siblings = ScreenCatalog.All.Where(o => o.Mode == s.Mode && (o == s || Reachable(o))).ToList();
         var view = new View(
             s.Mode, s.Id, ScreenCatalog.ModeNames[s.Mode], s.Title,
-            ScreenCatalog.IndexIn(s), ScreenCatalog.CountIn(s.Mode),
+            siblings.IndexOf(s), siblings.Count,
             _auto, _locked, _sel, chips);
         var labels = s.Keys.Select((l, i) => _labels.GetValueOrDefault((s.Mode, s.Id, i), l)).ToArray();
         return (view, new Keys(labels, s.Primary, s.Hold));

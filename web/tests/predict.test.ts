@@ -50,6 +50,16 @@ describe("changement d'écran affiché d'avance", () => {
     expect(shown()).toBe('home/main')
   })
 
+  it('le balayage saute les cartes sans demande, et s\'y arrête quand il y en a une', () => {
+    says('dev', 'session')
+    predict({ t: 'enc', d: { delta: 1, hold: false } })
+    expect(shown()).toBe('discord/voice')
+    receive({ t: 'snapshot', d: { ...example, view: view('dev', 'session'), perm: null, ask: { id: 'q', project: 'p', question: '?', options: [{ label: 'a' }], i: 0, n: 1, expires: 0, q: 1 } } })
+    predict({ t: 'enc', d: { delta: 1, hold: false } })
+    expect(shown()).toBe('dev/ask')
+    expect(model.snapshot!.view).toMatchObject({ i: 1, n: 2 })
+  })
+
   it('deux gestes rapides : la réponse au premier ne ramène pas en arrière', () => {
     goTo('music', 'now')
     goTo('pc', 'overview')

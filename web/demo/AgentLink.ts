@@ -2,7 +2,7 @@
 // L'application est la vraie, sans une ligne changée ; seul l'agent est joué ici, avec des données inventées.
 // Le ► de l'agent devient ▶, son allure sur l'iPhone (la police de Windows le déforme).
 // Libellés, puces et règles de Clicky : repris de agent/State/ScreenCatalog.cs et des modules.
-import { SCREENS, type ClientMessage, type Message, type Mode, type Perm, type Snapshot } from '../src/protocol/messages'
+import { SCREENS, screensOf, type Ask, type ClientMessage, type Message, type Mode, type Perm, type Snapshot } from '../src/protocol/messages'
 import { outfitFor, spriteFor } from '../src/sprites'
 import type { LinkOptions, LinkStatus } from '../src/link/AgentLink'
 export type { LinkStatus }
@@ -17,6 +17,7 @@ const CATALOG: Record<ScreenId, [title: string, keys: string[], primary: number,
   'deep/timer': ['Minuteur', ['▌▌ Pause', '+5 min', '▶︎▶︎ Passer', '■ Stop'], 1, 'Durée ± 1 min'],
   'dev/session': ['Session', ['—', '—', 'Silence', '—'], 0, 'Fichier ▲▼'],
   'dev/perm': ['Autorisation', ['✓ Autoriser', '✕ Refuser', 'Détail', '↗ Terminal'], 1, 'Commande ▲▼'],
+  'dev/ask': ['Question', ['—', '—', '—', '↗ Terminal'], 0, '—'],
   'discord/voice': ['Vocal', ['Micro', 'Sourdine', 'Rejoindre', 'Quitter'], 0, 'Défiler ▲▼'],
   'discord/sounds': ['Soundboard', ['Son 1', 'Son 2', 'Son 3', 'Son 4'], 0, 'Page ▲▼'],
   'game/match': ['Partie', ['Clip', '—', '—', '—'], 1, '—'],
@@ -26,7 +27,7 @@ const CATALOG: Record<ScreenId, [title: string, keys: string[], primary: number,
 }
 const ALL = (Object.keys(SCREENS) as Mode[]).flatMap((m) => SCREENS[m].map((s): ScreenId => `${m}/${s}`))
 /** Ce que montre l'AUTO de la démo, tour à tour. */
-const TOUR: ScreenId[] = ['home/main', 'dev/session', 'dev/perm', 'discord/voice', 'music/now', 'game/match', 'deep/timer', 'pc/overview']
+const TOUR: ScreenId[] = ['home/main', 'dev/session', 'dev/perm', 'dev/ask', 'discord/voice', 'music/now', 'game/match', 'deep/timer', 'pc/overview']
 const TOUR_S = 7, HANDS_OFF_S = 30
 
 const SOUNDS = ['Applaudissements', 'Trombone triste', 'Klaxon', 'Roulement', 'Buzzer', 'Grillons', 'Tada', 'Oh non']
@@ -40,6 +41,16 @@ const ASKS = [
   { tool: 'Bash', summary: 'Installer la validation des messages', risk: 'mid', impact: ['Installe des paquets (réseau)'], cmd: 'npm install zod' },
   { tool: 'Bash', summary: 'Supprimer l\'ancien build', risk: 'high', impact: ['Peut supprimer des fichiers'], cmd: 'rm -rf dist' },
 ] as const
+/** Les questions de Claude, et ce qu'il répond une fois le travail fini. */
+const QUESTIONS = [
+  { header: 'Stockage', question: 'Où enregistrer les réglages ?', options: [
+    { label: 'Fichier local', desc: 'Simple, reste sur ce PC' }, { label: 'SQLite', desc: 'Mieux si la liste grandit' }, { label: 'Navigateur', desc: 'Rien à installer, mais effaçable' }],
+    reply: 'C\'est en place : les réglages sont enregistrés et relus au démarrage. Les 116 tests passent. Il reste à choisir le nom du fichier.' },
+  { header: 'Style', question: 'Quel style pour le nouveau bouton ?', options: [
+    { label: 'Plein orange', desc: 'Le plus visible' }, { label: 'Contour', desc: 'Plus discret, comme les autres' }],
+    reply: 'Le bouton est ajouté sur les trois écrans, avec son état appuyé. J\'ai aussi retiré l\'ancien style, qui ne servait plus.' },
+]
+const isCard = (id: string) => id === 'dev/perm' || id === 'dev/ask'
 
 /** Une pochette en gros pixels, dessinée sur place. */
 function cover(n: number): string {
@@ -79,6 +90,9 @@ export class AgentLink {
   private beat = 0
   private asked = 0
   private nextAsk = Infinity
+  private questioned = 0
+  private finishAt = Infinity
+  private seen = false
   private party = 0
   private clip = 0
   private soundEnd = 0
@@ -89,11 +103,13 @@ export class AgentLink {
   private gpu: number[] = []
   /** Un écran seul (#dev/perm) : ni tour automatique, ni changement de module. */
   private only: ScreenId | null
+  private readonly first: string
   private readonly still: boolean
 
   constructor(private readonly o: LinkOptions) {
     const hash = decodeURIComponent(location.hash.slice(1)) as ScreenId
     this.only = hash in CATALOG ? hash : null
+    this.first = this.only ?? ''
     this.still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
   }
 
@@ -102,7 +118,7 @@ export class AgentLink {
     this.shownAt = secs()
     for (let i = 0; i < 600; i++) this.sample(i)
     this.s = this.initial()
-    if (this.only === 'dev/perm') this.ask()
+    if (isCard(this.at)) this.raise(this.at)
     this.refresh()
     this.o.onStatus('online')
     this.emit({ t: 'snapshot', d: this.s })
@@ -121,19 +137,22 @@ export class AgentLink {
     const [mode, screen] = String((e.data as { clicky?: string } | null)?.clicky).split('/') as [Mode, string?]
     if (e.source !== parent || !Object.hasOwn(SCREENS, mode)) return
     if (this.only) {
-      this.s.perm = null // la demande en attente ne suit pas sur les autres modules
+      this.s.perm = this.s.ask = null // la demande en attente ne suit pas sur les autres modules
       this.nextAsk = Infinity
       this.s.power = { on: true }
     }
+    // « dev/done » n'est pas un écran : Claude finit pendant que la musique joue.
+    if (screen === 'done') { this.close(); this.finish(); return this.show('music/now') }
     this.send({ t: 'goto', d: { mode, screen: screen ?? SCREENS[mode][0]! } })
   }
 
   send(m: ClientMessage): void {
     this.touched = secs()
     const s = this.s
+    const before = this.at
     switch (m.t) {
       case 'goto':
-        if (m.d.screen === 'perm' && !s.perm) this.ask()
+        this.raise(`${m.d.mode}/${m.d.screen}`)
         this.show(`${m.d.mode}/${m.d.screen}`)
         if (this.only) this.only = this.at
         break
@@ -144,16 +163,21 @@ export class AgentLink {
       case 'perm.answer':
         if (s.perm?.id === m.d.id) this.answer(m.d.decision === 'allow')
         break
+      case 'ask.answer':
+        if (s.ask?.id === m.d.id && s.ask.options[m.d.n - 1]) this.choose(s.ask.options[m.d.n - 1]!.label)
+        break
       case 'media.seek': if (s.media) s.media.pos = m.d.pos; break
       case 'media.source': this.play(m.d.i === 1 ? 2 : 0); break
     }
+    if (s.dev.done) this.seen ||= before === 'dev/session' || this.at === 'dev/session'
+    this.leave()
     this.push()
   }
 
   // ── Navigation ───────────────────────────────────────────────────────────
   private show(id: ScreenId): void {
     if (!(id in CATALOG)) return
-    if (id === 'dev/perm' && this.at !== id) this.back = this.at
+    if (isCard(id) && !isCard(this.at)) this.back = this.at
     this.at = id
     this.sel = 0
     this.shownAt = secs()
@@ -163,7 +187,7 @@ export class AgentLink {
     const s = this.s
     if (!hold) {
       if (this.only) return
-      const seen = ALL.filter((x) => x !== 'dev/perm' || s.perm)
+      const seen = ALL.filter((x) => { const [mode, screen] = x.split('/') as [Mode, string]; return screensOf(mode, s).includes(screen) || x === this.at })
       this.show(seen[(seen.indexOf(this.at) + delta + seen.length * 9) % seen.length]!)
     } else if (this.at === 'discord/sounds') this.page(s.sounds.page + delta)
     else if (this.at === 'deep/timer') {
@@ -200,6 +224,7 @@ export class AgentLink {
         break
       case 'dev':
         if (this.at === 'dev/session') { if (n === 3) this.silent = !this.silent }
+        else if (this.at === 'dev/ask') { if (n === 4 && s.ask) this.close() }
         else if (s.perm && n === 3) s.perm.open = s.perm.open ? null : true
         else if (s.perm && n === 4) this.close()
         break
@@ -263,9 +288,56 @@ export class AgentLink {
   private ask(): void {
     const a = ASKS[this.asked % ASKS.length]!
     this.s.perm = { id: `p${++this.asked}`, project: 'mon-projet', ...a, impact: [...a.impact], expires: secs() + 600, q: 1, accepted: this.accepted.slice(-3) } as Perm
-    this.s.dev.current!.state = 'waiting'
-    this.s.dev.sessions[0]!.state = 'waiting'
-    this.nextAsk = Infinity
+    this.state('waiting')
+    this.s.dev.done = null
+    this.finishAt = this.nextAsk = Infinity
+  }
+
+  /** Une carte n'existe que le temps d'une demande : l'ouvrir en crée une. */
+  private raise(id: string): void {
+    if (id === 'dev/perm' && !this.s.perm) { this.s.ask = null; this.ask() }
+    if (id === 'dev/ask' && !this.s.ask) { this.s.perm = null; this.question() }
+  }
+
+  private question(): void {
+    const { reply: _, ...q } = QUESTIONS[this.questioned++ % QUESTIONS.length]!
+    this.s.ask = { id: `q${this.questioned}`, project: 'mon-projet', ...q, i: 0, n: 1, expires: secs() + 600, q: 1 } satisfies Ask
+    this.state('waiting')
+    this.s.dev.done = null
+    this.finishAt = this.nextAsk = Infinity
+  }
+
+  private choose(label: string): void {
+    this.act(`Ta réponse : ${label}`)
+    this.close()
+    this.finishAt = secs() + 5
+  }
+
+  /** Claude a fini : la réponse attend d'être vue. */
+  private finish(): void {
+    this.finishAt = Infinity
+    this.nextAsk = secs() + 12
+    this.seen = false
+    this.party = secs() + 3
+    this.state('done')
+    this.s.dev.done = [{ project: 'mon-projet', at: secs(), text: QUESTIONS[(this.questioned + QUESTIONS.length - 1) % QUESTIONS.length]!.reply }]
+  }
+
+  /** Vue, puis quittée : elle s'efface, et Claude reprend autre chose. */
+  private leave(): void {
+    if (!this.s.dev.done || !this.seen || this.at.startsWith('dev/')) return
+    this.resumeWork()
+  }
+
+  private resumeWork(): void {
+    this.s.dev.done = null
+    this.seen = false
+    this.state('tool')
+  }
+
+  private state(state: 'tool' | 'waiting' | 'done'): void {
+    this.s.dev.current!.state = state
+    this.s.dev.sessions[0]!.state = state
   }
 
   private answer(allow: boolean): void {
@@ -280,11 +352,10 @@ export class AgentLink {
   }
 
   private close(): void {
-    this.s.perm = null
-    this.s.dev.current!.state = 'tool'
-    this.s.dev.sessions[0]!.state = 'tool'
+    this.s.perm = this.s.ask = null
+    this.state('tool')
     this.nextAsk = secs() + 6
-    if (this.at === 'dev/perm') this.show(this.only ? 'dev/session' : this.back)
+    if (isCard(this.at)) this.show(this.only ? 'dev/session' : this.back)
   }
 
   private act(text: string): void {
@@ -325,12 +396,17 @@ export class AgentLink {
 
     this.sample(600 + this.beat)
     if (s.hw.rec != null) s.hw.rec++
-    if (!s.perm && this.beat % 9 === 0) this.act(['Lire store.ts', 'Modifier Header.vue', 'npm run typecheck', 'Chercher « swipe »'][(this.beat / 9) % 4]!)
+    if (now >= this.finishAt) this.finish()
+    if (!s.perm && !s.ask && !s.dev.done && this.beat % 9 === 0) this.act(['Lire store.ts', 'Modifier Header.vue', 'npm run typecheck', 'Chercher « swipe »'][(this.beat / 9) % 4]!)
 
-    if (this.only) { if (!s.perm && now >= this.nextAsk) { this.ask(); this.show('dev/perm') } }
+    if (this.only) { if (isCard(this.first) && !s.perm && !s.ask && now >= this.nextAsk && this.finishAt === Infinity) { this.raise(this.first); this.show(this.first as ScreenId) } }
     else if (!this.locked && !this.still && s.power.on && now - this.touched > HANDS_OFF_S && now - this.shownAt >= TOUR_S) {
       const next = TOUR[(TOUR.indexOf(this.at) + 1) % TOUR.length]!
-      if (next === 'dev/perm') { if (!s.perm) this.ask() } else s.perm = null
+      // Le tour raconte une histoire : Claude demande, pose sa question, finit, puis repart au tour suivant.
+      if (this.at === 'dev/ask' && s.ask) { s.ask = null; this.finish() }
+      if (next === 'home/main' && s.dev.done) this.resumeWork()
+      if (isCard(next)) this.raise(next)
+      else if (s.perm) { s.perm = null; this.state('tool') }
       this.show(next)
     }
     this.push()
@@ -363,10 +439,14 @@ export class AgentLink {
       }
     }
     if (mode === 'dev') {
-      chips.push(s.perm ? { text: 'Claude attend ton OK', accent: true, pulse: true } : { text: 'Claude travaille', pulse: true }, { text: 'Opus' })
+      if (s.perm || s.ask) chips.push({ text: s.ask ? 'Question de Claude' : 'Claude attend ton OK', accent: true, pulse: true })
+      else if (!s.dev.done) chips.push({ text: 'Claude travaille', pulse: true })
+      chips.push({ text: 'Opus' })
       if (screen === 'session' && this.silent) labels[2] = 'Réactiver'
       s.dev.silent = this.silent
     }
+    else if (s.dev.done) chips.push({ text: 'Claude a fini', accent: true, go: { mode: 'dev', screen: 'session' } })
+    if (s.ask && screen === 'ask') s.ask.options.forEach((o, i) => (labels[i] = o.label.length > 14 ? o.label.slice(0, 13) + '…' : o.label))
     if (this.at === 'discord/voice') {
       if (s.discord!.mute) labels[0] = 'Réactiver micro'
       if (s.discord!.deaf) labels[1] = 'Réactiver son'
@@ -388,13 +468,14 @@ export class AgentLink {
     s.hw.cpuHist = series(this.cpu)
     s.hw.gpuHist = series(this.gpu)
 
-    s.view = { mode, screen, name: NAMES[mode], title, i: SCREENS[mode].indexOf(screen), n: SCREENS[mode].length, auto: true, locked: this.locked, sel: this.sel, chips }
+    const dots = SCREENS[mode].filter((x) => x === screen || screensOf(mode, s).includes(x))
+    s.view = { mode, screen, name: NAMES[mode], title, i: dots.indexOf(screen), n: dots.length, auto: true, locked: this.locked, sel: this.sel, chips }
     s.keys = { labels, primary, hold }
     s.mascot = !s.power.on ? { anim: 'sleep', bar: 'off' }
-      : s.perm ? { anim: 'alert', bar: 'orangePulse' }
+      : s.perm || s.ask ? { anim: 'alert', bar: 'orangePulse' }
       : now < this.party ? { anim: 'celebrate', bar: 'greenFlash' }
-      : mode === 'dev' ? { anim: 'think', bar: 'white' }
-      : { anim: 'mode', bar: 'white' }
+      : mode === 'dev' && !s.dev.done ? { anim: 'think', bar: 'white' }
+      : { anim: 'mode', bar: s.dev.done ? 'off' : 'white' }
   }
 
   private push(): void {
@@ -449,6 +530,7 @@ export class AgentLink {
         },
       },
       perm: null,
+      ask: null,
     }
   }
 }

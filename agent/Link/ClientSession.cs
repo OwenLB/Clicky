@@ -31,7 +31,7 @@ public sealed class ClientSession(
     ILinkChannel channel, BuddyState state, InputRouter input, LinkAuth auth, LinkTimings timings, ILogger log)
 {
     // Ces messages partent tout de suite ; les autres sont regroupés (le dernier de chaque type gagne).
-    private static readonly HashSet<string> Urgent = ["perm", "err"];
+    private static readonly HashSet<string> Urgent = ["perm", "ask", "err"];
 
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private readonly SemaphoreSlim _signal = new(0);

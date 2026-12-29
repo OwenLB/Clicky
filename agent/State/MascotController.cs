@@ -44,6 +44,8 @@ public sealed class MascotController(BuddyState state, TimeProvider? clock = nul
         }
     }
 
+    public bool Sleeping { get { lock (_gate) return _sleeping; } }
+
     public void Sleep()
     {
         lock (_gate)

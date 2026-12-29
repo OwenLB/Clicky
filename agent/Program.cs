@@ -74,6 +74,8 @@ else
 builder.Services.AddSingleton<IHotkey>(_ => new KeyboardHotkey(options.ClipKeys));
 builder.Services.AddHostedService<GameModule>();
 builder.Services.AddHostedService<AutoModule>();
+builder.Services.AddSingleton<IPresence>(_ => OperatingSystem.IsWindows() ? new WindowsPresence() : new NoPresence());
+builder.Services.AddHostedService<PresenceModule>();
 builder.Services.AddHostedService<TimeBroadcaster>();
 builder.Services.AddHostedService<FocusModule>();
 builder.Services.AddSingleton<DevModule>();

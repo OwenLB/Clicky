@@ -2,9 +2,9 @@
 // La barre de navigation du téléphone : un toucher par module (retoucher le module affiché passe à son écran suivant),
 // et le verrou, qui fige l'écran contre le mode AUTO.
 import { computed } from 'vue'
-import { SCREENS, type Mode, type View } from '../protocol/messages'
+import { screensOf, type Mode, type View } from '../protocol/messages'
 
-const props = defineProps<{ view?: View; perm: boolean }>()
+const props = defineProps<{ view?: View; perm: boolean; ask?: boolean }>()
 const emit = defineEmits<{ go: [mode: Mode, screen: string]; lock: [] }>()
 
 const MODES: { mode: Mode; label: string; path: string }[] = [
@@ -20,8 +20,7 @@ const MODES: { mode: Mode; label: string; path: string }[] = [
 const locked = computed(() => props.view?.locked ?? false)
 
 function open(mode: Mode) {
-  // « Autorisation » n'a rien à montrer sans demande en attente.
-  const screens = SCREENS[mode].filter((s) => s !== 'perm' || props.perm)
+  const screens = screensOf(mode, props)
   const current = props.view?.mode === mode ? screens.indexOf(props.view.screen) : -1
   emit('go', mode, screens[(current + 1) % screens.length]!)
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Clicky.Agent.Contracts;
 
 namespace Clicky.Agent.Modules.Dev;
@@ -7,7 +8,10 @@ namespace Clicky.Agent.Modules.Dev;
 public sealed class SessionTracker(TimeProvider clock)
 {
     private static readonly TimeSpan Forget = TimeSpan.FromHours(2);
+    // Une réponse pas encore vue garde sa session plus longtemps : le temps d'une vraie absence.
+    private static readonly TimeSpan ForgetUnseen = TimeSpan.FromHours(12);
     private const int HistoryMax = 30;
+    private const int DoneTextMax = 320;
 
     private sealed class Session
     {
@@ -23,6 +27,7 @@ public sealed class SessionTracker(TimeProvider clock)
         public readonly List<DevEntry> History = [];
         public readonly Dictionary<string, DevFile> Files = new();
         public IReadOnlyList<DevStep> Plan = [];
+        public DevDone? Done;
         // Barre de statut
         public int? Ctx, Add, Del;
         public long? CtxTok, CtxMax, CtxRead, CacheUntil;
@@ -56,6 +61,8 @@ public sealed class SessionTracker(TimeProvider clock)
         }
         var s = Touch(input, id);
         s.Active = s.Seen;
+        // Nouvelle demande, ou Claude reprend tout seul : la réponse d'avant n'attend plus d'être vue.
+        if (name is "UserPromptSubmit" or "PreToolUse") s.Done = null;
         switch (name)
         {
             case "UserPromptSubmit":
@@ -85,15 +92,25 @@ public sealed class SessionTracker(TimeProvider clock)
             case "Stop":
                 s.State = SessionState.Done;
                 s.Tool = null;
+                s.Done = new DevDone(s.Project, clock.GetUtcNow().ToUnixTimeSeconds(), Plain(input.Get("last_assistant_message").Str()));
                 Log(s, "Terminé");
                 return true;
             case "StopFailure":
                 s.State = SessionState.Error;
                 s.Tool = null;
-                Log(s, "Erreur : " + Json.Cut(input.Get("error").Str() ?? "inconnue", 60));
+                var error = input.Get("error").Str() ?? "inconnue";
+                s.Done = new DevDone(s.Project, clock.GetUtcNow().ToUnixTimeSeconds(), Json.Cut(error, DoneTextMax), Error: true);
+                Log(s, "Erreur : " + Json.Cut(error, 60));
                 break;
         }
         return false;
+    }
+
+    public bool Unseen => _sessions.Values.Any(s => s.Done is not null);
+
+    public void MarkSeen()
+    {
+        foreach (var s in _sessions.Values) s.Done = null;
     }
 
     public void SetWaiting(JsonElement input, bool waiting)
@@ -132,8 +149,8 @@ public sealed class SessionTracker(TimeProvider clock)
 
     public Contracts.Dev Snapshot(bool silent)
     {
-        var limit = clock.GetUtcNow() - Forget;
-        foreach (var old in _sessions.Values.Where(s => s.Seen < limit).ToList()) _sessions.Remove(old.Id);
+        var now = clock.GetUtcNow();
+        foreach (var old in _sessions.Values.Where(s => now - s.Seen > (s.Done is null ? Forget : ForgetUnseen)).ToList()) _sessions.Remove(old.Id);
 
         var ordered = _sessions.Values
             .OrderByDescending(s => s.State == SessionState.Waiting)
@@ -145,10 +162,12 @@ public sealed class SessionTracker(TimeProvider clock)
             c.Project, c.State, c.Since, c.Actions,
             c.History.AsEnumerable().Reverse().ToList(), c.Files.Values.ToList(), c.Plan.ToList(), c.Action);
 
+        var done = _sessions.Values.Select(s => s.Done).OfType<DevDone>().OrderByDescending(d => d.At).ToList();
+
         return new Contracts.Dev(
             ordered.Select(s => new DevSession(s.Id, s.Project, s.State, s.Tool)).ToList(),
             c?.Ctx, _r5, _r7, c?.Model, c?.Add, c?.Del, current, silent ? true : null,
-            c?.CtxTok, c?.CtxMax, c?.CtxRead, c?.CacheUntil);
+            c?.CtxTok, c?.CtxMax, c?.CtxRead, c?.CacheUntil, done.Count > 0 ? done : null);
     }
 
     /// <summary>
@@ -177,8 +196,21 @@ public sealed class SessionTracker(TimeProvider clock)
             "Grep" or "Glob" => "Cherche dans le code",
             "WebFetch" or "WebSearch" => "Cherche sur le web",
             "TodoWrite" => "Met à jour le plan",
+            "AskUserQuestion" => "Te pose une question",
             _ => tool,
         }, 80);
+    }
+
+    /// <summary>Le début d'une réponse, sans sa mise en forme Markdown, sur une ligne.</summary>
+    public static string? Plain(string? markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown)) return null;
+        var text = Regex.Replace(markdown, @"```.*?(```|\z)", " ", RegexOptions.Singleline);
+        text = Regex.Replace(text, @"!?\[([^\]]*)\]\([^)]*\)", "$1");
+        text = Regex.Replace(text, @"^\s*(#{1,6}|>|[-*+])\s+", "", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"\*\*|`", "");
+        text = Regex.Replace(text, @"\s+", " ").Trim();
+        return text.Length == 0 ? null : Json.Cut(text, DoneTextMax);
     }
 
     private void Log(Session s, string text)

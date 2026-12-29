@@ -21,7 +21,7 @@ Pose ton téléphone à côté du clavier : Clicky montre ce qui compte en ce mo
 | --- | --- |
 | **HOME** | Heure, date et météo |
 | **DEEP WORK** | Minuteur Pomodoro : 25 min de travail, 5 min de pause |
-| **DEV** | Claude Code en direct : action en cours, contexte, quotas, et autorisations à accepter ou refuser |
+| **DEV** | Claude Code en direct : action en cours, contexte, quotas, autorisations à accepter ou refuser, questions auxquelles répondre, et une marque quand il a fini |
 | **DISCORD** | Salon vocal, micro, sourdine et soundboard |
 | **JEU** | League of Legends : champ select, partie, bilan, et touche Clip |
 | **MUSIQUE** | Titre, pochette et commandes, pour Spotify, YouTube et les autres lecteurs |
@@ -157,9 +157,12 @@ L'agent se lance alors à chaque ouverture de session, sans fenêtre. S'il tourn
 | Balayer à gauche ou à droite | Écran suivant ou précédent |
 | Balayer en haut ou en bas | Régler ou faire défiler |
 | Toucher une des 4 touches du bas | Lancer l'action affichée |
+| Toucher « Claude a fini », en haut | Lire le début de sa réponse |
 | Toucher **AUTO** | Figer l'écran, ou relancer le mode AUTO |
 
-**Ordre du mode AUTO** : autorisation Claude, jeu, minuteur en marche, arrivée dans un salon vocal, Claude au travail, salon vocal, musique, puis HOME. Après un geste, il attend 30 secondes avant de reprendre la main.
+**Ordre du mode AUTO** : autorisation ou question de Claude, jeu, minuteur en marche, arrivée dans un salon vocal, Claude au travail, salon vocal, musique, puis HOME. Après un geste, il attend 30 secondes avant de reprendre la main.
+
+**Veille** : l'écran s'éteint après 5 minutes sans activité, ou dès que tu verrouilles le PC. Il se rallume quand tu reviens, et si Claude attend ta réponse.
 
 ## Modules en option
 
@@ -174,6 +177,8 @@ powershell -ExecutionPolicy Bypass -File hooks\install.ps1
 ```
 
 Le script crée le jeton `BUDDY_TOKEN`, sauvegarde ton `~/.claude/settings.json`, puis y ajoute les hooks sans retirer les tiens. Ensuite, **ferme et rouvre** tes terminaux et ton éditeur, relance l'agent et démarre une nouvelle session Claude.
+
+Tu réponds depuis le téléphone aux autorisations et aux questions à choix. Une question où plusieurs réponses sont possibles se règle dans le terminal.
 
 Installation à la main et détails : [`hooks/README.md`](hooks/README.md).
 
@@ -237,6 +242,7 @@ Ferme ensuite Clicky sur le téléphone et rouvre-le. L'agent et l'application s
 ## Sécurité
 
 - **Autorisations Claude** : rien n'est accepté tout seul. Sans réponse de ta part, la demande retourne dans le terminal.
+- **Questions de Claude** : seule l'option que tu touches est envoyée. Le terminal reste ouvert en même temps.
 - **Réseau** : seul le port 7893 est joignable depuis ton réseau, en HTTPS et avec un téléphone appairé. Les hooks Claude Code n'écoutent que sur le PC.
 - **Secrets** : les identifiants Discord sont dans le Gestionnaire d'identifiants Windows, jamais dans le dépôt.
 - **Téléphone perdu** : ouvre <https://127.0.0.1:7893/pair> sur le PC et clique sur **Oublier tous les téléphones**.

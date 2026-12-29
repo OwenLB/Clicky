@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Clicky.Agent.Contracts;
 using Clicky.Agent.Link;
 using Clicky.Agent.State;
@@ -11,6 +12,9 @@ namespace Clicky.Agent.Modules.Dev;
 /// Règle non négociable : <see cref="Decision.Allow"/> ne sort d'ici que par <see cref="Answer"/>, pour la carte
 /// affichée, après <see cref="ArmDelay"/>. Délai dépassé, connexion coupée, aucun écran : pas de décision (null),
 /// et Claude Code repose la question dans le terminal.
+///
+/// Les questions de Claude (<see cref="Question"/>) passent par la même file, avec leur propre carte et leur propre réponse
+/// (<see cref="AnswerQuestion"/>) : elles ne produisent jamais de <see cref="Decision"/>.
 /// </summary>
 public sealed class DevModule : IHostedService
 {
@@ -24,6 +28,9 @@ public sealed class DevModule : IHostedService
         public required string Id, Session, Project, Tool, Summary, Key;
         public required JsonElement Input;
         public required RiskClassifier.Assessment Risk;
+        public Question? Question;
+        public JsonObject? Answered;
+        public string Screen => Question is null ? "perm" : "ask";
         public string? Command;
         public long Expires;
         public DateTimeOffset? ShownAt;
@@ -43,6 +50,8 @@ public sealed class DevModule : IHostedService
     private readonly Dictionary<(string Session, string Command), int> _accepted = new();
     private (Mode Mode, string Screen)? _return;
     private bool _silent;
+    // La réponse terminée est à l'écran et quelqu'un a touché Clicky : elle disparaît quand on quitte DEV.
+    private bool _seen;
     private int _nextId;
     // Crans de défilement de la commande affichée. Lu par le Navigator sous son propre verrou : surtout pas _gate.
     private volatile int _scroll = 1;
@@ -64,6 +73,8 @@ public sealed class DevModule : IHostedService
     {
         _input.KeyPressed += OnKey;
         _input.PermissionAnswered += Answer;
+        _input.QuestionAnswered += AnswerQuestion;
+        _input.Seen += OnSeen;
         _state.Changed += OnChanged;
         _otherCounts = _navigator.SelectableCount;
         _navigator.SelectableCount = (mode, screen) =>
@@ -76,6 +87,8 @@ public sealed class DevModule : IHostedService
     {
         _input.KeyPressed -= OnKey;
         _input.PermissionAnswered -= Answer;
+        _input.QuestionAnswered -= AnswerQuestion;
+        _input.Seen -= OnSeen;
         _state.Changed -= OnChanged;
         lock (_gate)
             foreach (var p in _queue.ToList()) Resolve(p, null);
@@ -90,6 +103,7 @@ public sealed class DevModule : IHostedService
             if (e.Get("hook_event_name").Str() == "SessionEnd" && e.Get("session_id").Str() is { } ended)
                 foreach (var key in _accepted.Keys.Where(k => k.Session == ended).ToList()) _accepted.Remove(key);
             var finished = _sessions.Apply(e);
+            if (finished) _seen = false; // une nouvelle réponse : personne ne l'a encore vue
             Publish();
             if (finished && _queue.Count == 0) _mascot.Celebrate();
         }
@@ -104,21 +118,40 @@ public sealed class DevModule : IHostedService
         }
     }
 
-    public async Task<Decision?> RequestPermissionAsync(JsonElement request, CancellationToken aborted)
+    public async Task<Decision?> RequestPermissionAsync(JsonElement request, CancellationToken aborted) =>
+        Enqueue(request, null) is { } p ? await WaitAsync(p, aborted) : null;
+
+    /// <summary>
+    /// Une question de Claude (AskUserQuestion). Rend l'entrée de l'outil complétée des réponses, ou null : le terminal garde la main.
+    /// Claude Code laisse la question ouverte dans le terminal pendant ce temps ; la première réponse l'emporte.
+    /// </summary>
+    public async Task<JsonObject?> AskAsync(JsonElement request, CancellationToken aborted)
     {
-        Pending p;
+        if (Question.Read(request.Clone().Get("tool_input")) is not { } question || Enqueue(request, question) is not { } p) return null;
+        await WaitAsync(p, aborted);
+        return p.Answered;
+    }
+
+    private Pending? Enqueue(JsonElement request, Question? question)
+    {
         lock (_gate)
         {
             // En silence, ou sans aucun écran pour répondre, on ne retient pas Claude Code.
             if (_silent || _state.Screens == 0) return null;
-            p = Create(request);
+            var p = Create(request);
+            p.Question = question;
             _queue.Add(p);
             _sessions.SetWaiting(p.Input, true);
             p.Timer = _clock.CreateTimer(_ => Release(p), null, Timeout, System.Threading.Timeout.InfiniteTimeSpan);
             _mascot.Wake();
             if (_queue.Count == 1) ShowHead();
             Publish();
+            return p;
         }
+    }
+
+    private async Task<Decision?> WaitAsync(Pending p, CancellationToken aborted)
+    {
         using var registration = aborted.Register(() => Release(p));
         return await p.Done.Task;
     }
@@ -128,7 +161,7 @@ public sealed class DevModule : IHostedService
         lock (_gate)
         {
             var head = _queue.FirstOrDefault();
-            if (head is null || head.Id != answer.Id || head.ShownAt is not { } shown) return;
+            if (head is null || head.Question is not null || head.Id != answer.Id || head.ShownAt is not { } shown) return;
             if (_clock.GetUtcNow() - shown < ArmDelay) return;
             if (answer.Decision == Decision.Allow && head.Command is { } cmd)
             {
@@ -137,6 +170,45 @@ public sealed class DevModule : IHostedService
             }
             Resolve(head, answer.Decision);
         }
+    }
+
+    public void AnswerQuestion(AskAnswer answer)
+    {
+        lock (_gate)
+        {
+            var head = _queue.FirstOrDefault();
+            if (head?.Question is not { } question || question.CardId(head.Id) != answer.Id || head.ShownAt is not { } shown) return;
+            if (_clock.GetUtcNow() - shown < ArmDelay || !question.Has(answer.N)) return;
+            if (question.Pick(answer.N))
+            {
+                head.Answered = question.Answered();
+                Resolve(head, null);
+                return;
+            }
+            head.ShownAt = _clock.GetUtcNow();
+            Publish();
+        }
+    }
+
+    // Seul un geste compte : l'AUTO montre aussi DEV quand il n'y a personne devant.
+    private void OnSeen(View before, View after)
+    {
+        lock (_gate)
+        {
+            if (!_sessions.Unseen) return;
+            _seen |= IsSession(before) || IsSession(after);
+            Forget(after);
+        }
+    }
+
+    private static bool IsSession(View v) => v is { Mode: Mode.Dev, Screen: "session" };
+
+    private void Forget(View now)
+    {
+        if (!_seen || now.Mode == Mode.Dev) return;
+        _seen = false;
+        _sessions.MarkSeen();
+        Publish();
     }
 
     private void OnKey(Key key, View view)
@@ -149,6 +221,8 @@ public sealed class DevModule : IHostedService
                 // Sur la carte, les touches 1 et 2 ne décident rien : seul perm.answer, qui nomme la carte, le fait.
                 case ("perm", 3) when _queue.Count > 0: _queue[0].Open = !_queue[0].Open; break;
                 case ("perm", 4) when _queue.Count > 0: Resolve(_queue[0], null); return;
+                // Une option choisie arrive par ask.answer, qui nomme la question.
+                case ("ask", 4) when _queue.Count > 0 && _queue[0].Question is { CanDismiss: true }: Resolve(_queue[0], null); return;
                 case ("session", 3): _silent = !_silent; break;
                 default: return;
             }
@@ -159,7 +233,11 @@ public sealed class DevModule : IHostedService
     private void OnChanged(Envelope e)
     {
         if (e.T != "view") return;
-        lock (_gate) UpdateMascot();
+        lock (_gate)
+        {
+            Forget(_navigator.Current.View);
+            UpdateMascot();
+        }
     }
 
     private Pending Create(JsonElement request)
@@ -197,6 +275,9 @@ public sealed class DevModule : IHostedService
         var session = e.Get("session_id").Str();
         var stale = name switch
         {
+            // Répondue dans le terminal : l'entrée de l'outil contient alors les réponses, elle n'est plus la même.
+            "PostToolUse" when e.Get("tool_name").Str() == Question.ToolName =>
+                _queue.Where(p => p.Question is not null && p.Session == session).Take(1).ToList(),
             "PostToolUse" => _queue.Where(p => p.Key == Fingerprint(e)).Take(1).ToList(),
             "Stop" or "StopFailure" or "UserPromptSubmit" or "SessionEnd" when e.Get("agent_id") is null =>
                 _queue.Where(p => p.Session == session).ToList(),
@@ -221,7 +302,7 @@ public sealed class DevModule : IHostedService
         if (_queue.Count == 0)
         {
             var view = _navigator.Current.View;
-            if (_return is { } back && view is { Mode: Mode.Dev, Screen: "perm" }) _navigator.Show(back.Mode, back.Screen);
+            if (_return is { } back && view is { Mode: Mode.Dev, Screen: "perm" or "ask" }) _navigator.Show(back.Mode, back.Screen);
             _return = null;
         }
         else if (wasHead) ShowHead();
@@ -231,16 +312,22 @@ public sealed class DevModule : IHostedService
     private void ShowHead()
     {
         var view = _navigator.Current.View;
-        if (view is not { Mode: Mode.Dev, Screen: "perm" }) _return ??= (view.Mode, view.Screen);
+        if (view is not { Mode: Mode.Dev, Screen: "perm" or "ask" }) _return ??= (view.Mode, view.Screen);
         _queue[0].ShownAt = _clock.GetUtcNow();
-        _navigator.Show(Mode.Dev, "perm");
+        _navigator.Show(Mode.Dev, _queue[0].Screen);
     }
 
     private void Publish()
     {
         var card = Card();
         _scroll = card is null ? 1 : ScrollSteps(card);
+        var head = _queue.FirstOrDefault();
+        var question = head?.Question;
+        _navigator.SetCard(Mode.Dev, "perm", head is not null && question is null);
+        _navigator.SetCard(Mode.Dev, "ask", question is not null);
+        for (var n = 1; n <= 4; n++) _navigator.SetLabel(Mode.Dev, "ask", n - 1, question?.KeyLabel(n));
         _state.SetPerm(card);
+        _state.SetAsk(question?.Card(head!.Id, head.Project, head.Expires, _queue.Count));
         _state.SetDev(_sessions.Snapshot(_silent));
         _navigator.SetLabel(Mode.Dev, "session", 2, _silent ? "Réactiver" : null);
         UpdateMascot();
@@ -255,7 +342,7 @@ public sealed class DevModule : IHostedService
 
     private Perm? Card()
     {
-        if (_queue.Count == 0) return null;
+        if (_queue.Count == 0 || _queue[0].Question is not null) return null;
         var p = _queue[0];
         var accepted = _accepted.Where(a => a.Key.Session == p.Session)
             .Select(a => new Accepted(a.Key.Command, a.Value)).TakeLast(3).ToList();

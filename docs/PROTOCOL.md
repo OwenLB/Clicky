@@ -22,10 +22,10 @@ Le même protocole passe par les trois. Les hooks de Claude Code n'utilisent pas
 { "t": "key", "d": { "n": 1 } }
 ```
 
-- `t` : type du message (voir plus bas). `d` : contenu. `d` vaut `null` quand le cahier le prévoit (`media`, `game`, `discord`, `perm` : « rien à afficher »).
+- `t` : type du message (voir plus bas). `d` : contenu. `d` vaut `null` quand le cahier le prévoit (`media`, `game`, `discord`, `perm`, `ask` : « rien à afficher »).
 - Les clés sont courtes. Les champs facultatifs peuvent être absents ou `null` : les deux veulent dire « pas de valeur ».
 - Un message inconnu est ignoré (et journalisé), jamais une erreur fatale.
-- Cadence : un changement isolé part tout de suite. Ceux qui suivent de près sont regroupés (le dernier de chaque type gagne), au plus un envoi toutes les 250 ms en série et TCP, toutes les 50 ms vers le téléphone. `perm` et `err` n'attendent jamais.
+- Cadence : un changement isolé part tout de suite. Ceux qui suivent de près sont regroupés (le dernier de chaque type gagne), au plus un envoi toutes les 250 ms en série et TCP, toutes les 50 ms vers le téléphone. `perm`, `ask` et `err` n'attendent jamais.
 - Affichage d'avance : l'application web montre tout de suite l'écran demandé par `goto` ou par `enc` sans `hold`, puis suit la `view` de l'agent. Sans confirmation après 1,5 s, elle revient à l'écran de l'agent, qui garde le dernier mot. `keys` est toujours envoyé après la `view` à laquelle il se rapporte.
 
 ## Connexion et authentification
@@ -53,10 +53,10 @@ Le jeton de session est gardé par le téléphone, envoyé dans `hello.token`, e
 L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, avec les mêmes noms de champs :
 
 ```
-{ proto, time, view, keys, mascot, power, home, focus, hw, media, game, discord, sounds, dev, perm }
+{ proto, time, view, keys, mascot, power, home, focus, hw, media, game, discord, sounds, dev, perm, ask }
 ```
 
-`media`, `game`, `discord` et `perm` valent `null` quand il n'y a rien à afficher.
+`media`, `game`, `discord`, `perm` et `ask` valent `null` quand il n'y a rien à afficher.
 
 ### `time`
 
@@ -70,17 +70,17 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 | `screen` | identifiant de l'écran (tableau ci-dessous) |
 | `name` | nom du mode affiché dans le bandeau (« HOME », « DEEP WORK », « JEU »…) |
 | `title` | nom de l'écran affiché à côté de l'indicateur (« Accueil », « Minuteur »…) |
-| `i`, `n` | position de l'écran dans son mode (à partir de 0) et nombre d'écrans du mode, pour l'indicateur en capsule |
+| `i`, `n` | position de l'écran dans son mode (à partir de 0) et nombre d'écrans du mode qu'on peut atteindre (`perm` et `ask` ne comptent que s'il y a une demande), pour l'indicateur en capsule |
 | `auto` | le mode AUTO est actif (puce « Auto ») |
 | `locked` | AUTO verrouillé à la molette (cadenas) |
 | `sel` | ligne sélectionnée ou position de défilement de l'écran (réglée par « maintenir + tourner ») |
-| `chips[]` | puces en haut à droite : `{ text, accent?, pulse? }` (« 6° Nuageux », « Claude travaille »…) |
+| `chips[]` | puces en haut à droite : `{ text, accent?, pulse?, go? }` (« 6° Nuageux », « Claude travaille »…). `go { mode, screen }` : l'écran qu'elle ouvre quand on la touche (« Claude a fini ») |
 
 | Mode | Écrans (`screen`) |
 | --- | --- |
 | `home` | `main` (Accueil), `agenda`, `tasks` |
 | `deep` | `timer` (Minuteur) |
-| `dev` | `session`, `perm` (Autorisation) |
+| `dev` | `session`, `perm` (Autorisation), `ask` (Question). Les deux derniers n'existent que le temps d'une demande : le carrousel les saute sinon |
 | `discord` | `voice` (Vocal), `sounds` (Soundboard) |
 | `game` | `match` (Partie : champ select, jeu et bilan) |
 | `music` | `now` (Lecture) |
@@ -99,7 +99,7 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `power` (ajout)
 
-`{ on }` : `false` éteint (ou baisse) le rétroéclairage après 5 min sans activité ; tout appui côté écran le rallume et prévient l'agent par un message.
+`{ on }` : `false` éteint (ou baisse) le rétroéclairage après 5 min sans activité, ou dès que la session Windows est verrouillée (il se rallume au déverrouillage, ou si Claude attend une réponse) ; tout appui côté écran le rallume et prévient l'agent par un message.
 
 ### `home`
 
@@ -135,11 +135,15 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 
 ### `dev`
 
-`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`, `ctxTok` et `ctxMax` (tokens utilisés et taille de la fenêtre), `ctxRead` (dont relus du cache), `cacheUntil` (fin du cache, secondes depuis 1970). Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action? }` ; `silent?` : les demandes d'autorisation restent dans le terminal.
+`sessions[] { id, project, state, tool? }`, `state` parmi `idle`, `thinking`, `tool`, `waiting`, `done`, `error`. **(ajout, issus de la barre de statut)** : `ctx` (contexte libre, %), `r5` et `r7` : `{ left, reset }` (quota restant en % et moment du reset, secondes depuis 1970), `model`, `add`, `del`, `ctxTok` et `ctxMax` (tokens utilisés et taille de la fenêtre), `ctxRead` (dont relus du cache), `cacheUntil` (fin du cache, secondes depuis 1970). Tous facultatifs : l'écran affiche « — » quand ils manquent. **(jalon 3)** `current?` : session mise en avant `{ project, state, since, actions, history[] { ts, text }, files[] { name, add, del }, plan[] { text, status }, action? }` ; `silent?` : les demandes d'autorisation et les questions restent dans le terminal. `done?[] { project, at, text?, error? }` : réponses de Claude pas encore vues, la plus récente d'abord ; `text` est le début de la réponse, sans mise en forme. Elles s'effacent quand on a ouvert `dev/session` puis quitté DEV, ou quand la session repart.
 
 ### `perm`
 
 `id, project, tool, summary, expires` (secondes depuis 1970), ou `null` une fois résolue. **(ajout)** `risk` (`low`, `mid`, `high`), `impact[]` (phrases d'impact), `cmd?` (commande ou chemin, en entier jusqu'à 2000 caractères, coupure signalée au-delà), `accepted?[] { text, count }` (déjà accepté dans la session), `open?` (vue « Détail »), `q` (nombre de demandes dans la file, celle-ci comprise). Une seule carte à la fois.
+
+### `ask` (ajout)
+
+Une question de Claude (outil `AskUserQuestion`), ou `null` : `{ id, project, question, options[] { label, desc? }, i, n, expires, q, header?, terminal? }`. `i` et `n` : place de la question dans la série posée d'un coup ; `id` change à chaque question. `q` : demandes dans la file, partagée avec `perm`. `terminal` : plusieurs choix possibles, on ne peut répondre que dans le terminal. Le terminal reste utilisable en même temps : la première réponse gagne.
 
 ### `err` (ajout)
 
@@ -163,6 +167,10 @@ L'état complet, envoyé après `hello`. Contient tous les contenus ci-dessous, 
 ### `perm.answer`
 
 `{ id, decision }`, `decision` parmi `allow` et `deny`. Seul un appui volontaire sur la touche « Autoriser » produit `allow`.
+
+### `ask.answer` (ajout)
+
+`{ id, n }` : l'option `n` (1 à 4) de la question `id`. Ignoré si la question affichée a changé entre-temps. Ne vaut jamais accord pour une autorisation.
 
 ### `media.seek` (ajout)
 

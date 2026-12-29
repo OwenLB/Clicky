@@ -3,7 +3,7 @@
 // puis l'agent le confirme ou le corrige.
 import { reactive } from 'vue'
 import type { LinkStatus } from './link/AgentLink'
-import { SCREENS, type ClientMessage, type Keys, type Message, type Mode, type Snapshot, type View } from './protocol/messages'
+import { SCREENS, screensOf, type ClientMessage, type Keys, type Message, type Mode, type Snapshot, type View } from './protocol/messages'
 
 export function applyMessage(s: Snapshot, m: Message): Snapshot {
   switch (m.t) {
@@ -22,6 +22,7 @@ export function applyMessage(s: Snapshot, m: Message): Snapshot {
     case 'sounds': return { ...s, sounds: m.d }
     case 'dev': return { ...s, dev: m.d }
     case 'perm': return { ...s, perm: m.d }
+    case 'ask': return { ...s, ask: m.d }
     default: return s // cover, err, et les messages que seul l'écran envoie
   }
 }
@@ -56,7 +57,7 @@ export const model = reactive<Model>({
 export const CONFIRM_MS = 1_500
 
 const idOf = (v: { mode: Mode; screen: string }) => `${v.mode}/${v.screen}`
-const CAROUSEL = (Object.keys(SCREENS) as Mode[]).flatMap((mode) => SCREENS[mode].map((screen) => ({ mode, screen })))
+const MODES = Object.keys(SCREENS) as Mode[]
 
 /** Ce que dit l'agent, même quand l'écran a pris de l'avance. */
 let actual: { view: View; keys: Keys } | null = null
@@ -76,12 +77,17 @@ export function predict(m: ClientMessage): void {
   let to: { mode: Mode; screen: string } | undefined
   if (m.t === 'goto') to = m.d
   if (m.t === 'enc' && !m.d.hold) {
-    const n = CAROUSEL.length
-    const from = CAROUSEL.findIndex((c) => idOf(c) === idOf(s.view))
-    if (from >= 0) to = CAROUSEL[(((from + m.d.delta) % n) + n) % n]
+    // Comme l'agent : les cartes sans demande sont sautées, même en partant de l'une d'elles.
+    const at = idOf(s.view)
+    const all = MODES.flatMap((mode) => SCREENS[mode].map((screen) => ({ mode, screen })))
+    const open = all.filter((c) => screensOf(c.mode, s).includes(c.screen) || idOf(c) === at)
+    const n = open.length
+    const from = open.findIndex((c) => idOf(c) === at)
+    if (from >= 0) to = open[(((from + m.d.delta) % n) + n) % n]
   }
   if (!to || idOf(to) === idOf(s.view)) return
   const { mode, screen } = to
+  const siblings = SCREENS[mode].filter((x) => x === screen || screensOf(mode, s).includes(x))
   const id = idOf(to)
   const last = known.get(id)
   settle()
@@ -98,7 +104,7 @@ export function predict(m: ClientMessage): void {
       ...s.view,
       // Écran jamais vu : titres et touches restent vides le temps que l'agent les donne, plutôt que faux.
       ...(last ? { name: last.view.name, title: last.view.title, chips: last.view.chips } : { name: mode === s.view.mode ? s.view.name : '', title: '', chips: [] }),
-      mode, screen, sel: 0, i: SCREENS[mode].indexOf(screen), n: SCREENS[mode].length,
+      mode, screen, sel: 0, i: siblings.indexOf(screen), n: siblings.length,
     },
     keys: last?.keys ?? { labels: ['', '', '', ''], primary: 0, hold: null },
   }
@@ -113,8 +119,8 @@ function accept(m: Message): boolean {
     known.set(idOf(m.d.view), actual)
     return true
   }
-  // Une nouvelle demande d'autorisation passe devant tout : la prochaine vue de l'agent s'affiche, quelle qu'elle soit.
-  if (m.t === 'perm' && m.d && m.d.id !== model.snapshot?.perm?.id) settle()
+  // Une nouvelle demande d'autorisation ou une question passe devant tout : la prochaine vue de l'agent s'affiche, quelle qu'elle soit.
+  if ((m.t === 'perm' || m.t === 'ask') && m.d && m.d.id !== model.snapshot?.[m.t]?.id) settle()
   if (!actual || (m.t !== 'view' && m.t !== 'keys')) return true
   if (m.t === 'view') {
     actual = { ...actual, view: m.d }

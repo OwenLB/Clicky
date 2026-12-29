@@ -13,11 +13,16 @@ export type Mode = z.infer<typeof Mode>
 export const SCREENS: Record<Mode, readonly string[]> = {
   home: ['main', 'agenda', 'tasks'],
   deep: ['timer'],
-  dev: ['session', 'perm'],
+  dev: ['session', 'perm', 'ask'],
   discord: ['voice', 'sounds'],
   game: ['match'],
   music: ['now'],
   pc: ['overview', 'cooling'],
+}
+
+/** Les écrans qu'on peut atteindre : « Autorisation » et « Question » n'existent que le temps d'une demande. */
+export function screensOf(mode: Mode, s?: { perm?: unknown; ask?: unknown } | null): string[] {
+  return SCREENS[mode].filter((id) => (id !== 'perm' || !!s?.perm) && (id !== 'ask' || !!s?.ask))
 }
 
 const int = z.number().int()
@@ -27,7 +32,10 @@ const opt = <T extends z.ZodType>(t: T) => t.nullish()
 
 export const Time = z.strictObject({ ts: int, off: int })
 
-export const Chip = z.strictObject({ text: z.string(), accent: opt(z.boolean()), pulse: opt(z.boolean()) })
+export const Goto = z.strictObject({ mode: Mode, screen: z.string() })
+
+/** `go` : l'écran que la puce ouvre quand on la touche. */
+export const Chip = z.strictObject({ text: z.string(), accent: opt(z.boolean()), pulse: opt(z.boolean()), go: opt(Goto) })
 
 export const View = z.strictObject({
   mode: Mode,
@@ -213,6 +221,7 @@ export const Dev = z.strictObject({
   ctxMax: opt(int),
   ctxRead: opt(int),
   cacheUntil: opt(int),
+  done: opt(z.array(z.strictObject({ project: z.string(), at: int, text: opt(z.string()), error: opt(z.boolean()) }))),
 })
 
 export const Perm = z.strictObject({
@@ -227,6 +236,19 @@ export const Perm = z.strictObject({
   q: int,
   accepted: opt(z.array(z.strictObject({ text: z.string(), count: int }))),
   open: opt(z.boolean()),
+})
+
+export const Ask = z.strictObject({
+  id: z.string(),
+  project: z.string(),
+  question: z.string(),
+  options: z.array(z.strictObject({ label: z.string(), desc: opt(z.string()) })),
+  i: int,
+  n: int,
+  expires: int,
+  q: int,
+  header: opt(z.string()),
+  terminal: opt(z.boolean()),
 })
 
 export const Snapshot = z.strictObject({
@@ -245,6 +267,7 @@ export const Snapshot = z.strictObject({
   sounds: Sounds,
   dev: Dev,
   perm: Perm.nullable(),
+  ask: Ask.nullable(),
 })
 
 export const Err = z.strictObject({ code: z.enum(['auth', 'proto']), msg: opt(z.string()) })
@@ -259,8 +282,8 @@ export const Hello = z.strictObject({
 })
 export const Key = z.strictObject({ n: int.min(1).max(4), long: opt(z.boolean()) })
 export const Enc = z.strictObject({ delta: int, hold: z.boolean() })
+export const AskAnswer = z.strictObject({ id: z.string(), n: int.min(1).max(4) })
 export const PermAnswer = z.strictObject({ id: z.string(), decision: z.enum(['allow', 'deny']) })
-export const Goto = z.strictObject({ mode: Mode, screen: z.string() })
 export const MediaSeek = z.strictObject({ pos: int.min(0) })
 export const MediaSource = z.strictObject({ i: int.min(0) })
 export const Ping = z.strictObject({ ts: z.number() })
@@ -286,6 +309,7 @@ export const Message = z.discriminatedUnion('t', [
   msg('sounds', Sounds),
   msg('dev', Dev),
   msg('perm', Perm.nullable()),
+  msg('ask', Ask.nullable()),
   msg('err', Err),
   // écran → agent
   msg('hello', Hello),
@@ -293,6 +317,7 @@ export const Message = z.discriminatedUnion('t', [
   msg('enc', Enc),
   msg('click', z.strictObject({})),
   msg('perm.answer', PermAnswer),
+  msg('ask.answer', AskAnswer),
   msg('wake', z.strictObject({})),
   msg('goto', Goto),
   msg('media.seek', MediaSeek),
@@ -306,9 +331,10 @@ export type Message = z.infer<typeof Message>
 export type Snapshot = z.infer<typeof Snapshot>
 export type View = z.infer<typeof View>
 export type Perm = z.infer<typeof Perm>
+export type Ask = z.infer<typeof Ask>
 
 /** Messages que l'écran peut envoyer. */
-export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'wake' | 'goto' | 'media.seek' | 'media.source' | 'ping' | 'pong' }>
+export type ClientMessage = Extract<Message, { t: 'hello' | 'key' | 'enc' | 'click' | 'perm.answer' | 'ask.answer' | 'wake' | 'goto' | 'media.seek' | 'media.source' | 'ping' | 'pong' }>
 
 export type ParseResult = { ok: true; msg: Message } | { ok: false; error: string }
 

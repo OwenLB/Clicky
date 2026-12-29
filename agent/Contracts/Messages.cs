@@ -26,7 +26,8 @@ public enum ClientKind { Web, Firmware, Sim }
 
 public sealed record Time(long Ts, int Off);
 
-public sealed record Chip(string Text, bool? Accent = null, bool? Pulse = null);
+/// <summary>Une puce du bandeau. <c>Go</c> : l'écran qu'elle ouvre quand on la touche.</summary>
+public sealed record Chip(string Text, bool? Accent = null, bool? Pulse = null, Goto? Go = null);
 
 public sealed record View(
     Mode Mode, string Screen, string Name, string Title,
@@ -152,11 +153,14 @@ public sealed record DevCurrent(
     string Project, SessionState State, long Since, int Actions,
     IReadOnlyList<DevEntry> History, IReadOnlyList<DevFile> Files, IReadOnlyList<DevStep> Plan,
     string? Action = null);
+/// <summary>Une réponse terminée que tu n'as pas encore vue. Text : son début ; Error : Claude s'est arrêté sur une erreur.</summary>
+public sealed record DevDone(string Project, long At, string? Text = null, bool? Error = null);
 public sealed record Dev(
     IReadOnlyList<DevSession> Sessions, int? Ctx = null, Quota? R5 = null, Quota? R7 = null,
     string? Model = null, int? Add = null, int? Del = null, DevCurrent? Current = null, bool? Silent = null,
     long? CtxTok = null, long? CtxMax = null,
-    long? CtxRead = null, long? CacheUntil = null);
+    long? CtxRead = null, long? CacheUntil = null,
+    IReadOnlyList<DevDone>? Done = null);
 
 public sealed record Accepted(string Text, int Count);
 
@@ -164,6 +168,16 @@ public sealed record Perm(
     string Id, string Project, string Tool, string Summary, long Expires,
     Risk Risk, IReadOnlyList<string> Impact, string? Cmd, int Q,
     IReadOnlyList<Accepted>? Accepted = null, bool? Open = null);
+
+public sealed record AskOption(string Label, string? Desc = null);
+
+/// <summary>
+/// Une question de Claude (outil AskUserQuestion). I et N : question affichée sur le nombre de questions posées ensemble.
+/// Terminal : elle ne peut recevoir sa réponse que dans le terminal (choix multiples).
+/// </summary>
+public sealed record Ask(
+    string Id, string Project, string Question, IReadOnlyList<AskOption> Options, int I, int N, long Expires, int Q,
+    string? Header = null, bool? Terminal = null);
 
 public sealed record Err(ErrCode Code, string? Msg = null);
 
@@ -174,7 +188,8 @@ public sealed record Snapshot(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Game? Game,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Discord? Discord,
     Sounds Sounds, Dev Dev,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Perm? Perm);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Perm? Perm,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] Ask? Ask);
 
 // ── Écran → agent ───────────────────────────────────────────────────────────
 
@@ -183,6 +198,8 @@ public sealed record Key(int N, bool? Long = null);
 public sealed record Enc(int Delta, bool Hold);
 public sealed record Click();
 public sealed record PermAnswer(string Id, Decision Decision);
+/// <summary>L'option choisie, de 1 à 4.</summary>
+public sealed record AskAnswer(string Id, int N);
 public sealed record Wake();
 public sealed record Goto(Mode Mode, string Screen);
 public sealed record MediaSeek(int Pos);

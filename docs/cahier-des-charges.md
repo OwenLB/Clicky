@@ -250,6 +250,11 @@ Les sessions sont identifiées par `session_id` ; le nom du projet vient du dern
 
 Plusieurs demandes simultanées passent dans une file : une seule carte à la fois, avec un compteur.
 
+**Questions de Claude et travail terminé** (ajout du 29 décembre 2026)
+
+- `AskUserQuestion` passe par le même hook `PermissionRequest`. L’écran DEV · Question montre une option par touche ; l’agent répond avec l’option choisie. Le terminal reste utilisable en même temps, la première réponse gagne. Une question à plusieurs choix se règle dans le terminal.
+- À la fin d’une réponse, la puce « Claude a fini » reste sur tous les écrans. La toucher ouvre DEV · Session, qui montre le début de la réponse. Elle s’efface une fois vue.
+
 **Sécurité**
 
 - L’agent n’écoute que sur `127.0.0.1`.
@@ -336,6 +341,7 @@ L’écran affiche un module à la fois en paysage 800×480 : un bandeau en haut
 | DEEP WORK · Bilan | séances et temps de focus du jour | Pause · +5 min · Passer · Stop | défiler |
 | DEV · Session | action en cours, ta demande, contexte libre, quotas 5 h et semaine, plan, fichiers modifiés (+/−) | Terminal · Diff VS Code · Silence · Historique | fichier |
 | DEV · Autorisation | demande en une phrase, niveau de risque, impact, commande, déjà accepté cette session, quotas | Autoriser · Refuser · Détail · Terminal | défiler la commande |
+| DEV · Question (ajout) | question de Claude, options numérotées | Option 1 · Option 2 · Option 3 · Option 4 ou Terminal | — |
 | DEV · Historique | dernières actions de la session | Terminal · Diff VS Code · Silence · Session | défiler |
 | DISCORD · Vocal | membres, qui parle, micro et casque de chacun, autres salons vocaux | Micro · Sourdine · Rejoindre · Quitter | choisir un salon |
 | DISCORD · Soundboard | qui est en vocal, 4 sons de la page, son en cours | Son 1 · Son 2 · Son 3 · Son 4 | page de sons |
@@ -363,13 +369,13 @@ Les raccourcis (hors Oui/Non) sont des actions configurables dans `appsettings.j
 - **Clic** : verrouille ou déverrouille l’AUTO. Verrouillé, l’AUTO ne change plus de mode et un cadenas s’affiche dans le bandeau ; un nouveau clic relance l’AUTO.
 - **Maintenir + tourner** : règle le réglage de l’écran affiché (dernière colonne du tableau, rappelé dans la case en bas à droite de l’écran).
 - En AUTO, après une navigation à la main, l’écran choisi par l’AUTO revient au bout de 30 s sans action.
-- Une demande d’autorisation passe toujours devant, même verrouillé : l’écran DEV · Autorisation s’affiche.
+- Une demande d’autorisation ou une question de Claude passe toujours devant, même verrouillé : l’écran DEV · Autorisation ou DEV · Question s’affiche.
 
 **Règles du mode AUTO, par priorité**
 
 Ce qu’Owen fait activement passe devant ce qui tourne en fond (ordre revu le 21 décembre 2026).
 
-1. Autorisation en attente : carte DEV par-dessus le module affiché.
+1. Autorisation ou question en attente : carte DEV par-dessus le module affiché.
 2. Champ select ou jeu en cours, puis le bilan pendant 1 min : JEU.
 3. Minuteur en marche : DEEP WORK. Suspendu ou en attente d’un appui, il ne garde l’écran que 2 min.
 4. Arrivée dans un salon vocal : DISCORD pendant 30 s.
@@ -407,6 +413,8 @@ La barre lumineuse en bas du corps de Clicky reprend exactement ces états, pour
 **Veille**
 
 Après 5 min sans événement ni appui, le rétroéclairage s’éteint (si la carte permet de le piloter, sinon il baisse au minimum) ; la pastille reste active. Tout événement, appui ou cran de molette réveille l’écran. C’est un écran LCD : pas de risque de marquage.
+
+Verrouiller le PC éteint aussi l’écran, et le déverrouiller le rallume (ajout du 29 décembre 2026). Une demande de Claude le rallume même verrouillé.
 
 ## Direction artistique
 

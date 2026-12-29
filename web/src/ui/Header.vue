@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { View } from '../protocol/messages'
+import type { Mode, View } from '../protocol/messages'
 
 defineProps<{ view: View }>()
 // Les points sont touchables : chacun mène à son écran.
-defineEmits<{ screen: [i: number] }>()
+// Une puce peut l'être aussi : « Claude a fini » ouvre DEV.
+defineEmits<{ screen: [i: number]; go: [mode: Mode, screen: string] }>()
 </script>
 
 <template>
@@ -16,10 +17,13 @@ defineEmits<{ screen: [i: number] }>()
           <rect x="1" y="6" width="10" height="8" fill="#FF7A2F" />
         </svg>
       </span>
-      <span v-for="(c, i) in view.chips" :key="i" class="pc chip" :class="{ o: c.accent }">
+      <component
+        :is="c.go ? 'button' : 'span'" v-for="(c, i) in view.chips" :key="i" class="pc chip" :class="{ o: c.accent, go: c.go }"
+        @pointerdown="c.go && $event.stopPropagation()" @click="c.go && $emit('go', c.go.mode, c.go.screen)"
+      >
         <span v-if="c.pulse" class="pulse"></span>
         <span>{{ c.text }}</span>
-      </span>
+      </component>
     </div>
   </div>
   <div class="dots">

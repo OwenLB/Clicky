@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { View } from '../protocol/messages'
 import DeepTimer from './DeepTimer.vue'
+import DevAsk from './DevAsk.vue'
 import DevPerm from './DevPerm.vue'
 import DevSession from './DevSession.vue'
 import DiscordSounds from './DiscordSounds.vue'
@@ -26,6 +27,7 @@ const DEFAULT_COLUMN: MascotColumn = [0, 200, 48]
 
 const screens: Record<string, ScreenDef> = {
   'dev/session': { component: DevSession, column: DEFAULT_COLUMN },
+  'dev/ask': { component: DevAsk, column: DEFAULT_COLUMN },
   'dev/perm': { component: DevPerm, column: DEFAULT_COLUMN },
   'discord/sounds': { component: DiscordSounds, column: DEFAULT_COLUMN },
   'pc/cooling': { component: PcCooling, column: [0, 200, 48] },

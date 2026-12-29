@@ -63,12 +63,12 @@ public sealed class AutoModule(Navigator navigator, BuddyState state, InputRoute
         if (target != _candidate) (_candidate, _since) = (target, now);
 
         var view = navigator.Current.View;
-        if (view.Locked || !view.Auto || snapshot.Perm is not null) return;
+        if (view.Locked || !view.Auto || snapshot.Perm is not null || snapshot.Ask is not null) return;
         if (_touched is { } t && now - t < Manual) return;
         if (now - _since < Stable) return;
         // Dans le bon module, on laisse feuilleter.
-        // (sauf « Autorisation » une fois la demande tranchée : il n'y a plus rien à y voir)
-        if (view.Mode == target.Mode && view.Screen != "perm") return;
+        // (sauf « Autorisation » ou « Question » une fois la demande tranchée : il n'y a plus rien à y voir)
+        if (view.Mode == target.Mode && view.Screen is not ("perm" or "ask")) return;
         navigator.Show(target.Mode, target.Screen);
     }
 

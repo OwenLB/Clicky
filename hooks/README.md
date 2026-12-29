@@ -32,6 +32,8 @@ Le chemin du script `statusline.ps1` est à adapter si le dépôt change de plac
 
 - Sans écran connecté, ou en mode « Silence », les demandes restent dans le terminal, sans attente.
 - Sinon la carte s'affiche 10 min (le hook attend 610 s). Seul « Autoriser » accorde. Sans réponse, la demande revient dans le terminal.
+- Les questions à choix de Claude arrivent par le même hook : rien à ajouter à tes réglages. Tu réponds sur le téléphone ou dans le terminal, la première réponse compte. Si plusieurs choix sont possibles, c'est dans le terminal.
+- Quand Claude a fini, « Claude a fini » reste affiché jusqu'à ce que tu ouvres DEV.
 - Agent éteint : les hooks échouent sans bloquer Claude Code.
 
 Les hooks ne se déclenchent que pour les sessions démarrées après la modification des réglages.

@@ -14,7 +14,7 @@ public sealed record Envelope(string T, object? D)
     public static Envelope Of<TPayload>(TPayload payload) where TPayload : notnull =>
         new(Wire.TypeOf(typeof(TPayload)), payload);
 
-    /// <summary>Message « rien à afficher » (<c>d: null</c>) : <c>media</c>, <c>game</c>, <c>discord</c>, <c>perm</c>.</summary>
+    /// <summary>Message « rien à afficher » (<c>d: null</c>) : <c>media</c>, <c>game</c>, <c>discord</c>, <c>perm</c>, <c>ask</c>.</summary>
     public static Envelope Empty(string t) => new(t, null);
 }
 
@@ -39,12 +39,14 @@ public static class Wire
         ["sounds"] = typeof(Sounds),
         ["dev"] = typeof(Dev),
         ["perm"] = typeof(Perm),
+        ["ask"] = typeof(Ask),
         ["err"] = typeof(Err),
         ["hello"] = typeof(Hello),
         ["key"] = typeof(Key),
         ["enc"] = typeof(Enc),
         ["click"] = typeof(Click),
         ["perm.answer"] = typeof(PermAnswer),
+        ["ask.answer"] = typeof(AskAnswer),
         ["media.seek"] = typeof(MediaSeek),
         ["media.source"] = typeof(MediaPick),
         ["wake"] = typeof(Wake),

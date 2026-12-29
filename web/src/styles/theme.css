@@ -83,6 +83,7 @@ html, body, #app {
 .hot { position: absolute; left: 0; right: 0; top: 0; height: 46px; z-index: 5; display: flex; align-items: center; justify-content: center; background: #F84848; color: #000; font-size: 18px; font-weight: 800; animation: hot 1s steps(2, jump-none) infinite; }
 @keyframes hot { to { background: #7a2020; color: #fff; } }
 .k.off { opacity: .32; cursor: default; }
+button.chip { border: 0; font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .chip .pulse { animation: pulse 1s steps(2, jump-none) infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
 

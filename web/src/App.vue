@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { AgentLink } from './link/AgentLink'
 import { redeem, takeOtpFromUrl, tokenStorage } from './link/pairing'
-import { SCREENS, type Mode } from './protocol/messages'
+import { SCREENS, screensOf, type Mode } from './protocol/messages'
 import { SwipeGesture } from './input/swipe'
 import { mascotPosition, screenFor } from './screens'
 import { outfitFor, warmSprites } from './sprites'
@@ -106,6 +106,8 @@ const tones = computed(() => {
   // PC : une touche sans action est grisée.
   // Pendant un enregistrement, la touche 3 (Arrêter) est rouge.
   if (view.value?.mode === 'pc' || view.value?.mode === 'game') return model.snapshot?.keys.labels.map((l) => (l === '—' ? ('off' as const) : l === 'Arrêter' ? ('cut' as const) : undefined))
+  // Question : une touche sans option est grisée.
+  if (view.value?.screen === 'ask') return model.snapshot?.keys.labels.map((l) => (l === '—' ? ('off' as const) : undefined))
   // MUSIQUE : ce que le lecteur n'accepte pas est grisé ; aléatoire actif, la touche 4 passe au vert.
   if (view.value?.mode === 'music') {
     const m = model.snapshot?.media
@@ -123,13 +125,18 @@ function wake() {
   link?.send({ t: 'wake', d: {} })
 }
 // La carte visée est celle affichée au moment où le doigt se pose : si elle change avant le relâchement, rien ne part.
-let aimed: string | null = null
+let aimed: { perm?: string; ask?: string } | null = null
 function key(n: number, long: boolean) {
   const card = aimed
   aimed = null
-  if (card && n <= 2) {
-    if (card === model.snapshot?.perm?.id) link?.send({ t: 'perm.answer', d: { id: card, decision: n === 1 ? 'allow' : 'deny' } })
+  if (card?.perm && n <= 2) {
+    if (card.perm === model.snapshot?.perm?.id) link?.send({ t: 'perm.answer', d: { id: card.perm, decision: n === 1 ? 'allow' : 'deny' } })
     return
+  }
+  if (card?.ask) {
+    const ask = model.snapshot?.ask
+    if (card.ask !== ask?.id) return
+    if (!ask.terminal && n <= ask.options.length) return link?.send({ t: 'ask.answer', d: { id: ask.id, n } })
   }
   link?.send({ t: 'key', d: { n, long } })
 }
@@ -138,7 +145,8 @@ function turn(delta: number, hold: boolean) {
 }
 function press() {
   if (!view.value) return
-  aimed = view.value.screen === 'perm' ? (model.snapshot?.perm?.id ?? null) : null
+  const { screen } = view.value
+  aimed = screen === 'perm' ? { perm: model.snapshot?.perm?.id } : screen === 'ask' ? { ask: model.snapshot?.ask?.id } : null
   model.pressMode = view.value.mode
   model.pressSeq++
 }
@@ -150,6 +158,7 @@ const icons = computed((): IconName[] | undefined =>
 // Ce que les écrans font au toucher : cases du soundboard, barre de durée et choix du lecteur.
 const screenEvents = computed((): Record<string, (n: number) => void> => {
   if (view.value?.mode === 'discord' && view.value.screen === 'sounds') return { key: (n) => { press(); key(n, false) } }
+  if (view.value?.screen === 'ask') return { down: press, key: (n) => key(n, false) }
   if (view.value?.mode === 'music') return {
     seek: (pos) => link?.send({ t: 'media.seek', d: { pos } }),
     source: (i) => link?.send({ t: 'media.source', d: { i } }),
@@ -164,6 +173,9 @@ const screenKey = computed(() => (view.value ? `${view.value.mode}/${view.value.
 watch(screenKey, (next, previous) => {
   slide.value = !previous ? '' : ORDER.indexOf(next) > ORDER.indexOf(previous) ? 'from-right' : 'from-left'
 })
+
+// Les écrans derrière les points de l'en-tête : la carte affichée compte même si sa demande vient de disparaître.
+const dots = computed(() => (view.value ? SCREENS[view.value.mode].filter((s) => s === view.value!.screen || screensOf(view.value!.mode, model.snapshot).includes(s)) : []))
 
 function go(mode: Mode, screen: string) {
   link?.send({ t: 'goto', d: { mode, screen } })
@@ -210,7 +222,7 @@ function swipeUp(e: PointerEvent) {
       >
         <div class="scr" :style="{ transform: `scale(${scale})` }">
           <template v-if="online && view && screen && model.snapshot">
-            <Header :view="view" @screen="(i) => go(view!.mode, SCREENS[view!.mode][i]!)" />
+            <Header :view="view" @screen="(i) => go(view!.mode, dots[i]!)" @go="go" />
             <div v-if="model.snapshot.hw.alert" class="hot">⚠ {{ model.snapshot.hw.alert }}</div>
             <div :key="screenKey" class="page" :class="slide">
               <component :is="screen.component" v-bind="screen.props" v-on="screenEvents" />
@@ -222,14 +234,14 @@ function swipeUp(e: PointerEvent) {
               :left="mascotAt.left"
               :top="mascotAt.top"
             />
-            <KeyRow :keys="model.snapshot.keys" :tones="tones ? [...tones] : undefined" :icons="icons" :strict="view.screen === 'perm' ? 2 : 0" @down="press" @press="(n, long) => key(n, long)" />
+            <KeyRow :keys="model.snapshot.keys" :tones="tones ? [...tones] : undefined" :icons="icons" :strict="view.screen === 'perm' ? 2 : view.screen === 'ask' ? 4 : 0" @down="press" @press="(n, long) => key(n, long)" />
           </template>
           <Offline v-else-if="model.status !== 'pairing'" :status="model.status === 'online' ? 'connecting' : model.status" />
         </div>
       </div>
     </div>
 
-    <NavRail :view="view" :perm="!!model.snapshot?.perm" @go="go" @lock="link?.send({ t: 'click', d: {} })" />
+    <NavRail :view="view" :perm="!!model.snapshot?.perm" :ask="!!model.snapshot?.ask" @go="go" @lock="link?.send({ t: 'click', d: {} })" />
     <Pairing v-if="model.status === 'pairing'" :error="pairingError" :busy="pairingBusy" @submit="(code) => pair({ code })" />
     <div v-if="asleep" class="blackout" @pointerdown.prevent="wake"></div>
   </div>

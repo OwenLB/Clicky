@@ -18,12 +18,20 @@ public sealed class InputRouter(
     /// <summary>Un geste de l'utilisateur, hors clic de verrouillage : le mode AUTO attend avant de reprendre la main.</summary>
     public event Action? Touched;
 
+    /// <summary>L'option choisie pour une question de Claude.</summary>
+    public event Action<AskAnswer>? QuestionAnswered;
+
+    /// <summary>Après un geste : l'écran d'avant et celui d'après. Quelqu'un regarde donc Clicky.</summary>
+    public event Action<View, View>? Seen;
+
     public event Action<MediaSeek>? MediaSeeked;
     public event Action<MediaPick>? MediaSourcePicked;
 
     public void Handle(Envelope e)
     {
-        if (e.D is Key or Enc or Goto or PermAnswer or MediaSeek or MediaPick) Touched?.Invoke();
+        var gesture = e.D is Key or Enc or Goto or PermAnswer or AskAnswer or MediaSeek or MediaPick;
+        var before = navigator.Current.View;
+        if (gesture) Touched?.Invoke();
         switch (e.D)
         {
             case Key key:
@@ -52,9 +60,13 @@ public sealed class InputRouter(
                 // Seul un appui volontaire sur « Autoriser » produit allow. Voir DevModule.
                 PermissionAnswered?.Invoke(answer);
                 break;
+            case AskAnswer answer:
+                QuestionAnswered?.Invoke(answer);
+                break;
             default:
                 log.LogDebug("Message ignoré dans ce sens : {Type}", e.T);
                 break;
         }
+        if (gesture) Seen?.Invoke(before, navigator.Current.View);
     }
 }

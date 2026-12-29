@@ -55,7 +55,7 @@ Copie ce contenu à la racine du dépôt `desktop-buddy/` en respectant ces chem
 
 ## Règles à respecter absolument
 
-1. **Aucune validation automatique** d'une autorisation Claude Code. Seul un appui volontaire sur la touche « Autoriser » répond `allow`. Sans réponse avant le délai, la demande retourne au terminal.
+1. **Aucune validation automatique** d'une autorisation Claude Code. Seul un appui volontaire sur la touche « Autoriser » répond `allow`. Sans réponse avant le délai, la demande retourne au terminal. De même, une question de Claude (`AskUserQuestion`) ne reçoit que l'option choisie par un appui volontaire ; répondre à une question n'accorde jamais une autorisation.
 2. **Ne modifie jamais `~/.claude/settings.json`** ni aucune config globale d'Owen. Pour les hooks et la barre de statut, fournis le bloc à coller et laisse-le faire.
 3. **Réseau** : les hooks Claude Code restent sur `127.0.0.1:7891` avec l'en-tête `X-Buddy-Token`. Le seul point ouvert au réseau local est le serveur de l'application web et son WebSocket (port 7893) : HTTPS obligatoire (mkcert ou Tailscale), appairage par QR code avec jeton, pare-feu Windows limité au profil « Privé ».
 4. **Secrets** : le mot de passe d'application iCloud et tout jeton vont dans le Gestionnaire d'identification Windows, jamais dans le dépôt ni dans un fichier de config versionné.

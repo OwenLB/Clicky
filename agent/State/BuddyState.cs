@@ -24,6 +24,7 @@ public sealed class BuddyState
     private Sounds _sounds = new(0, 1, ["", "", "", ""]);
     private Dev _dev = new([]);
     private Perm? _perm;
+    private Ask? _ask;
 
     public BuddyState(Navigator navigator, TimeProvider? clock = null)
     {
@@ -64,7 +65,7 @@ public sealed class BuddyState
         lock (_gate)
             return new Snapshot(
                 Protocol.Version, Now(), _view, _keys, _mascot, _power, _home, _focus, _hw,
-                _media, _game, _discord, _sounds, _dev, _perm);
+                _media, _game, _discord, _sounds, _dev, _perm, _ask);
     }
 
     public void PublishTime() => Set(() => { }, Envelope.Of(Now()));
@@ -100,6 +101,7 @@ public sealed class BuddyState
     public void SetGame(Game? g) => Set(() => _game = g, g is null ? Envelope.Empty("game") : Envelope.Of(g));
     public void SetDiscord(Discord? d) => Set(() => _discord = d, d is null ? Envelope.Empty("discord") : Envelope.Of(d));
     public void SetPerm(Perm? p) => Set(() => _perm = p, p is null ? Envelope.Empty("perm") : Envelope.Of(p));
+    public void SetAsk(Ask? a) => Set(() => _ask = a, a is null ? Envelope.Empty("ask") : Envelope.Of(a));
 
     // Un abonné peut publier à son tour (ChipsModule à chaque « view ») : ces messages-là partent après celui
     // en cours, sinon les derniers abonnés recevraient l'ancien après le nouveau.

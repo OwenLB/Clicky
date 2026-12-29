@@ -8,6 +8,7 @@ import { nextTick } from 'vue'
 import { SCREENS, type Mode, type Snapshot, type View } from '../src/protocol/messages'
 import { screenFor } from '../src/screens'
 import { receive } from '../src/store'
+import Header from '../src/ui/Header.vue'
 import NavRail from '../src/ui/NavRail.vue'
 
 const example = readFileSync(resolve(__dirname, '../../docs/protocol/examples.jsonl'), 'utf8')
@@ -58,6 +59,34 @@ describe('écrans', () => {
     host.querySelector('.members')!.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     expect(seen).toHaveBeenCalledOnce()
     voice.unmount()
+  })
+})
+
+describe('question et réponse de Claude', () => {
+  const ask = (more: object = {}) => ({ id: 'p1.0', project: 'Clicky', question: 'Quelle base ?', options: [{ label: 'SQLite' }, { label: 'Postgres' }], i: 0, n: 1, expires: 0, q: 1, ...more }) as Snapshot['ask']
+  const tap = async (n: number, dx = 0) => {
+    const w = mount(screenFor(view('dev', 'ask')).component)
+    await w.findAll('.option')[n]!.trigger('pointerdown', { clientX: 50, clientY: 50 })
+    await w.findAll('.option')[n]!.trigger('pointerup', { clientX: 50 + dx, clientY: 50 })
+    return w.emitted('key')
+  }
+
+  it('toucher une option vaut un appui sur sa touche ; un balayage, ou un choix multiple, non', async () => {
+    load({ view: view('dev', 'ask'), ask: ask() })
+    expect(await tap(1)).toEqual([[2]])
+    expect(await tap(1, 120)).toBeUndefined()
+    load({ view: view('dev', 'ask'), ask: ask({ terminal: true }) })
+    expect(await tap(0)).toBeUndefined()
+  })
+
+  it('DEV montre la réponse pas encore vue, et la puce y mène', async () => {
+    load({ view: view('dev', 'session'), dev: { sessions: [], done: [{ project: 'api', at: 0, text: 'Les tests passent.' }, { project: 'web', at: 0 }] } })
+    const text = mount(screenFor(view('dev', 'session')).component).text()
+    expect(text).toContain('Les tests passent.')
+    expect(text).toContain('A fini aussi : web')
+    const h = mount(Header, { props: { view: { ...view('music', 'now'), chips: [{ text: 'Auto' }, { text: 'Claude a fini', accent: true, go: { mode: 'dev', screen: 'session' } }] } } })
+    await h.find('button.chip').trigger('click')
+    expect(h.emitted('go')).toEqual([['dev', 'session']])
   })
 })
 

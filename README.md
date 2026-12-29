@@ -267,6 +267,7 @@ Chaque ligne part du dossier `Clicky`. Pour les tests de l'agent, arrête-le d'a
 | `hooks/` | Branchement de Claude Code |
 | `firmware/` | Sprites générés, et plus tard le firmware de l'objet physique |
 | `tools/sprites/` | Générateur des sprites de Clicky |
+| `tools/rendu/` | Captures et scène 3D de la page de présentation |
 | `docs/` | [Cahier des charges](docs/cahier-des-charges.md), [protocole](docs/PROTOCOL.md) et maquettes |
 
 Pour comprendre les choix du projet, commence par [`HANDOVER.md`](HANDOVER.md).
